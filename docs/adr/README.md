@@ -28,16 +28,17 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 |---|---|---|---|
 | [ADR-0000](0000-adr-template.md) | Khung mẫu ADR chuẩn cho DiagramIO Phase 2 | Template | `#1` |
 | [ADR-0001](0001-layered-modular-monolith-api-gateway-shared-redis.md) | Giữ kiến trúc Layered Modular Monolith kết hợp Nginx API Gateway và Redis dùng chung cho mở rộng ngang không trạng thái | Accepted | `#1` (`QAS-PERF-01..03`, `QAS-SEC-01..02`, `QAS-AVAIL-01`, `QAS-SCALE-01`, `QAS-DEPLOY-01`) |
+| [ADR-0002](0002-actuator-prometheus-observability.md) | Expose Actuator health probes và Prometheus metrics | Proposed | `#4` (`QAS-DEPLOY-01`, `QAS-AVAIL-01`) |
 
 ---
 
 ## 3. Quy hoạch ADR dự kiến cho các Track Phase 2
 
-Các thành viên tiếp tục đánh số tăng dần từ `ADR-0002` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
+Các thành viên tiếp tục đánh số tăng dần từ `ADR-0003` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
 
 | Nhóm / Track | Chủ đề ADR dự kiến | Ticket liên quan |
 |---|---|---|
-| **Gate M0** | Cơ chế Feature Flags cho Ablation & Tầng quan sát Actuator/Prometheus | `#2`, `#4` |
+| **Gate M0** | Cơ chế Feature Flags cho Ablation | `#2` |
 | **Track 1 — Data** | Chiến lược chỉ mục B-tree & GIN `pg_trgm` trên PostgreSQL | `#7`, `#8` |
 | **Track 1 — Data** | CQRS-lite Read Model Projection (cùng CSDL vs tách Read DB) & Tối ưu đường ghi/JSONB | `#9`, `#10`, `#11`, `#29`, `#30` |
 | **Track 2 — Cache & Scale** | Redis Cache-Aside 1 tầng dùng chung (vs Caffeine L1 + Redis L2) & Thu hồi tức thì `X-Share-Token` | `#12`, `#13`, `#14` |

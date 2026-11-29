@@ -17,6 +17,34 @@ server:
   # Sau proxy/load balancer: dùng X-Forwarded-Host/Proto để ghép đúng địa chỉ bên ngoài (vd. shareUrl)
   forward-headers-strategy: framework
 
+management:
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      show-components: never
+  metrics:
+    tags:
+      application: diagramio
+    distribution:
+      percentiles-histogram:
+        http:
+          server:
+            requests: true
+      percentiles:
+        http:
+          server:
+            requests: 0.5, 0.95, 0.99
+
 springdoc:
   # Sắp xếp khóa cố định để docs/openapi.yaml xuất lại không bị đổi thứ tự
   writer-with-order-by-keys: true
@@ -39,4 +67,3 @@ diagramio:
     gzip: ${FEATURE_GZIP:false}
     rate-limiting: ${FEATURE_RATE_LIMITING:false}
     bcrypt-bulkhead: ${FEATURE_BCRYPT_BULKHEAD:false}
-
