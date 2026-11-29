@@ -29,6 +29,7 @@ Pha 1 không làm: giao diện frontend và canvas; cộng tác thời gian th�
 | Ngôn ngữ, framework | Java 21, Spring Boot 3.4 (Web, Validation, Security) |
 | CSDL | PostgreSQL 15, Spring Data JPA, Flyway quản lý schema |
 | Xác thực | JWT (jjwt), BCrypt, refresh token lưu dạng SHA-256 |
+| Quan sát | Spring Boot Actuator, Micrometer Prometheus |
 | Tài liệu API | springdoc-openapi (Swagger UI) |
 | Đóng gói | Docker, Docker Compose |
 | Kiểm thử | JUnit 5, Mockito, MockMvc, Testcontainers, ArchUnit |
@@ -95,6 +96,8 @@ Mọi endpoint có tiền tố `/api/v1`. Đặc tả đầy đủ (request, res
 | | DELETE | `/diagrams/{id}/shares/{share_id}` | Thu hồi link | Chủ |
 | | GET | `/shares/{token}` | Mở link chia sẻ: trả sơ đồ và quyền | Công khai |
 | Hệ thống | GET | `/health` | Trạng thái dịch vụ và kết nối CSDL | Công khai |
+
+Các endpoint quan sát Actuator nằm ngoài tiền tố `/api/v1`: `GET /actuator/health`, `/actuator/health/liveness`, `/actuator/health/readiness` và `/actuator/prometheus`. Health responses chỉ trả trạng thái, không công bố details/components. Chỉ các endpoint trên được mở công khai; các endpoint Actuator khác bị chặn. Prometheus metrics dành cho scraper/k6; khi triển khai sau Nginx Gateway cần giới hạn đường scrape ở mạng nội bộ.
 
 Có hai cách xác thực. Người dùng đăng nhập gửi `Authorization: Bearer <accessToken>`. Người cầm link chia sẻ gửi `X-Share-Token: <shareToken>` khi gọi các endpoint `/diagrams/{id}...`, không cần đăng nhập. Gửi cả hai thì được gộp quyền.
 
