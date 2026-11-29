@@ -50,7 +50,7 @@
 - Use the `/api/v1` prefix for all application endpoints.
 - Preserve the endpoint paths, HTTP methods, authentication requirements, and owner/editor/viewer permissions defined in `private/BTL KTPM.md`.
 - Return JSON responses with clear, consistent error details and appropriate HTTP status codes.
-- Public access is limited to public diagrams, valid sharing tokens, and the health endpoint. Protect all other resources with authentication.
+- Public application access is limited to public diagrams, valid sharing tokens, and health endpoints. The explicitly scoped observability endpoints (`GET /actuator/health`, `/actuator/health/liveness`, `/actuator/health/readiness`, and `/actuator/prometheus`) are also public; block every other `/actuator/**` endpoint and never expose health details. Protect all other resources with authentication.
 - A newly created diagram must belong to the authenticated user, accept only `UML` or `ERD`, initialize its data as `{ "nodes": [], "edges": [] }`, and be private by default.
 
 ## Security and Authorization
