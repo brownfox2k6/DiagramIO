@@ -13,12 +13,15 @@ import static org.mockito.Mockito.when;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.ShareRole;
 import com.diagramio.domain.diagram.DiagramData;
+import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.diagram.DiagramType;
 import com.diagramio.domain.exception.ForbiddenException;
 import com.diagramio.domain.exception.InvalidInputException;
 import com.diagramio.domain.exception.OptimisticLockConflictException;
 import com.diagramio.domain.exception.UnauthorizedException;
 import java.util.UUID;
+import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -108,6 +111,77 @@ class DiagramServiceTest {
                 () -> service.getDiagramsByOwner(ownerId, null, null, 0, DiagramService.MAX_PAGE_SIZE + 1));
         assertThrows(InvalidInputException.class, () -> service.getPublicDiagrams(0, 0));
         assertThrows(InvalidInputException.class, () -> service.getPublicDiagrams(-1, 20));
+    }
+
+    @Test
+    void listProjectionFlagDisabledKeepsOwnerListAndCountPath() {
+        UUID ownerId = UUID.randomUUID();
+        Diagram diagram = diagram(UUID.randomUUID(), 2);
+        when(repository.findByOwnerId(ownerId, DiagramType.UML, "Orders", 0, 10))
+                .thenReturn(List.of(diagram));
+        when(repository.countByOwnerId(ownerId, DiagramType.UML, "Orders")).thenReturn(1L);
+        DiagramService baselineService = new DiagramService(repository, FeatureFlags.allDisabled());
+
+        DiagramSummaryPage page = baselineService.getMyDiagramSummaryPage(
+                ownerId, DiagramType.UML, " Orders ", 0, 10);
+
+        assertEquals(1L, page.totalElements());
+        assertEquals(diagram.getId(), page.items().getFirst().id());
+        assertEquals(diagram.getTitle(), page.items().getFirst().title());
+        verify(repository).findByOwnerId(ownerId, DiagramType.UML, "Orders", 0, 10);
+        verify(repository).countByOwnerId(ownerId, DiagramType.UML, "Orders");
+        verify(repository, never()).findSummaryPageByOwnerId(
+                any(), any(), any(), any(int.class), any(int.class));
+    }
+
+    @Test
+    void listProjectionFlagEnabledUsesOwnerProjectionOnce() {
+        UUID ownerId = UUID.randomUUID();
+        DiagramSummary summary = summary(UUID.randomUUID(), "Orders");
+        when(repository.findSummaryPageByOwnerId(ownerId, null, "", 1, 5))
+                .thenReturn(new DiagramSummaryPage(List.of(summary), 7));
+        DiagramService projectedService = new DiagramService(
+                repository, new FeatureFlags(true, false, false, false, false, false, false));
+
+        DiagramSummaryPage page = projectedService.getMyDiagramSummaryPage(ownerId, null, null, 1, 5);
+
+        assertEquals(7L, page.totalElements());
+        assertEquals(List.of(summary), page.items());
+        verify(repository).findSummaryPageByOwnerId(ownerId, null, "", 1, 5);
+        verify(repository, never()).findByOwnerId(any(), any(), any(), any(int.class), any(int.class));
+        verify(repository, never()).countByOwnerId(any(), any(), any());
+    }
+
+    @Test
+    void listProjectionFlagDisabledKeepsPublicListAndCountPath() {
+        Diagram diagram = diagram(UUID.randomUUID(), 2);
+        when(repository.findPublicDiagrams(0, 10)).thenReturn(List.of(diagram));
+        when(repository.countPublicDiagrams()).thenReturn(1L);
+        DiagramService baselineService = new DiagramService(repository, FeatureFlags.allDisabled());
+
+        DiagramSummaryPage page = baselineService.getPublicDiagramSummaryPage(0, 10);
+
+        assertEquals(1L, page.totalElements());
+        assertEquals(diagram.getId(), page.items().getFirst().id());
+        verify(repository).findPublicDiagrams(0, 10);
+        verify(repository).countPublicDiagrams();
+        verify(repository, never()).findPublicSummaryPage(any(int.class), any(int.class));
+    }
+
+    @Test
+    void listProjectionFlagEnabledUsesPublicProjectionOnce() {
+        DiagramSummary summary = summary(UUID.randomUUID(), "Public");
+        when(repository.findPublicSummaryPage(2, 5)).thenReturn(new DiagramSummaryPage(List.of(summary), 12));
+        DiagramService projectedService = new DiagramService(
+                repository, new FeatureFlags(true, false, false, false, false, false, false));
+
+        DiagramSummaryPage page = projectedService.getPublicDiagramSummaryPage(2, 5);
+
+        assertEquals(12L, page.totalElements());
+        assertEquals(List.of(summary), page.items());
+        verify(repository).findPublicSummaryPage(2, 5);
+        verify(repository, never()).findPublicDiagrams(any(int.class), any(int.class));
+        verify(repository, never()).countPublicDiagrams();
     }
 
     // ---- phân quyền sửa ----
@@ -229,5 +303,10 @@ class DiagramServiceTest {
     private Diagram diagram(UUID id, int version) {
         return new Diagram(id, "Orders", DiagramType.ERD, DiagramData.EMPTY, version,
                 false, UUID.randomUUID(), null, null, null);
+    }
+
+    private DiagramSummary summary(UUID id, String title) {
+        return new DiagramSummary(id, title, DiagramType.UML, 1, false, UUID.randomUUID(), null,
+                Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2026-01-02T00:00:00Z"));
     }
 }

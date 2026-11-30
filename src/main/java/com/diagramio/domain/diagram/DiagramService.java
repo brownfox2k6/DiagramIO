@@ -1,5 +1,6 @@
 package com.diagramio.domain.diagram;
 
+import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.DiagramAccess;
 import com.diagramio.domain.access.Permission;
@@ -16,10 +17,16 @@ public class DiagramService {
 
     private final DiagramRepository repository;
     private final DiagramAccess access;
+    private final FeatureFlags featureFlags;
 
     public DiagramService(DiagramRepository repository) {
+        this(repository, FeatureFlags.allDisabled());
+    }
+
+    public DiagramService(DiagramRepository repository, FeatureFlags featureFlags) {
         this.repository = repository;
         this.access = new DiagramAccess(repository);
+        this.featureFlags = featureFlags;
     }
 
     public Diagram createDiagram(Diagram diagram) {
@@ -86,6 +93,22 @@ public class DiagramService {
         return repository.countByOwnerId(ownerId, diagramType, normalizeFilter(title));
     }
 
+    public DiagramSummaryPage getMyDiagramSummaryPage(
+            UUID ownerId, DiagramType diagramType, String title, int page, int size) {
+        validatePage(page, size);
+        String filter = normalizeFilter(title);
+        if (featureFlags.listProjection()) {
+            return repository.findSummaryPageByOwnerId(ownerId, diagramType, filter, page, size);
+        }
+
+        List<DiagramSummary> items = repository.findByOwnerId(ownerId, diagramType, filter, page, size)
+                .stream()
+                .map(DiagramSummary::from)
+                .toList();
+        long totalElements = repository.countByOwnerId(ownerId, diagramType, filter);
+        return new DiagramSummaryPage(items, totalElements);
+    }
+
     public List<Diagram> getPublicDiagrams(int page, int size) {
         validatePage(page, size);
         return repository.findPublicDiagrams(page, size);
@@ -93,6 +116,20 @@ public class DiagramService {
 
     public long countPublicDiagrams() {
         return repository.countPublicDiagrams();
+    }
+
+    public DiagramSummaryPage getPublicDiagramSummaryPage(int page, int size) {
+        validatePage(page, size);
+        if (featureFlags.listProjection()) {
+            return repository.findPublicSummaryPage(page, size);
+        }
+
+        List<DiagramSummary> items = repository.findPublicDiagrams(page, size)
+                .stream()
+                .map(DiagramSummary::from)
+                .toList();
+        long totalElements = repository.countPublicDiagrams();
+        return new DiagramSummaryPage(items, totalElements);
     }
 
     private void checkVersion(UUID id, Integer requestedVersion, Integer currentVersion) {

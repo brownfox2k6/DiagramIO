@@ -14,9 +14,14 @@ public interface DiagramRepository {
 
     long countByOwnerId(UUID ownerId, DiagramType diagramType, String title);
 
+    DiagramSummaryPage findSummaryPageByOwnerId(
+            UUID ownerId, DiagramType diagramType, String title, int page, int size);
+
     List<Diagram> findPublicDiagrams(int page, int size);
 
     long countPublicDiagrams();
+
+    DiagramSummaryPage findPublicSummaryPage(int page, int size);
 
     void deleteById(UUID id);
 }
