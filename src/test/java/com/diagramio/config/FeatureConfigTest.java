@@ -12,11 +12,13 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.SystemEnvironmentPropertySource;
 
 class FeatureConfigTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
+            .withInitializer(FeatureConfigTest::removeProcessPropertySources)
             .withUserConfiguration(FeatureConfig.class);
 
     @Test
@@ -121,5 +123,10 @@ class FeatureConfigTest {
         if (flags.rateLimiting()) count++;
         if (flags.bcryptBulkhead()) count++;
         return count;
+    }
+
+    private static void removeProcessPropertySources(ConfigurableApplicationContext context) {
+        context.getEnvironment().getPropertySources().remove("systemProperties");
+        context.getEnvironment().getPropertySources().remove("systemEnvironment");
     }
 }

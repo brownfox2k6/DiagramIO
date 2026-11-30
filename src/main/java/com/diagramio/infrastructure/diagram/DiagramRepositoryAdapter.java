@@ -2,6 +2,8 @@ package com.diagramio.infrastructure.diagram;
 
 import com.diagramio.domain.diagram.Diagram;
 import com.diagramio.domain.diagram.DiagramRepository;
+import com.diagramio.domain.diagram.DiagramSummary;
+import com.diagramio.domain.diagram.DiagramSummaryPage;
 import com.diagramio.domain.diagram.DiagramType;
 import com.diagramio.domain.exception.OptimisticLockConflictException;
 import java.util.List;
@@ -55,6 +57,20 @@ public class DiagramRepositoryAdapter implements DiagramRepository {
     }
 
     @Override
+    public DiagramSummaryPage findSummaryPageByOwnerId(
+            UUID ownerId, DiagramType diagramType, String title, int page, int size) {
+        String type = diagramType == null ? null : diagramType.name();
+        String titleFilter = escapeLikeWildcards(title);
+        List<DiagramSummary> items = repository.findSummaryPageByOwnerId(
+                        ownerId, type, titleFilter, PageRequest.of(page, size))
+                .stream()
+                .map(this::toSummary)
+                .toList();
+        long totalElements = repository.countSummariesByOwnerId(ownerId, type, titleFilter);
+        return new DiagramSummaryPage(items, totalElements);
+    }
+
+    @Override
     public List<Diagram> findPublicDiagrams(int page, int size) {
         return repository.findByIsPublicTrue(PageRequest.of(page, size))
                 .map(mapper::toDomain)
@@ -64,6 +80,15 @@ public class DiagramRepositoryAdapter implements DiagramRepository {
     @Override
     public long countPublicDiagrams() {
         return repository.findByIsPublicTrue(PageRequest.of(0, 1)).getTotalElements();
+    }
+
+    @Override
+    public DiagramSummaryPage findPublicSummaryPage(int page, int size) {
+        List<DiagramSummary> items = repository.findPublicSummaryPage(PageRequest.of(page, size))
+                .stream()
+                .map(this::toSummary)
+                .toList();
+        return new DiagramSummaryPage(items, repository.countPublicSummaries());
     }
 
     @Override
@@ -87,5 +112,19 @@ public class DiagramRepositoryAdapter implements DiagramRepository {
             return repository.findByOwnerIdAndTitleContainingIgnoreCase(ownerId, title, pageRequest);
         }
         return repository.findByOwnerId(ownerId, pageRequest);
+    }
+
+    private DiagramSummary toSummary(DiagramSummaryProjection projection) {
+        return new DiagramSummary(projection.getId(), projection.getTitle(),
+                DiagramType.valueOf(projection.getDiagramType()), projection.getVersion(),
+                projection.getIsPublic(), projection.getOwnerId(), projection.getUpdatedBy(),
+                projection.getCreatedAt(), projection.getUpdatedAt());
+    }
+
+    private String escapeLikeWildcards(String title) {
+        if (title == null || title.isBlank()) {
+            return "";
+        }
+        return title.trim().replace("!", "!!").replace("%", "!%").replace("_", "!_");
     }
 }
