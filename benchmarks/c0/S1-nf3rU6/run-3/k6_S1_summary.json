@@ -1,0 +1,33 @@
+{
+  "scenario": "S1_regression_closed",
+  "baseUrl": "http://127.0.0.1:8080",
+  "config": {
+    "sendEtag": false,
+    "acceptGzip": false,
+    "rate": "15",
+    "vus": "4",
+    "duration": "60s"
+  },
+  "throughput": {
+    "totalRequests": 4351,
+    "rps": 70.9
+  },
+  "latencyMs": {
+    "avg": 46.9,
+    "p50": 31.92,
+    "p95": 134.43,
+    "p99": 190.49,
+    "max": 674.83
+  },
+  "statusCodes": {
+    "304": 0,
+    "409": 0,
+    "413": 0,
+    "429": 0,
+    "500": 0,
+    "503": 0,
+    "2xx": 4347,
+    "other": 0
+  },
+  "droppedIterations": 0
+}

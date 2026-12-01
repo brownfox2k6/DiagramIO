@@ -1,0 +1,33 @@
+{
+  "scenario": "S2_list_search_open",
+  "baseUrl": "http://127.0.0.1:8080",
+  "config": {
+    "sendEtag": false,
+    "acceptGzip": false,
+    "rate": "20",
+    "vus": "4",
+    "duration": "60s"
+  },
+  "throughput": {
+    "totalRequests": 1211,
+    "rps": 19.79
+  },
+  "latencyMs": {
+    "avg": 102.83,
+    "p50": 126.22,
+    "p95": 220.41,
+    "p99": 315.07,
+    "max": 555.34
+  },
+  "statusCodes": {
+    "304": 0,
+    "409": 0,
+    "413": 0,
+    "429": 0,
+    "500": 0,
+    "503": 0,
+    "2xx": 1201,
+    "other": 0
+  },
+  "droppedIterations": 0
+}

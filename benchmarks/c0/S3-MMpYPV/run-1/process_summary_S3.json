@@ -1,0 +1,29 @@
+{
+  "java": {
+    "samples": 60,
+    "avgCpuPct": 110.14,
+    "peakCpuPct": 140.0,
+    "avgRssMb": 524.04,
+    "peakRssMb": 590.32
+  },
+  "k6": {
+    "samples": 60,
+    "avgCpuPct": 13.11,
+    "peakCpuPct": 25.7,
+    "avgRssMb": 66.79,
+    "peakRssMb": 71.43
+  },
+  "postgres": {
+    "samples": 60,
+    "avgCpuPct": 13.14,
+    "peakCpuPct": 17.3,
+    "avgRssMb": 515.12,
+    "peakRssMb": 528.7
+  },
+  "_k6CpuCheck": {
+    "hostCpuCores": 4,
+    "k6PeakCpuPct": 25.7,
+    "javaPeakCpuPct": 140.0,
+    "k6NotSaturated": true
+  }
+}

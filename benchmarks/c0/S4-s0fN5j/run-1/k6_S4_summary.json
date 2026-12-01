@@ -1,0 +1,33 @@
+{
+  "scenario": "S4_mixed_auth_flood_open",
+  "baseUrl": "http://127.0.0.1:8080",
+  "config": {
+    "sendEtag": false,
+    "acceptGzip": false,
+    "rate": "12",
+    "vus": "4",
+    "duration": "60s"
+  },
+  "throughput": {
+    "totalRequests": 1743,
+    "rps": 28.31
+  },
+  "latencyMs": {
+    "avg": 469.33,
+    "p50": 176.31,
+    "p95": 2216.36,
+    "p99": 3910.61,
+    "max": 6827.44
+  },
+  "statusCodes": {
+    "304": 0,
+    "409": 0,
+    "413": 0,
+    "429": 0,
+    "500": 0,
+    "503": 0,
+    "2xx": 1031,
+    "other": 706
+  },
+  "droppedIterations": 64
+}
