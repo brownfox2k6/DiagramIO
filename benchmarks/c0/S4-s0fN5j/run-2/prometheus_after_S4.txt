@@ -1,0 +1,1213 @@
+# HELP application_ready_time_seconds Time taken for the application to be ready to service requests
+# TYPE application_ready_time_seconds gauge
+application_ready_time_seconds{application="diagramio",main_application_class="com.diagramio.DiagramioApplication"} 10.659
+# HELP application_started_time_seconds Time taken to start the application
+# TYPE application_started_time_seconds gauge
+application_started_time_seconds{application="diagramio",main_application_class="com.diagramio.DiagramioApplication"} 10.56
+# HELP disk_free_bytes Usable space for path
+# TYPE disk_free_bytes gauge
+disk_free_bytes{application="diagramio",path="/kaggle/working/DiagramIO/."} 2.0827738112E10
+# HELP disk_total_bytes Total space for path
+# TYPE disk_total_bytes gauge
+disk_total_bytes{application="diagramio",path="/kaggle/working/DiagramIO/."} 2.0957446144E10
+# HELP executor_active_threads The approximate number of threads that are actively executing tasks
+# TYPE executor_active_threads gauge
+executor_active_threads{application="diagramio",name="applicationTaskExecutor"} 0.0
+# HELP executor_completed_tasks_total The approximate total number of tasks that have completed execution
+# TYPE executor_completed_tasks_total counter
+executor_completed_tasks_total{application="diagramio",name="applicationTaskExecutor"} 0.0
+# HELP executor_pool_core_threads The core number of threads for the pool
+# TYPE executor_pool_core_threads gauge
+executor_pool_core_threads{application="diagramio",name="applicationTaskExecutor"} 8.0
+# HELP executor_pool_max_threads The maximum allowed number of threads in the pool
+# TYPE executor_pool_max_threads gauge
+executor_pool_max_threads{application="diagramio",name="applicationTaskExecutor"} 2.147483647E9
+# HELP executor_pool_size_threads The current number of threads in the pool
+# TYPE executor_pool_size_threads gauge
+executor_pool_size_threads{application="diagramio",name="applicationTaskExecutor"} 0.0
+# HELP executor_queue_remaining_tasks The number of additional elements that this queue can ideally accept without blocking
+# TYPE executor_queue_remaining_tasks gauge
+executor_queue_remaining_tasks{application="diagramio",name="applicationTaskExecutor"} 2.147483647E9
+# HELP executor_queued_tasks The approximate number of tasks that are queued for execution
+# TYPE executor_queued_tasks gauge
+executor_queued_tasks{application="diagramio",name="applicationTaskExecutor"} 0.0
+# HELP hikaricp_connections Total connections
+# TYPE hikaricp_connections gauge
+hikaricp_connections{application="diagramio",pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_acquire_seconds Connection acquire time
+# TYPE hikaricp_connections_acquire_seconds summary
+hikaricp_connections_acquire_seconds_count{application="diagramio",pool="HikariPool-1"} 4339
+hikaricp_connections_acquire_seconds_sum{application="diagramio",pool="HikariPool-1"} 87.179304028
+# HELP hikaricp_connections_acquire_seconds_max Connection acquire time
+# TYPE hikaricp_connections_acquire_seconds_max gauge
+hikaricp_connections_acquire_seconds_max{application="diagramio",pool="HikariPool-1"} 1.123653983
+# HELP hikaricp_connections_active Active connections
+# TYPE hikaricp_connections_active gauge
+hikaricp_connections_active{application="diagramio",pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_creation_seconds Connection creation time
+# TYPE hikaricp_connections_creation_seconds summary
+hikaricp_connections_creation_seconds_count{application="diagramio",pool="HikariPool-1"} 0
+hikaricp_connections_creation_seconds_sum{application="diagramio",pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_creation_seconds_max Connection creation time
+# TYPE hikaricp_connections_creation_seconds_max gauge
+hikaricp_connections_creation_seconds_max{application="diagramio",pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_idle Idle connections
+# TYPE hikaricp_connections_idle gauge
+hikaricp_connections_idle{application="diagramio",pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_max Max connections
+# TYPE hikaricp_connections_max gauge
+hikaricp_connections_max{application="diagramio",pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_min Min connections
+# TYPE hikaricp_connections_min gauge
+hikaricp_connections_min{application="diagramio",pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_pending Pending threads
+# TYPE hikaricp_connections_pending gauge
+hikaricp_connections_pending{application="diagramio",pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_timeout_total Connection timeout total count
+# TYPE hikaricp_connections_timeout_total counter
+hikaricp_connections_timeout_total{application="diagramio",pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_usage_seconds Connection usage time
+# TYPE hikaricp_connections_usage_seconds summary
+hikaricp_connections_usage_seconds_count{application="diagramio",pool="HikariPool-1"} 4339
+hikaricp_connections_usage_seconds_sum{application="diagramio",pool="HikariPool-1"} 262.829
+# HELP hikaricp_connections_usage_seconds_max Connection usage time
+# TYPE hikaricp_connections_usage_seconds_max gauge
+hikaricp_connections_usage_seconds_max{application="diagramio",pool="HikariPool-1"} 2.445
+# HELP http_server_requests_active_seconds  
+# TYPE http_server_requests_active_seconds histogram
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="120.0"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="137.438953471"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="160.345445716"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="183.251937961"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="206.158430206"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="229.064922451"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="251.971414696"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="274.877906944"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="366.503875925"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="458.129844906"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="549.755813887"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="641.381782868"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="733.007751849"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="824.63372083"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="916.259689811"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1007.885658792"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1099.511627776"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1466.015503701"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1832.519379626"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2199.023255551"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2565.527131476"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2932.031007401"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="3298.534883326"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="3665.038759251"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="4031.542635176"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="4398.046511104"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="5864.062014805"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="7200.0"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="+Inf"} 1
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="120.0"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="137.438953471"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="160.345445716"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="183.251937961"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="206.158430206"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="229.064922451"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="251.971414696"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="274.877906944"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="366.503875925"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="458.129844906"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="549.755813887"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="641.381782868"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="733.007751849"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="824.63372083"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="916.259689811"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1007.885658792"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1099.511627776"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1466.015503701"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1832.519379626"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2199.023255551"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2565.527131476"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2932.031007401"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="3298.534883326"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="3665.038759251"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="4031.542635176"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="4398.046511104"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="5864.062014805"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="7200.0"} 0
+http_server_requests_active_seconds_bucket{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="+Inf"} 0
+# HELP http_server_requests_active_seconds_gcount  
+# TYPE http_server_requests_active_seconds_gcount gauge
+http_server_requests_active_seconds_gcount{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN"} 1
+http_server_requests_active_seconds_gcount{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0
+# HELP http_server_requests_active_seconds_gsum  
+# TYPE http_server_requests_active_seconds_gsum gauge
+http_server_requests_active_seconds_gsum{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0.010570659
+http_server_requests_active_seconds_gsum{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0.0
+# HELP http_server_requests_active_seconds_max  
+# TYPE http_server_requests_active_seconds_max gauge
+http_server_requests_active_seconds_max{application="diagramio",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0.010575139
+http_server_requests_active_seconds_max{application="diagramio",exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0.0
+# HELP http_server_requests_seconds  
+# TYPE http_server_requests_seconds histogram
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.001"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.001048576"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.001398101"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.001747626"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.002097151"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.002446676"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.002796201"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.003145726"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.003495251"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.003844776"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.004194304"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.005592405"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.006990506"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.008388607"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.009786708"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.011184809"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.01258291"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.013981011"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.015379112"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.016777216"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.022369621"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.027962026"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.033554431"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.039146836"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.044739241"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.050331646"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.055924051"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.061516456"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.067108864"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.089478485"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.111848106"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.134217727"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.156587348"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.178956969"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.20132659"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.223696211"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.246065832"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.268435456"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.357913941"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.447392426"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.536870911"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.626349396"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.715827881"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.805306366"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.894784851"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="0.984263336"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="1.073741824"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="1.431655765"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="1.789569706"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="2.147483647"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="2.505397588"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="2.863311529"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="3.22122547"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="3.579139411"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="3.937053352"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="4.294967296"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="5.726623061"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="7.158278826"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="8.589934591"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="10.021590356"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="11.453246121"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="12.884901886"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="14.316557651"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="15.748213416"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="17.179869184"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="22.906492245"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="28.633115306"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="30.0"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**",le="+Inf"} 1
+http_server_requests_seconds_count{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**"} 1
+http_server_requests_seconds_sum{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**"} 0.145859291
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.001"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.001048576"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.001398101"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.001747626"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.002097151"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.002446676"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.002796201"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.003145726"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.003495251"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.003844776"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.004194304"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.005592405"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.006990506"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.008388607"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.009786708"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.011184809"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.01258291"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.013981011"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.015379112"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.016777216"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.022369621"} 2
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.027962026"} 2
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.033554431"} 2
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.039146836"} 2
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.044739241"} 2
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.050331646"} 2
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.055924051"} 2
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.061516456"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.067108864"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.089478485"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.111848106"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.134217727"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.156587348"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.178956969"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.20132659"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.223696211"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.246065832"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.268435456"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.357913941"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.447392426"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.536870911"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.626349396"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.715827881"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.805306366"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.894784851"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="0.984263336"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="1.073741824"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="1.431655765"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="1.789569706"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="2.147483647"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="2.505397588"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="2.863311529"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="3.22122547"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="3.579139411"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="3.937053352"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="4.294967296"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="5.726623061"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="7.158278826"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="8.589934591"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="10.021590356"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="11.453246121"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="12.884901886"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="14.316557651"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="15.748213416"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="17.179869184"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="22.906492245"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="28.633115306"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="30.0"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus",le="+Inf"} 3
+http_server_requests_seconds_count{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus"} 3
+http_server_requests_seconds_sum{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus"} 0.092477456
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.001"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.001048576"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.001398101"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.001747626"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.002097151"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.002446676"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.002796201"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.003145726"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.003495251"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.003844776"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.004194304"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.005592405"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.006990506"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.008388607"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.009786708"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.011184809"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.01258291"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.013981011"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.015379112"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.016777216"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.022369621"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.027962026"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.033554431"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.039146836"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.044739241"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.050331646"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.055924051"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.061516456"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.067108864"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.089478485"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.111848106"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.134217727"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.156587348"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.178956969"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.20132659"} 19
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.223696211"} 39
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.246065832"} 65
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.268435456"} 85
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.357913941"} 131
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.447392426"} 142
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.536870911"} 147
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.626349396"} 156
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.715827881"} 164
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.805306366"} 168
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.894784851"} 177
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="0.984263336"} 185
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="1.073741824"} 195
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="1.431655765"} 211
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="1.789569706"} 219
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="2.147483647"} 226
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="2.505397588"} 229
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="2.863311529"} 230
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="3.22122547"} 233
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="3.579139411"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="3.937053352"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="4.294967296"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="5.726623061"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="7.158278826"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="8.589934591"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="10.021590356"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="11.453246121"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="12.884901886"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="14.316557651"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="15.748213416"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="17.179869184"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="22.906492245"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="28.633115306"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="30.0"} 234
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams",le="+Inf"} 234
+http_server_requests_seconds_count{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams"} 234
+http_server_requests_seconds_sum{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams"} 147.928069613
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.001"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.001048576"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.001398101"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.001747626"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.002097151"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.002446676"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.002796201"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.003145726"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.003495251"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.003844776"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.004194304"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.005592405"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.006990506"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.008388607"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.009786708"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.011184809"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.01258291"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.013981011"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.015379112"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.016777216"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.022369621"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.027962026"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.033554431"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.039146836"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.044739241"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.050331646"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.055924051"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.061516456"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.067108864"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.089478485"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.111848106"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.134217727"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.156587348"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.178956969"} 23
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.20132659"} 47
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.223696211"} 79
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.246065832"} 101
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.268435456"} 120
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.357913941"} 137
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.447392426"} 146
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.536870911"} 156
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.626349396"} 163
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.715827881"} 170
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.805306366"} 181
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.894784851"} 194
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="0.984263336"} 198
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="1.073741824"} 200
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="1.431655765"} 213
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="1.789569706"} 222
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="2.147483647"} 226
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="2.505397588"} 230
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="2.863311529"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="3.22122547"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="3.579139411"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="3.937053352"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="4.294967296"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="5.726623061"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="7.158278826"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="8.589934591"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="10.021590356"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="11.453246121"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="12.884901886"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="14.316557651"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="15.748213416"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="17.179869184"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="22.906492245"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="28.633115306"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="30.0"} 235
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public",le="+Inf"} 235
+http_server_requests_seconds_count{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public"} 235
+http_server_requests_seconds_sum{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public"} 133.35358643
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.001"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.001048576"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.001398101"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.001747626"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.002097151"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.002446676"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.002796201"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.003145726"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.003495251"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.003844776"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.004194304"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.005592405"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.006990506"} 3
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.008388607"} 9
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.009786708"} 14
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.011184809"} 28
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.01258291"} 38
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.013981011"} 43
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.015379112"} 50
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.016777216"} 59
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.022369621"} 98
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.027962026"} 118
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.033554431"} 144
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.039146836"} 166
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.044739241"} 179
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.050331646"} 195
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.055924051"} 207
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.061516456"} 220
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.067108864"} 227
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.089478485"} 237
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.111848106"} 253
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.134217727"} 258
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.156587348"} 264
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.178956969"} 269
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.20132659"} 270
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.223696211"} 273
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.246065832"} 276
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.268435456"} 278
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.357913941"} 288
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.447392426"} 292
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.536870911"} 294
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.626349396"} 298
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.715827881"} 299
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.805306366"} 300
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.894784851"} 302
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="0.984263336"} 303
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="1.073741824"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="1.431655765"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="1.789569706"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="2.147483647"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="2.505397588"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="2.863311529"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="3.22122547"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="3.579139411"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="3.937053352"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="4.294967296"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="5.726623061"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="7.158278826"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="8.589934591"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="10.021590356"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="11.453246121"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="12.884901886"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="14.316557651"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="15.748213416"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="17.179869184"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="22.906492245"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="28.633115306"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="30.0"} 304
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}",le="+Inf"} 304
+http_server_requests_seconds_count{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}"} 304
+http_server_requests_seconds_sum{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}"} 26.797037135
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.001"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.001048576"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.001398101"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.001747626"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.002097151"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.002446676"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.002796201"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.003145726"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.003495251"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.003844776"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.004194304"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.005592405"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.006990506"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.008388607"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.009786708"} 2
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.011184809"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.01258291"} 8
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.013981011"} 10
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.015379112"} 11
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.016777216"} 13
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.022369621"} 18
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.027962026"} 19
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.033554431"} 25
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.039146836"} 29
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.044739241"} 30
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.050331646"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.055924051"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.061516456"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.067108864"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.089478485"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.111848106"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.134217727"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.156587348"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.178956969"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.20132659"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.223696211"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.246065832"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.268435456"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.357913941"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.447392426"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.536870911"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.626349396"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.715827881"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.805306366"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.894784851"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="0.984263336"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="1.073741824"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="1.431655765"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="1.789569706"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="2.147483647"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="2.505397588"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="2.863311529"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="3.22122547"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="3.579139411"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="3.937053352"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="4.294967296"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="5.726623061"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="7.158278826"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="8.589934591"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="10.021590356"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="11.453246121"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="12.884901886"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="14.316557651"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="15.748213416"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="17.179869184"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="22.906492245"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="28.633115306"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="30.0"} 32
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}",le="+Inf"} 32
+http_server_requests_seconds_count{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}"} 32
+http_server_requests_seconds_sum{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}"} 0.750032352
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.001"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.001048576"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.001398101"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.001747626"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.002097151"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.002446676"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.002796201"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.003145726"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.003495251"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.003844776"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.004194304"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.005592405"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.006990506"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.008388607"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.009786708"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.011184809"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.01258291"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.013981011"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.015379112"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.016777216"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.022369621"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.027962026"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.033554431"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.039146836"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.044739241"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.050331646"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.055924051"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.061516456"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.067108864"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.089478485"} 27
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.111848106"} 118
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.134217727"} 162
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.156587348"} 184
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.178956969"} 192
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.20132659"} 202
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.223696211"} 210
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.246065832"} 217
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.268435456"} 225
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.357913941"} 246
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.447392426"} 277
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.536870911"} 295
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.626349396"} 312
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.715827881"} 319
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.805306366"} 327
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.894784851"} 340
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="0.984263336"} 345
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="1.073741824"} 351
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="1.431655765"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="1.789569706"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="2.147483647"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="2.505397588"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="2.863311529"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="3.22122547"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="3.579139411"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="3.937053352"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="4.294967296"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="5.726623061"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="7.158278826"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="8.589934591"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="10.021590356"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="11.453246121"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="12.884901886"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="14.316557651"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="15.748213416"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="17.179869184"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="22.906492245"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="28.633115306"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="30.0"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login",le="+Inf"} 356
+http_server_requests_seconds_count{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login"} 356
+http_server_requests_seconds_sum{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login"} 105.13840626
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.001"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.001048576"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.001398101"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.001747626"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.002097151"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.002446676"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.002796201"} 2
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.003145726"} 7
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.003495251"} 18
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.003844776"} 33
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.004194304"} 45
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.005592405"} 73
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.006990506"} 100
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.008388607"} 131
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.009786708"} 156
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.011184809"} 175
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.01258291"} 197
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.013981011"} 206
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.015379112"} 213
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.016777216"} 221
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.022369621"} 247
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.027962026"} 271
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.033554431"} 278
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.039146836"} 289
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.044739241"} 295
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.050331646"} 299
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.055924051"} 307
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.061516456"} 312
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.067108864"} 314
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.089478485"} 322
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.111848106"} 328
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.134217727"} 330
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.156587348"} 334
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.178956969"} 335
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.20132659"} 337
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.223696211"} 338
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.246065832"} 339
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.268435456"} 341
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.357913941"} 344
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.447392426"} 347
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.536870911"} 348
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.626349396"} 352
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.715827881"} 352
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.805306366"} 352
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.894784851"} 353
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="0.984263336"} 354
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="1.073741824"} 356
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="1.431655765"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="1.789569706"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="2.147483647"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="2.505397588"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="2.863311529"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="3.22122547"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="3.579139411"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="3.937053352"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="4.294967296"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="5.726623061"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="7.158278826"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="8.589934591"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="10.021590356"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="11.453246121"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="12.884901886"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="14.316557651"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="15.748213416"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="17.179869184"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="22.906492245"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="28.633115306"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="30.0"} 358
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token",le="+Inf"} 358
+http_server_requests_seconds_count{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token"} 358
+http_server_requests_seconds_sum{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token"} 19.564527883
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.001"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.001048576"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.001398101"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.001747626"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.002097151"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.002446676"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.002796201"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.003145726"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.003495251"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.003844776"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.004194304"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.005592405"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.006990506"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.008388607"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.009786708"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.011184809"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.01258291"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.013981011"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.015379112"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.016777216"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.022369621"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.027962026"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.033554431"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.039146836"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.044739241"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.050331646"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.055924051"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.061516456"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.067108864"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.089478485"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.111848106"} 1
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.134217727"} 4
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.156587348"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.178956969"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.20132659"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.223696211"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.246065832"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.268435456"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.357913941"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.447392426"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.536870911"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.626349396"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.715827881"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.805306366"} 5
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.894784851"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="0.984263336"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="1.073741824"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="1.431655765"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="1.789569706"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="2.147483647"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="2.505397588"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="2.863311529"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="3.22122547"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="3.579139411"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="3.937053352"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="4.294967296"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="5.726623061"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="7.158278826"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="8.589934591"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="10.021590356"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="11.453246121"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="12.884901886"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="14.316557651"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="15.748213416"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="17.179869184"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="22.906492245"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="28.633115306"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="30.0"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login",le="+Inf"} 6
+http_server_requests_seconds_count{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login"} 6
+http_server_requests_seconds_sum{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login"} 1.449080054
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.001"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.001048576"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.001398101"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.001747626"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.002097151"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.002446676"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.002796201"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.003145726"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.003495251"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.003844776"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.004194304"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.005592405"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.006990506"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.008388607"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.009786708"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.011184809"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.01258291"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.013981011"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.015379112"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.016777216"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.022369621"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.027962026"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.033554431"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.039146836"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.044739241"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.050331646"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.055924051"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.061516456"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.067108864"} 0
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.089478485"} 6
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.111848106"} 91
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.134217727"} 144
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.156587348"} 177
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.178956969"} 189
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.20132659"} 199
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.223696211"} 206
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.246065832"} 211
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.268435456"} 218
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.357913941"} 239
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.447392426"} 267
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.536870911"} 285
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.626349396"} 295
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.715827881"} 303
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.805306366"} 315
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.894784851"} 319
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="0.984263336"} 327
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="1.073741824"} 331
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="1.431655765"} 343
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="1.789569706"} 352
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="2.147483647"} 354
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="2.505397588"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="2.863311529"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="3.22122547"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="3.579139411"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="3.937053352"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="4.294967296"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="5.726623061"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="7.158278826"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="8.589934591"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="10.021590356"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="11.453246121"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="12.884901886"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="14.316557651"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="15.748213416"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="17.179869184"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="22.906492245"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="28.633115306"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="30.0"} 355
+http_server_requests_seconds_bucket{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register",le="+Inf"} 355
+http_server_requests_seconds_count{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register"} 355
+http_server_requests_seconds_sum{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register"} 127.21202139
+# HELP http_server_requests_seconds_max  
+# TYPE http_server_requests_seconds_max gauge
+http_server_requests_seconds_max{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/**"} 0.145859291
+http_server_requests_seconds_max{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus"} 0.059134677
+http_server_requests_seconds_max{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams"} 3.362834931
+http_server_requests_seconds_max{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/public"} 2.839522202
+http_server_requests_seconds_max{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/diagrams/{id}"} 1.049543968
+http_server_requests_seconds_max{application="diagramio",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/v1/shares/{token}"} 0.050209346
+http_server_requests_seconds_max{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/login"} 1.34412311
+http_server_requests_seconds_max{application="diagramio",error="none",exception="none",method="POST",outcome="CLIENT_ERROR",status="401",uri="/api/v1/auth/refresh-token"} 1.169491891
+http_server_requests_seconds_max{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/v1/auth/login"} 0.814190591
+http_server_requests_seconds_max{application="diagramio",error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/v1/auth/register"} 2.408222308
+# HELP jdbc_connections_active Current number of active connections that have been allocated from the data source.
+# TYPE jdbc_connections_active gauge
+jdbc_connections_active{application="diagramio",name="dataSource"} 0.0
+# HELP jdbc_connections_idle Number of established but idle connections.
+# TYPE jdbc_connections_idle gauge
+jdbc_connections_idle{application="diagramio",name="dataSource"} 10.0
+# HELP jdbc_connections_max Maximum number of active connections that can be allocated at the same time.
+# TYPE jdbc_connections_max gauge
+jdbc_connections_max{application="diagramio",name="dataSource"} 10.0
+# HELP jdbc_connections_min Minimum number of idle connections in the pool.
+# TYPE jdbc_connections_min gauge
+jdbc_connections_min{application="diagramio",name="dataSource"} 10.0
+# HELP jvm_info JVM version info
+# TYPE jvm_info gauge
+jvm_info{application="diagramio",runtime="OpenJDK Runtime Environment",vendor="Ubuntu",version="21.0.12.1+1-1-24.04.4-Ubuntu"} 1
+# HELP jvm_buffer_count_buffers An estimate of the number of buffers in the pool
+# TYPE jvm_buffer_count_buffers gauge
+jvm_buffer_count_buffers{application="diagramio",id="direct"} 47.0
+jvm_buffer_count_buffers{application="diagramio",id="mapped"} 0.0
+jvm_buffer_count_buffers{application="diagramio",id="mapped - 'non-volatile memory'"} 0.0
+# HELP jvm_buffer_memory_used_bytes An estimate of the memory that the Java virtual machine is using for this buffer pool
+# TYPE jvm_buffer_memory_used_bytes gauge
+jvm_buffer_memory_used_bytes{application="diagramio",id="direct"} 387786.0
+jvm_buffer_memory_used_bytes{application="diagramio",id="mapped"} 0.0
+jvm_buffer_memory_used_bytes{application="diagramio",id="mapped - 'non-volatile memory'"} 0.0
+# HELP jvm_buffer_total_capacity_bytes An estimate of the total capacity of the buffers in this pool
+# TYPE jvm_buffer_total_capacity_bytes gauge
+jvm_buffer_total_capacity_bytes{application="diagramio",id="direct"} 387786.0
+jvm_buffer_total_capacity_bytes{application="diagramio",id="mapped"} 0.0
+jvm_buffer_total_capacity_bytes{application="diagramio",id="mapped - 'non-volatile memory'"} 0.0
+# HELP jvm_classes_loaded_classes The number of classes that are currently loaded in the Java virtual machine
+# TYPE jvm_classes_loaded_classes gauge
+jvm_classes_loaded_classes{application="diagramio"} 20959.0
+# HELP jvm_classes_unloaded_classes_total The total number of classes unloaded since the Java virtual machine has started execution
+# TYPE jvm_classes_unloaded_classes_total counter
+jvm_classes_unloaded_classes_total{application="diagramio"} 0.0
+# HELP jvm_compilation_time_ms_total The approximate accumulated elapsed time spent in compilation
+# TYPE jvm_compilation_time_ms_total counter
+jvm_compilation_time_ms_total{application="diagramio",compiler="HotSpot 64-Bit Tiered Compilers"} 100496.0
+# HELP jvm_gc_concurrent_phase_time_seconds Time spent in concurrent phase
+# TYPE jvm_gc_concurrent_phase_time_seconds summary
+jvm_gc_concurrent_phase_time_seconds_count{action="end of concurrent GC pause",application="diagramio",cause="No GC",gc="G1 Concurrent GC"} 82
+jvm_gc_concurrent_phase_time_seconds_sum{action="end of concurrent GC pause",application="diagramio",cause="No GC",gc="G1 Concurrent GC"} 0.679
+# HELP jvm_gc_concurrent_phase_time_seconds_max Time spent in concurrent phase
+# TYPE jvm_gc_concurrent_phase_time_seconds_max gauge
+jvm_gc_concurrent_phase_time_seconds_max{action="end of concurrent GC pause",application="diagramio",cause="No GC",gc="G1 Concurrent GC"} 0.041
+# HELP jvm_gc_live_data_size_bytes Size of long-lived heap memory pool after reclamation
+# TYPE jvm_gc_live_data_size_bytes gauge
+jvm_gc_live_data_size_bytes{application="diagramio"} 1.74613024E8
+# HELP jvm_gc_max_data_size_bytes Max size of long-lived heap memory pool
+# TYPE jvm_gc_max_data_size_bytes gauge
+jvm_gc_max_data_size_bytes{application="diagramio"} 8.05306368E9
+# HELP jvm_gc_memory_allocated_bytes_total Incremented for an increase in the size of the (young) heap memory pool after one GC to before the next
+# TYPE jvm_gc_memory_allocated_bytes_total counter
+jvm_gc_memory_allocated_bytes_total{application="diagramio"} 3.0949769216E10
+# HELP jvm_gc_memory_promoted_bytes_total Count of positive increases in the size of the old generation memory pool before GC to after GC
+# TYPE jvm_gc_memory_promoted_bytes_total counter
+jvm_gc_memory_promoted_bytes_total{application="diagramio"} 2.134721848E9
+# HELP jvm_gc_overhead An approximation of the percent of CPU time used by GC activities over the last lookback period or since monitoring began, whichever is shorter, in the range [0..1]
+# TYPE jvm_gc_overhead gauge
+jvm_gc_overhead{application="diagramio"} 0.021592121984882053
+# HELP jvm_gc_pause_seconds Time spent in GC pause
+# TYPE jvm_gc_pause_seconds summary
+jvm_gc_pause_seconds_count{action="end of minor GC",application="diagramio",cause="G1 Evacuation Pause",gc="G1 Young Generation"} 103
+jvm_gc_pause_seconds_sum{action="end of minor GC",application="diagramio",cause="G1 Evacuation Pause",gc="G1 Young Generation"} 1.369
+jvm_gc_pause_seconds_count{action="end of minor GC",application="diagramio",cause="G1 Humongous Allocation",gc="G1 Young Generation"} 54
+jvm_gc_pause_seconds_sum{action="end of minor GC",application="diagramio",cause="G1 Humongous Allocation",gc="G1 Young Generation"} 0.458
+jvm_gc_pause_seconds_count{action="end of minor GC",application="diagramio",cause="Metadata GC Threshold",gc="G1 Young Generation"} 1
+jvm_gc_pause_seconds_sum{action="end of minor GC",application="diagramio",cause="Metadata GC Threshold",gc="G1 Young Generation"} 0.011
+# HELP jvm_gc_pause_seconds_max Time spent in GC pause
+# TYPE jvm_gc_pause_seconds_max gauge
+jvm_gc_pause_seconds_max{action="end of minor GC",application="diagramio",cause="G1 Evacuation Pause",gc="G1 Young Generation"} 0.077
+jvm_gc_pause_seconds_max{action="end of minor GC",application="diagramio",cause="G1 Humongous Allocation",gc="G1 Young Generation"} 0.042
+jvm_gc_pause_seconds_max{action="end of minor GC",application="diagramio",cause="Metadata GC Threshold",gc="G1 Young Generation"} 0.011
+# HELP jvm_memory_committed_bytes The amount of memory in bytes that is committed for the Java virtual machine to use
+# TYPE jvm_memory_committed_bytes gauge
+jvm_memory_committed_bytes{application="diagramio",area="heap",id="G1 Eden Space"} 3.64904448E8
+jvm_memory_committed_bytes{application="diagramio",area="heap",id="G1 Old Gen"} 2.9360128E8
+jvm_memory_committed_bytes{application="diagramio",area="heap",id="G1 Survivor Space"} 2.9360128E7
+jvm_memory_committed_bytes{application="diagramio",area="nonheap",id="CodeHeap 'non-nmethods'"} 2555904.0
+jvm_memory_committed_bytes{application="diagramio",area="nonheap",id="CodeHeap 'non-profiled nmethods'"} 9895936.0
+jvm_memory_committed_bytes{application="diagramio",area="nonheap",id="CodeHeap 'profiled nmethods'"} 2.5165824E7
+jvm_memory_committed_bytes{application="diagramio",area="nonheap",id="Compressed Class Space"} 1.507328E7
+jvm_memory_committed_bytes{application="diagramio",area="nonheap",id="Metaspace"} 1.11804416E8
+# HELP jvm_memory_max_bytes The maximum amount of memory in bytes that can be used for memory management
+# TYPE jvm_memory_max_bytes gauge
+jvm_memory_max_bytes{application="diagramio",area="heap",id="G1 Eden Space"} -1.0
+jvm_memory_max_bytes{application="diagramio",area="heap",id="G1 Old Gen"} 8.05306368E9
+jvm_memory_max_bytes{application="diagramio",area="heap",id="G1 Survivor Space"} -1.0
+jvm_memory_max_bytes{application="diagramio",area="nonheap",id="CodeHeap 'non-nmethods'"} 5836800.0
+jvm_memory_max_bytes{application="diagramio",area="nonheap",id="CodeHeap 'non-profiled nmethods'"} 1.22912768E8
+jvm_memory_max_bytes{application="diagramio",area="nonheap",id="CodeHeap 'profiled nmethods'"} 1.22908672E8
+jvm_memory_max_bytes{application="diagramio",area="nonheap",id="Compressed Class Space"} 1.073741824E9
+jvm_memory_max_bytes{application="diagramio",area="nonheap",id="Metaspace"} -1.0
+# HELP jvm_memory_usage_after_gc The percentage of long-lived heap pool used after the last GC event, in the range [0..1]
+# TYPE jvm_memory_usage_after_gc gauge
+jvm_memory_usage_after_gc{application="diagramio",area="heap",pool="long-lived"} 0.021682806809743247
+# HELP jvm_memory_used_bytes The amount of used memory
+# TYPE jvm_memory_used_bytes gauge
+jvm_memory_used_bytes{application="diagramio",area="heap",id="G1 Eden Space"} 2.5165824E7
+jvm_memory_used_bytes{application="diagramio",area="heap",id="G1 Old Gen"} 1.74613024E8
+jvm_memory_used_bytes{application="diagramio",area="heap",id="G1 Survivor Space"} 2.8010904E7
+jvm_memory_used_bytes{application="diagramio",area="nonheap",id="CodeHeap 'non-nmethods'"} 1846272.0
+jvm_memory_used_bytes{application="diagramio",area="nonheap",id="CodeHeap 'non-profiled nmethods'"} 8263040.0
+jvm_memory_used_bytes{application="diagramio",area="nonheap",id="CodeHeap 'profiled nmethods'"} 1.9196672E7
+jvm_memory_used_bytes{application="diagramio",area="nonheap",id="Compressed Class Space"} 1.4495288E7
+jvm_memory_used_bytes{application="diagramio",area="nonheap",id="Metaspace"} 1.10616208E8
+# HELP jvm_threads_daemon_threads The current number of live daemon threads
+# TYPE jvm_threads_daemon_threads gauge
+jvm_threads_daemon_threads{application="diagramio"} 57.0
+# HELP jvm_threads_live_threads The current number of live threads including both daemon and non-daemon threads
+# TYPE jvm_threads_live_threads gauge
+jvm_threads_live_threads{application="diagramio"} 61.0
+# HELP jvm_threads_peak_threads The peak live thread count since the Java virtual machine started or peak was reset
+# TYPE jvm_threads_peak_threads gauge
+jvm_threads_peak_threads{application="diagramio"} 61.0
+# HELP jvm_threads_started_threads_total The total number of application threads started in the JVM
+# TYPE jvm_threads_started_threads_total counter
+jvm_threads_started_threads_total{application="diagramio"} 67.0
+# HELP jvm_threads_states_threads The current number of threads
+# TYPE jvm_threads_states_threads gauge
+jvm_threads_states_threads{application="diagramio",state="blocked"} 0.0
+jvm_threads_states_threads{application="diagramio",state="new"} 0.0
+jvm_threads_states_threads{application="diagramio",state="runnable"} 9.0
+jvm_threads_states_threads{application="diagramio",state="terminated"} 0.0
+jvm_threads_states_threads{application="diagramio",state="timed-waiting"} 50.0
+jvm_threads_states_threads{application="diagramio",state="waiting"} 2.0
+# HELP logback_events_total Number of log events that were enabled by the effective log level
+# TYPE logback_events_total counter
+logback_events_total{application="diagramio",level="debug"} 0.0
+logback_events_total{application="diagramio",level="error"} 0.0
+logback_events_total{application="diagramio",level="info"} 5.0
+logback_events_total{application="diagramio",level="trace"} 0.0
+logback_events_total{application="diagramio",level="warn"} 0.0
+# HELP process_cpu_time_ns_total The "cpu time" used by the Java Virtual Machine process
+# TYPE process_cpu_time_ns_total counter
+process_cpu_time_ns_total{application="diagramio"} 1.9091E11
+# HELP process_cpu_usage The "recent cpu usage" for the Java Virtual Machine process
+# TYPE process_cpu_usage gauge
+process_cpu_usage{application="diagramio"} 0.5917726550079492
+# HELP process_files_max_files The maximum file descriptor count
+# TYPE process_files_max_files gauge
+process_files_max_files{application="diagramio"} 1048576.0
+# HELP process_files_open_files The open file descriptor count
+# TYPE process_files_open_files gauge
+process_files_open_files{application="diagramio"} 25.0
+# HELP process_start_time_seconds Start time of the process since unix epoch.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds{application="diagramio"} 1.796121585455E9
+# HELP process_uptime_seconds The uptime of the Java virtual machine
+# TYPE process_uptime_seconds gauge
+process_uptime_seconds{application="diagramio"} 96.018
+# HELP spring_data_repository_invocations_seconds Duration of repository invocations
+# TYPE spring_data_repository_invocations_seconds summary
+spring_data_repository_invocations_seconds_count{application="diagramio",exception="None",method="existsByEmail",repository="UserJpaRepository",state="SUCCESS"} 355
+spring_data_repository_invocations_seconds_sum{application="diagramio",exception="None",method="existsByEmail",repository="UserJpaRepository",state="SUCCESS"} 16.267472116
+spring_data_repository_invocations_seconds_count{application="diagramio",exception="None",method="existsByUsername",repository="UserJpaRepository",state="SUCCESS"} 355
+spring_data_repository_invocations_seconds_sum{application="diagramio",exception="None",method="existsByUsername",repository="UserJpaRepository",state="SUCCESS"} 5.067188925
+spring_data_repository_invocations_seconds_count{application="diagramio",exception="None",method="findByEmail",repository="UserJpaRepository",state="SUCCESS"} 362
+spring_data_repository_invocations_seconds_sum{application="diagramio",exception="None",method="findByEmail",repository="UserJpaRepository",state="SUCCESS"} 13.136043932
+spring_data_repository_invocations_seconds_count{application="diagramio",exception="None",method="findById",repository="DiagramJpaRepository",state="SUCCESS"} 336
+spring_data_repository_invocations_seconds_sum{application="diagramio",exception="None",method="findById",repository="DiagramJpaRepository",state="SUCCESS"} 10.635374533
+spring_data_repository_invocations_seconds_count{application="diagramio",exception="None",method="findByIsPublicTrue",repository="DiagramJpaRepository",state="SUCCESS"} 470
+spring_data_repository_invocations_seconds_sum{application="diagramio",exception="None",method="findByIsPublicTrue",repository="DiagramJpaRepository",state="SUCCESS"} 131.394735603
+spring_data_repository_invocations_seconds_count{application="diagramio",exception="None",method="findByOwnerId",repository="DiagramJpaRepository",state="SUCCESS"} 468
+spring_data_repository_invocations_seconds_sum{application="diagramio",exception="None",method="findByOwnerId",repository="DiagramJpaRepository",state="SUCCESS"} 144.59913015
+spring_data_repository_invocations_seconds_count{application="diagramio",exception="None",method="findByShareToken",repository="DiagramShareJpaRepository",state="SUCCESS"} 336
+spring_data_repository_invocations_seconds_sum{application="diagramio",exception="None",method="findByShareToken",repository="DiagramShareJpaRepository",state="SUCCESS"} 8.574796973
+spring_data_repository_invocations_seconds_count{application="diagramio",exception="None",method="findByTokenHash",repository="RefreshTokenJpaRepository",state="SUCCESS"} 358
+spring_data_repository_invocations_seconds_sum{application="diagramio",exception="None",method="findByTokenHash",repository="RefreshTokenJpaRepository",state="SUCCESS"} 2.664216016
+spring_data_repository_invocations_seconds_count{application="diagramio",exception="None",method="save",repository="RefreshTokenJpaRepository",state="SUCCESS"} 6
+spring_data_repository_invocations_seconds_sum{application="diagramio",exception="None",method="save",repository="RefreshTokenJpaRepository",state="SUCCESS"} 0.044246227
+spring_data_repository_invocations_seconds_count{application="diagramio",exception="None",method="save",repository="UserJpaRepository",state="SUCCESS"} 355
+spring_data_repository_invocations_seconds_sum{application="diagramio",exception="None",method="save",repository="UserJpaRepository",state="SUCCESS"} 1.685967209
+# HELP spring_data_repository_invocations_seconds_max Duration of repository invocations
+# TYPE spring_data_repository_invocations_seconds_max gauge
+spring_data_repository_invocations_seconds_max{application="diagramio",exception="None",method="existsByEmail",repository="UserJpaRepository",state="SUCCESS"} 1.01729533
+spring_data_repository_invocations_seconds_max{application="diagramio",exception="None",method="existsByUsername",repository="UserJpaRepository",state="SUCCESS"} 0.690407459
+spring_data_repository_invocations_seconds_max{application="diagramio",exception="None",method="findByEmail",repository="UserJpaRepository",state="SUCCESS"} 0.581257286
+spring_data_repository_invocations_seconds_max{application="diagramio",exception="None",method="findById",repository="DiagramJpaRepository",state="SUCCESS"} 0.355517779
+spring_data_repository_invocations_seconds_max{application="diagramio",exception="None",method="findByIsPublicTrue",repository="DiagramJpaRepository",state="SUCCESS"} 2.36375721
+spring_data_repository_invocations_seconds_max{application="diagramio",exception="None",method="findByOwnerId",repository="DiagramJpaRepository",state="SUCCESS"} 2.500791102
+spring_data_repository_invocations_seconds_max{application="diagramio",exception="None",method="findByShareToken",repository="DiagramShareJpaRepository",state="SUCCESS"} 0.866137389
+spring_data_repository_invocations_seconds_max{application="diagramio",exception="None",method="findByTokenHash",repository="RefreshTokenJpaRepository",state="SUCCESS"} 0.051802578
+spring_data_repository_invocations_seconds_max{application="diagramio",exception="None",method="save",repository="RefreshTokenJpaRepository",state="SUCCESS"} 0.032219008
+spring_data_repository_invocations_seconds_max{application="diagramio",exception="None",method="save",repository="UserJpaRepository",state="SUCCESS"} 0.078536576
+# HELP spring_security_authorizations_active_seconds  
+# TYPE spring_security_authorizations_active_seconds summary
+spring_security_authorizations_active_seconds_count{application="diagramio",spring_security_authentication_type="n/a",spring_security_authorization_decision="unknown",spring_security_object="request"} 0
+spring_security_authorizations_active_seconds_sum{application="diagramio",spring_security_authentication_type="n/a",spring_security_authorization_decision="unknown",spring_security_object="request"} 0.0
+# HELP spring_security_authorizations_active_seconds_max  
+# TYPE spring_security_authorizations_active_seconds_max gauge
+spring_security_authorizations_active_seconds_max{application="diagramio",spring_security_authentication_type="n/a",spring_security_authorization_decision="unknown",spring_security_object="request"} 0.0
+# HELP spring_security_authorizations_seconds  
+# TYPE spring_security_authorizations_seconds summary
+spring_security_authorizations_seconds_count{application="diagramio",error="none",spring_security_authentication_type="UsernamePasswordAuthenticationToken",spring_security_authorization_decision="true",spring_security_object="request"} 234
+spring_security_authorizations_seconds_sum{application="diagramio",error="none",spring_security_authentication_type="UsernamePasswordAuthenticationToken",spring_security_authorization_decision="true",spring_security_object="request"} 0.186450611
+spring_security_authorizations_seconds_count{application="diagramio",error="none",spring_security_authentication_type="n/a",spring_security_authorization_decision="true",spring_security_object="request"} 1651
+spring_security_authorizations_seconds_sum{application="diagramio",error="none",spring_security_authentication_type="n/a",spring_security_authorization_decision="true",spring_security_object="request"} 0.313214744
+# HELP spring_security_authorizations_seconds_max  
+# TYPE spring_security_authorizations_seconds_max gauge
+spring_security_authorizations_seconds_max{application="diagramio",error="none",spring_security_authentication_type="UsernamePasswordAuthenticationToken",spring_security_authorization_decision="true",spring_security_object="request"} 0.023192378
+spring_security_authorizations_seconds_max{application="diagramio",error="none",spring_security_authentication_type="n/a",spring_security_authorization_decision="true",spring_security_object="request"} 0.035190398
+# HELP spring_security_filterchains_JwtAuthenticationFilter_after_total  
+# TYPE spring_security_filterchains_JwtAuthenticationFilter_after_total counter
+spring_security_filterchains_JwtAuthenticationFilter_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_JwtAuthenticationFilter_before_total  
+# TYPE spring_security_filterchains_JwtAuthenticationFilter_before_total counter
+spring_security_filterchains_JwtAuthenticationFilter_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_ShareTokenAuthenticationFilter_after_total  
+# TYPE spring_security_filterchains_ShareTokenAuthenticationFilter_after_total counter
+spring_security_filterchains_ShareTokenAuthenticationFilter_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_ShareTokenAuthenticationFilter_before_total  
+# TYPE spring_security_filterchains_ShareTokenAuthenticationFilter_before_total counter
+spring_security_filterchains_ShareTokenAuthenticationFilter_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_access_exceptions_after_total  
+# TYPE spring_security_filterchains_access_exceptions_after_total counter
+spring_security_filterchains_access_exceptions_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_access_exceptions_before_total  
+# TYPE spring_security_filterchains_access_exceptions_before_total counter
+spring_security_filterchains_access_exceptions_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_active_seconds  
+# TYPE spring_security_filterchains_active_seconds summary
+spring_security_filterchains_active_seconds_count{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0
+spring_security_filterchains_active_seconds_sum{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0.0
+spring_security_filterchains_active_seconds_count{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0
+spring_security_filterchains_active_seconds_sum{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0.0
+# HELP spring_security_filterchains_active_seconds_max  
+# TYPE spring_security_filterchains_active_seconds_max gauge
+spring_security_filterchains_active_seconds_max{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0.0
+spring_security_filterchains_active_seconds_max{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0.0
+# HELP spring_security_filterchains_authentication_anonymous_after_total  
+# TYPE spring_security_filterchains_authentication_anonymous_after_total counter
+spring_security_filterchains_authentication_anonymous_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_authentication_anonymous_before_total  
+# TYPE spring_security_filterchains_authentication_anonymous_before_total counter
+spring_security_filterchains_authentication_anonymous_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_authorization_after_total  
+# TYPE spring_security_filterchains_authorization_after_total counter
+spring_security_filterchains_authorization_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_authorization_before_total  
+# TYPE spring_security_filterchains_authorization_before_total counter
+spring_security_filterchains_authorization_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_context_async_after_total  
+# TYPE spring_security_filterchains_context_async_after_total counter
+spring_security_filterchains_context_async_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_context_async_before_total  
+# TYPE spring_security_filterchains_context_async_before_total counter
+spring_security_filterchains_context_async_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_context_holder_after_total  
+# TYPE spring_security_filterchains_context_holder_after_total counter
+spring_security_filterchains_context_holder_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_context_holder_before_total  
+# TYPE spring_security_filterchains_context_holder_before_total counter
+spring_security_filterchains_context_holder_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_context_servlet_after_total  
+# TYPE spring_security_filterchains_context_servlet_after_total counter
+spring_security_filterchains_context_servlet_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_context_servlet_before_total  
+# TYPE spring_security_filterchains_context_servlet_before_total counter
+spring_security_filterchains_context_servlet_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_header_after_total  
+# TYPE spring_security_filterchains_header_after_total counter
+spring_security_filterchains_header_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_header_before_total  
+# TYPE spring_security_filterchains_header_before_total counter
+spring_security_filterchains_header_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_logout_after_total  
+# TYPE spring_security_filterchains_logout_after_total counter
+spring_security_filterchains_logout_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_logout_before_total  
+# TYPE spring_security_filterchains_logout_before_total counter
+spring_security_filterchains_logout_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_requestcache_after_total  
+# TYPE spring_security_filterchains_requestcache_after_total counter
+spring_security_filterchains_requestcache_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_requestcache_before_total  
+# TYPE spring_security_filterchains_requestcache_before_total counter
+spring_security_filterchains_requestcache_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_seconds  
+# TYPE spring_security_filterchains_seconds summary
+spring_security_filterchains_seconds_count{application="diagramio",error="none",security_security_reached_filter_section="after",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="DisableEncodeUrlFilter"} 1884
+spring_security_filterchains_seconds_sum{application="diagramio",error="none",security_security_reached_filter_section="after",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="DisableEncodeUrlFilter"} 0.556927937
+spring_security_filterchains_seconds_count{application="diagramio",error="none",security_security_reached_filter_section="before",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="AuthorizationFilter"} 1885
+spring_security_filterchains_seconds_sum{application="diagramio",error="none",security_security_reached_filter_section="before",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="AuthorizationFilter"} 11.212008134
+# HELP spring_security_filterchains_seconds_max  
+# TYPE spring_security_filterchains_seconds_max gauge
+spring_security_filterchains_seconds_max{application="diagramio",error="none",security_security_reached_filter_section="after",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="DisableEncodeUrlFilter"} 0.081197335
+spring_security_filterchains_seconds_max{application="diagramio",error="none",security_security_reached_filter_section="before",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="AuthorizationFilter"} 0.867239909
+# HELP spring_security_filterchains_session_management_after_total  
+# TYPE spring_security_filterchains_session_management_after_total counter
+spring_security_filterchains_session_management_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_session_management_before_total  
+# TYPE spring_security_filterchains_session_management_before_total counter
+spring_security_filterchains_session_management_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_filterchains_session_urlencoding_after_total  
+# TYPE spring_security_filterchains_session_urlencoding_after_total counter
+spring_security_filterchains_session_urlencoding_after_total{application="diagramio",security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1884.0
+# HELP spring_security_filterchains_session_urlencoding_before_total  
+# TYPE spring_security_filterchains_session_urlencoding_before_total counter
+spring_security_filterchains_session_urlencoding_before_total{application="diagramio",security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1885.0
+# HELP spring_security_http_secured_requests_active_seconds  
+# TYPE spring_security_http_secured_requests_active_seconds summary
+spring_security_http_secured_requests_active_seconds_count{application="diagramio"} 1
+spring_security_http_secured_requests_active_seconds_sum{application="diagramio"} 0.009986789
+# HELP spring_security_http_secured_requests_active_seconds_max  
+# TYPE spring_security_http_secured_requests_active_seconds_max gauge
+spring_security_http_secured_requests_active_seconds_max{application="diagramio"} 0.009991229
+# HELP spring_security_http_secured_requests_seconds  
+# TYPE spring_security_http_secured_requests_seconds summary
+spring_security_http_secured_requests_seconds_count{application="diagramio",error="none"} 1884
+spring_security_http_secured_requests_seconds_sum{application="diagramio",error="none"} 548.655716586
+# HELP spring_security_http_secured_requests_seconds_max  
+# TYPE spring_security_http_secured_requests_seconds_max gauge
+spring_security_http_secured_requests_seconds_max{application="diagramio",error="none"} 3.220965749
+# HELP system_cpu_count The number of processors available to the Java virtual machine
+# TYPE system_cpu_count gauge
+system_cpu_count{application="diagramio"} 4.0
+# HELP system_cpu_usage The "recent cpu usage" of the system the application is running in
+# TYPE system_cpu_usage gauge
+system_cpu_usage{application="diagramio"} 0.9064659817170111
+# HELP system_load_average_1m The sum of the number of runnable entities queued to available processors and the number of runnable entities running on the available processors averaged over a period of time
+# TYPE system_load_average_1m gauge
+system_load_average_1m{application="diagramio"} 6.7841796875
+# HELP tomcat_sessions_active_current_sessions  
+# TYPE tomcat_sessions_active_current_sessions gauge
+tomcat_sessions_active_current_sessions{application="diagramio"} 0.0
+# HELP tomcat_sessions_active_max_sessions  
+# TYPE tomcat_sessions_active_max_sessions gauge
+tomcat_sessions_active_max_sessions{application="diagramio"} 0.0
+# HELP tomcat_sessions_alive_max_seconds  
+# TYPE tomcat_sessions_alive_max_seconds gauge
+tomcat_sessions_alive_max_seconds{application="diagramio"} 0.0
+# HELP tomcat_sessions_created_sessions_total  
+# TYPE tomcat_sessions_created_sessions_total counter
+tomcat_sessions_created_sessions_total{application="diagramio"} 0.0
+# HELP tomcat_sessions_expired_sessions_total  
+# TYPE tomcat_sessions_expired_sessions_total counter
+tomcat_sessions_expired_sessions_total{application="diagramio"} 0.0
+# HELP tomcat_sessions_rejected_sessions_total  
+# TYPE tomcat_sessions_rejected_sessions_total counter
+tomcat_sessions_rejected_sessions_total{application="diagramio"} 0.0

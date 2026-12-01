@@ -1,0 +1,7 @@
+--diagramio.features.list-projection=false
+--diagramio.features.read-cache=false
+--diagramio.features.share-token-cache=false
+--diagramio.features.etag=false
+--diagramio.features.gzip=false
+--diagramio.features.rate-limiting=false
+--diagramio.features.bcrypt-bulkhead=false

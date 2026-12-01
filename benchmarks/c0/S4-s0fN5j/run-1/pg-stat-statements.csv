@@ -1,0 +1,21 @@
+queryid,calls,total_exec_time,rows,shared_blks_hit,shared_blks_read,query
+8364373196180147176,452,90128.0406460001,4746,41602,2,"select de1_0.id,de1_0.created_at,de1_0.data,de1_0.diagram_type,de1_0.is_public,de1_0.owner_id,de1_0.title,de1_0.updated_at,de1_0.updated_by,de1_0.version from diagrams de1_0 where de1_0.owner_id=$1 fetch first $2 rows only"
+-3484907598986843013,450,86088.78987800001,4725,33167,0,"select de1_0.id,de1_0.created_at,de1_0.data,de1_0.diagram_type,de1_0.is_public,de1_0.owner_id,de1_0.title,de1_0.updated_at,de1_0.updated_by,de1_0.version from diagrams de1_0 where de1_0.is_public fetch first $1 rows only"
+1838375117043086044,229,6646.805884999998,229,2365,1,"select de1_0.id,de1_0.created_at,de1_0.data,de1_0.diagram_type,de1_0.is_public,de1_0.owner_id,de1_0.title,de1_0.updated_at,de1_0.updated_by,de1_0.version from diagrams de1_0 where de1_0.id=$1"
+-3187828155085453138,450,168.25141499999987,450,19350,0,select count(de1_0.id) from diagrams de1_0 where de1_0.is_public
+-294995770799511418,452,34.45487100000002,452,9944,0,select count(de1_0.id) from diagrams de1_0 where de1_0.owner_id=$1
+4044008282382905533,351,32.14562899999998,351,2113,3,"insert into users (created_at,email,password_hash,username,id) values ($1,$2,$3,$4,$5)"
+-1302802976078936392,359,14.931442,359,1068,0,"select ue1_0.id,ue1_0.created_at,ue1_0.email,ue1_0.password_hash,ue1_0.username from users ue1_0 where ue1_0.email=$1"
+7503903620955313330,351,14.455192000000007,0,654,0,select ue1_0.id from users ue1_0 where ue1_0.username=$1 fetch first $2 rows only
+8585635792704699445,351,12.273261,0,734,0,select ue1_0.id from users ue1_0 where ue1_0.email=$1 fetch first $2 rows only
+-3384143793833505602,229,9.556242000000006,229,686,1,"select dse1_0.id,dse1_0.created_at,dse1_0.diagram_id,dse1_0.role,dse1_0.share_token from diagram_shares dse1_0 where dse1_0.share_token=$1"
+1239916699691759062,351,7.980961999999999,0,616,0,"select ue1_0.id,ue1_0.created_at,ue1_0.email,ue1_0.password_hash,ue1_0.username from users ue1_0 where ue1_0.id=$1"
+-5608454851115126462,353,7.107121000000001,0,353,0,"select rte1_0.id,rte1_0.expires_at,rte1_0.revoked,rte1_0.token_hash,rte1_0.user_id from refresh_tokens rte1_0 where rte1_0.token_hash=$1"
+-6052483103928239596,6,1.5528779999999998,6,56,1,"insert into refresh_tokens (expires_at,revoked,token_hash,user_id,id) values ($1,$2,$3,$4,$5)"
+7669310583914796580,8,0.875212,8,56,0,"SELECT typinput=$2::regproc as is_array, typtype, typname, pg_type.oid   FROM pg_catalog.pg_type   LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r           from pg_namespace as ns           join ( select s.r, (current_schemas($3))[s.r] as nspname                    from generate_series($4, array_upper(current_schemas($5), $6)) as s(r) ) as r          using ( nspname )        ) as sp     ON sp.nspoid = typnamespace  WHERE pg_type.oid = $1  ORDER BY sp.r, pg_type.oid DESC"
+1637407606667381779,40,0.46935,0,0,0,BEGIN READ ONLY
+-4258610661626524551,8,0.171278,8,32,0,"SELECT n.nspname = ANY(current_schemas($2)), n.nspname, t.typname FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid WHERE t.oid = $1"
+6650430479887907887,79,0.159781,0,0,0,BEGIN
+-6589761126549880444,6,0.08522,0,5,0,"select rte1_0.id,rte1_0.expires_at,rte1_0.revoked,rte1_0.token_hash,rte1_0.user_id from refresh_tokens rte1_0 where rte1_0.id=$1"
+3749380189022910195,10,0.01813,0,0,0,ROLLBACK
+2064869707185898531,8,0.018000999999999996,0,0,0,COMMIT

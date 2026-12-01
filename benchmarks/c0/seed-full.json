@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "seed": 42,
+  "profile": "full",
+  "elapsedSeconds": 101.91,
+  "manifestPath": "/tmp/diagramio-c0-seed-manifest.json",
+  "verification": {
+    "counts": {
+      "users": 101,
+      "diagrams": 2000,
+      "diagram_versions": 6000,
+      "diagram_shares": 1374
+    },
+    "diagramSizeBytes": {
+      "min": 166814,
+      "avg": 679769,
+      "max": 1682121
+    },
+    "distribution": {
+      "public": 500,
+      "private": 1500,
+      "uml": 1000,
+      "erd": 1000
+    },
+    "verifiedSamples": {
+      "diagrams": 25,
+      "versions": 25
+    }
+  }
+}
