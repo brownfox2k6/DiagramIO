@@ -31,12 +31,13 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 | [ADR-0002](0002-actuator-prometheus-observability.md) | Expose Actuator health probes và Prometheus metrics | Proposed | `#4` (`QAS-DEPLOY-01`, `QAS-AVAIL-01`) |
 | [ADR-0003](0003-k6-load-testing-v2-and-sql-baseline.md) | Dùng k6 (Open-Model Arrival-Rate) cho kiểm thử tải v2 và StatementInspector cho đếm SQL trong CI | Proposed | `#5` (`QAS-PERF-01..03`, `QAS-SEC-01`, `ASR-06`) |
 | [ADR-0004](0004-cqrs-lite-diagram-list-projection.md) | CQRS-lite Projection cho danh sách sơ đồ | Proposed | `#9` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
+| [ADR-0005](0005-http-gzip-compression.md) | Nén phản hồi HTTP JSON bằng Gzip | Proposed | `#16` (`QAS-PERF-03`, `ASR-03`) |
 
 ---
 
 ## 3. Quy hoạch ADR dự kiến cho các Track Phase 2
 
-Các thành viên tiếp tục đánh số tăng dần từ `ADR-0005` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
+Các thành viên tiếp tục đánh số tăng dần từ `ADR-0006` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
 
 | Nhóm / Track | Chủ đề ADR dự kiến | Ticket liên quan |
 |---|---|---|
@@ -45,6 +46,6 @@ Các thành viên tiếp tục đánh số tăng dần từ `ADR-0005` khi hoàn
 | **Track 1 — Data** | CQRS-lite Read Model Projection cho danh sách sơ đồ | `#9` |
 | **Track 1 — Data** | Projection phiên bản, kiểm quyền metadata và tối ưu đường ghi/JSONB (ADR riêng nếu cần) | `#10`, `#11`, `#29`, `#30` |
 | **Track 2 — Cache & Scale** | Redis Cache-Aside 1 tầng dùng chung (vs Caffeine L1 + Redis L2) & Thu hồi tức thì `X-Share-Token` | `#12`, `#13`, `#14` |
-| **Track 2 — HTTP & Gateway** | HTTP Conditional Request (`ETag`/`304`), Gzip có ngưỡng & Nginx API Gateway (Routing, Offloading, Gatekeeper) | `#15`, `#16`, `#18` |
+| **Track 2 — HTTP & Gateway** | HTTP Conditional Request (`ETag`/`304`) & Nginx API Gateway (Routing, Offloading, Gatekeeper) | `#15`, `#18` |
 | **Track 3 — Security** | Redis Rate Limiting, BCrypt Bulkhead & Load Shedding, Token Family Revocation, Defense-in-Depth Payload/Secrets/CORS & Password 72-byte | `#19`, `#20`, `#21`, `#22`, `#23`, `#24`, `#25` |
 | **Stretch & Gate Final** | Xuất sơ đồ bất đồng bộ theo Queue-Based Load Leveling & Tổng duyệt benchmark Before/After | `#26`, `#27`, `#28` |

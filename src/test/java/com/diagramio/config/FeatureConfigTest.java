@@ -10,16 +10,21 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.boot.autoconfigure.web.ServerProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.boot.web.server.Compression;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.env.SystemEnvironmentPropertySource;
 
 class FeatureConfigTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
             .withInitializer(FeatureConfigTest::removeProcessPropertySources)
-            .withUserConfiguration(FeatureConfig.class);
+            .withUserConfiguration(FeatureConfig.class, ServerPropertiesConfiguration.class);
 
     @Test
     void defaults_disableAllPhase2FlagsToMatchBaselineC0() {
@@ -30,7 +35,52 @@ class FeatureConfigTest {
                     assertThat(context).hasSingleBean(FeatureProperties.class);
                     FeatureFlags flags = context.getBean(FeatureFlags.class);
                     assertThat(flags).isEqualTo(FeatureFlags.allDisabled());
+
+                    Compression compression = context.getBean(ServerProperties.class).getCompression();
+                    assertThat(compression.getEnabled()).isFalse();
+                    assertThat(compression.getMinResponseSize().toBytes()).isEqualTo(2048);
+                    assertThat(compression.getMimeTypes())
+                            .containsExactlyInAnyOrder("application/json", "application/problem+json");
                 });
+    }
+
+    @ParameterizedTest(name = "{0} resolves to gzip={1}")
+    @MethodSource("gzipEnvOverrideCases")
+    void gzipEnvOverrides_keepFeatureFlagAndServerCompressionInSync(Map<String, Object> variables,
+                                                                    boolean expectedEnabled) {
+        withGzipEnvironment(variables).run(context -> {
+            FeatureFlags flags = context.getBean(FeatureFlags.class);
+            Compression compression = context.getBean(ServerProperties.class).getCompression();
+            assertThat(flags.gzip()).isEqualTo(expectedEnabled);
+            assertThat(compression.getEnabled()).isEqualTo(expectedEnabled);
+            assertThat(countEnabledFlags(flags)).isEqualTo(expectedEnabled ? 1 : 0);
+        });
+    }
+
+    @Test
+    void gzipMinResponseSize_canBeConfiguredInBytes() {
+        withGzipEnvironment(Map.of("GZIP_MIN_RESPONSE_SIZE", "4096B")).run(context -> {
+            Compression compression = context.getBean(ServerProperties.class).getCompression();
+            assertThat(compression.getMinResponseSize().toBytes()).isEqualTo(4096);
+        });
+    }
+
+    private ApplicationContextRunner withGzipEnvironment(Map<String, Object> variables) {
+        return contextRunner.withInitializer(context -> {
+            context.getEnvironment().getPropertySources().addFirst(new SystemEnvironmentPropertySource(
+                    StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, variables));
+            new ConfigDataApplicationContextInitializer().initialize(context);
+        });
+    }
+
+    private static Stream<Arguments> gzipEnvOverrideCases() {
+        return Stream.of(
+                Arguments.of(Map.of("FEATURE_GZIP", "true"), true),
+                Arguments.of(Map.of("FEATURE_GZIP", "false"), false),
+                Arguments.of(Map.of("DIAGRAMIO_FEATURES_GZIP", "true"), true),
+                Arguments.of(Map.of("FEATURE_GZIP", "true", "DIAGRAMIO_FEATURES_GZIP", "false"), false),
+                Arguments.of(Map.of("FEATURE_GZIP", "false", "DIAGRAMIO_FEATURES_GZIP", "true"), true)
+        );
     }
 
     @ParameterizedTest(name = "{0} enables only its flag")
@@ -128,5 +178,10 @@ class FeatureConfigTest {
     private static void removeProcessPropertySources(ConfigurableApplicationContext context) {
         context.getEnvironment().getPropertySources().remove("systemProperties");
         context.getEnvironment().getPropertySources().remove("systemEnvironment");
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    @EnableConfigurationProperties(ServerProperties.class)
+    static class ServerPropertiesConfiguration {
     }
 }
