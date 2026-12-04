@@ -35,6 +35,8 @@ class ListProjectionDisabledE2eTest extends E2eTestBase {
         assertThat(history.result().json().get(0).has("data")).isFalse();
         assertThat(history.statements()).anyMatch(sql -> sql.contains("from diagram_versions")
                 && SqlStatementRecorder.selectsDataColumn(sql));
+        assertThat(history.statements()).anyMatch(sql -> sql.contains("from diagrams ")
+                && SqlStatementRecorder.selectsDataColumn(sql));
     }
 
     @Test

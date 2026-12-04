@@ -34,10 +34,6 @@ public class Diagram {
         this.updatedAt = updatedAt;
     }
 
-    public boolean isOwner(UUID userId) {
-        return ownerId != null && ownerId.equals(userId);
-    }
-
     /**
      * Đổi metadata (tên, loại). Tách khỏi nội dung vì hai phần thay đổi theo cách khác nhau:
      * metadata ít đổi, nội dung đổi liên tục (pha 2: sửa theo từng thao tác, cộng tác thời gian thực).

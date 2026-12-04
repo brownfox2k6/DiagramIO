@@ -39,7 +39,7 @@ public class DiagramVersionService {
                                  Clock clock,
                                  FeatureFlags featureFlags) {
         this.diagramRepository = diagramRepository;
-        this.access = new DiagramAccess(diagramRepository);
+        this.access = new DiagramAccess(diagramRepository, featureFlags);
         this.versionRepository = versionRepository;
         this.transactionRunner = transactionRunner;
         this.clock = clock;
@@ -47,7 +47,7 @@ public class DiagramVersionService {
     }
 
     public List<DiagramVersionSummary> listVersions(UUID diagramId, Caller caller) {
-        access.require(diagramId, caller, Permission.VIEW_HISTORY);
+        access.requireAccess(diagramId, caller, Permission.VIEW_HISTORY);
         if (featureFlags.listProjection()) {
             return versionRepository.findSummariesByDiagramId(diagramId);
         }
@@ -57,7 +57,7 @@ public class DiagramVersionService {
     }
 
     public DiagramVersionSummaryPage listVersionPage(UUID diagramId, Caller caller, Integer page, Integer size) {
-        access.require(diagramId, caller, Permission.VIEW_HISTORY);
+        access.requireAccess(diagramId, caller, Permission.VIEW_HISTORY);
         if (page == null || size == null || page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
             throw new InvalidInputException("page and size are required together; page must be non-negative "
                     + "and size must be between 1 and " + MAX_PAGE_SIZE);
@@ -73,7 +73,7 @@ public class DiagramVersionService {
     }
 
     public DiagramVersion getVersion(UUID diagramId, UUID versionId, Caller caller) {
-        access.require(diagramId, caller, Permission.VIEW_HISTORY);
+        access.requireAccess(diagramId, caller, Permission.VIEW_HISTORY);
         return findVersion(diagramId, versionId);
     }
 

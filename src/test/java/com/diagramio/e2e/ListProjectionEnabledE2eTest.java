@@ -8,9 +8,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
-import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,8 @@ class ListProjectionEnabledE2eTest extends E2eTestBase {
             "(?is)^\\s*select\\s+(?:[a-z0-9_]+\\.)?\\*\\s+from\\s+diagrams\\b");
     private static final Pattern VERSION_SELECT = Pattern.compile(
             "(?is)^\\s*select\\s+(.+?)\\s+from\\s+diagram_versions\\b");
+    private static final Pattern DIAGRAM_SELECT = Pattern.compile(
+            "(?is)^\\s*select\\s+(.+?)\\s+from\\s+diagrams\\b");
     private static final Set<String> PAGE_FIELDS =
             Set.of("content", "page", "size", "totalElements", "totalPages");
     private static final Set<String> SUMMARY_FIELDS =
@@ -42,6 +45,95 @@ class ListProjectionEnabledE2eTest extends E2eTestBase {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Test
+    void deleteDiagramDoesNotLoadDiagramData() {
+        Actor owner = registerAndLogin();
+        String id = createDiagramId(owner);
+        setData(owner, id, dataWith("delete-metadata"));
+        createVersion(owner, id, "snapshot");
+        String token = shareToken(owner, id, "view");
+        String diagramUrl = API + "/diagrams/" + id;
+
+        CapturedCall<Res> deletion = sqlRecorder.capture(() -> delete(diagramUrl).as(owner).send());
+
+        assertAccessMetadata(deletion, 204);
+        assertThat(deletion.dataReadCount()).isZero();
+        assertError(get(diagramUrl).as(owner).send(), 404);
+        assertError(get(API + "/shares/" + token).send(), 404);
+        UUID diagramId = UUID.fromString(id);
+        assertThat(jdbcTemplate.queryForObject(
+                "select count(*) from diagram_versions where diagram_id = ?", Long.class, diagramId)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "select count(*) from diagram_shares where diagram_id = ?", Long.class, diagramId)).isZero();
+    }
+
+    @Test
+    void shareManagementAuthorizesWithDiagramMetadata() {
+        Actor owner = registerAndLogin();
+        String diagramId = createDiagramId(owner);
+        String sharesUrl = API + "/diagrams/" + diagramId + "/shares";
+
+        CapturedCall<Res> creation = sqlRecorder.capture(
+                () -> post(sharesUrl).as(owner).json(obj("role", "view")).send());
+        assertAccessMetadata(creation, 201);
+        String shareUrl = sharesUrl + "/" + creation.result().json().path("id").asText();
+        String shareToken = creation.result().json().path("shareToken").asText();
+
+        CapturedCall<Res> list = sqlRecorder.capture(() -> get(sharesUrl).as(owner).send());
+        assertAccessMetadata(list, 200);
+        assertThat(list.result().json().findValuesAsText("shareToken")).containsExactly(shareToken);
+
+        CapturedCall<Res> update = sqlRecorder.capture(
+                () -> patch(shareUrl).as(owner).json(obj("role", "edit")).send());
+        assertAccessMetadata(update, 200);
+        assertThat(update.result().json().path("role").asText()).isEqualTo("edit");
+
+        assertAccessMetadata(sqlRecorder.capture(() -> delete(shareUrl).as(owner).send()), 204);
+        assertError(get(API + "/shares/" + shareToken).send(), 404);
+    }
+
+    @Test
+    void historyAuthorizesWithDiagramMetadataAndOnlyDetailReadsSnapshotData() {
+        Actor owner = registerAndLogin();
+        String diagramId = createDiagramId(owner);
+        JsonNode payload = dataWith("history-metadata");
+        setData(owner, diagramId, payload);
+        JsonNode snapshot = createVersion(owner, diagramId, "snapshot");
+        String versionId = snapshot.path("id").asText();
+        String versionsUrl = API + "/diagrams/" + diagramId + "/versions";
+        String token = shareToken(owner, diagramId, "view");
+
+        for (String query : List.of("", "?page=0&size=1")) {
+            CapturedCall<Res> list = sqlRecorder.capture(() -> get(versionsUrl + query).share(token).send());
+            assertAccessMetadata(list, 200);
+            assertThat(list.dataReadCount()).isZero();
+            assertThat(list.result().json().findValuesAsText("id")).containsExactly(versionId);
+        }
+
+        CapturedCall<Res> detail = sqlRecorder.capture(() -> get(versionsUrl + "/" + versionId).share(token).send());
+        assertAccessMetadata(detail, 200);
+        assertThat(detail.dataReadCount()).isEqualTo(1);
+        assertThat(detail.result().json().path("data")).isEqualTo(payload);
+
+        CapturedCall<Res> diagram = sqlRecorder.capture(
+                () -> get(API + "/diagrams/" + diagramId).as(owner).send());
+        assertStatus(diagram.result(), 200);
+        assertThat(diagram.dataReadCount()).isEqualTo(1);
+        assertThat(diagram.result().json().path("data")).isEqualTo(payload);
+    }
+
+    private static void assertAccessMetadata(CapturedCall<Res> call, int expectedStatus) {
+        assertStatus(call.result(), expectedStatus);
+        assertThat(call.statements().stream()
+                .map(DIAGRAM_SELECT::matcher)
+                .filter(matcher -> matcher.find())
+                .map(matcher -> matcher.group(1))
+                .toList()).singleElement()
+                .satisfies(columns -> assertThat(Arrays.stream(columns.split(","))
+                        .map(column -> column.substring(column.lastIndexOf('.') + 1).trim()).toList())
+                        .containsExactlyInAnyOrder("id", "owner_id", "is_public"));
+    }
 
     @Test
     void historyProjectionSelectsOnlySixMetadataColumnsWithAndWithoutPaging() {
