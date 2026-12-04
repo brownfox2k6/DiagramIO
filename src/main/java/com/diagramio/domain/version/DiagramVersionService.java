@@ -1,5 +1,8 @@
 package com.diagramio.domain.version;
 
+import static com.diagramio.domain.diagram.DiagramService.MAX_PAGE_SIZE;
+
+import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.TransactionRunner;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.DiagramAccess;
@@ -28,21 +31,45 @@ public class DiagramVersionService {
     private final DiagramVersionRepository versionRepository;
     private final TransactionRunner transactionRunner;
     private final Clock clock;
+    private final FeatureFlags featureFlags;
 
     public DiagramVersionService(DiagramRepository diagramRepository,
                                  DiagramVersionRepository versionRepository,
                                  TransactionRunner transactionRunner,
-                                 Clock clock) {
+                                 Clock clock,
+                                 FeatureFlags featureFlags) {
         this.diagramRepository = diagramRepository;
         this.access = new DiagramAccess(diagramRepository);
         this.versionRepository = versionRepository;
         this.transactionRunner = transactionRunner;
         this.clock = clock;
+        this.featureFlags = featureFlags;
     }
 
-    public List<DiagramVersion> listVersions(UUID diagramId, Caller caller) {
+    public List<DiagramVersionSummary> listVersions(UUID diagramId, Caller caller) {
         access.require(diagramId, caller, Permission.VIEW_HISTORY);
-        return versionRepository.findByDiagramId(diagramId);
+        if (featureFlags.listProjection()) {
+            return versionRepository.findSummariesByDiagramId(diagramId);
+        }
+        return versionRepository.findByDiagramId(diagramId).stream()
+                .map(DiagramVersionSummary::from)
+                .toList();
+    }
+
+    public DiagramVersionSummaryPage listVersionPage(UUID diagramId, Caller caller, Integer page, Integer size) {
+        access.require(diagramId, caller, Permission.VIEW_HISTORY);
+        if (page == null || size == null || page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
+            throw new InvalidInputException("page and size are required together; page must be non-negative "
+                    + "and size must be between 1 and " + MAX_PAGE_SIZE);
+        }
+        // Snapshot numbers start at 1 and are unique per diagram, so this offset is past the end.
+        if ((long) page * size > Integer.MAX_VALUE) {
+            return new DiagramVersionSummaryPage(List.of(), versionRepository.countByDiagramId(diagramId));
+        }
+        if (featureFlags.listProjection()) {
+            return versionRepository.findSummaryPageByDiagramId(diagramId, page, size);
+        }
+        return versionRepository.findLegacyPageByDiagramId(diagramId, page, size);
     }
 
     public DiagramVersion getVersion(UUID diagramId, UUID versionId, Caller caller) {

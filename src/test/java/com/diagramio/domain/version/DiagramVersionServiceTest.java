@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.TransactionRunner;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.ShareRole;
@@ -46,7 +47,7 @@ class DiagramVersionServiceTest {
         }
     };
     private final DiagramVersionService service = new DiagramVersionService(diagramRepository, versionRepository,
-            inlineTransaction, Clock.fixed(NOW, ZoneOffset.UTC));
+            inlineTransaction, Clock.fixed(NOW, ZoneOffset.UTC), FeatureFlags.allDisabled());
 
     private final UUID ownerId = UUID.randomUUID();
     private final UUID diagramId = UUID.randomUUID();
@@ -169,7 +170,8 @@ class DiagramVersionServiceTest {
         DiagramVersion v = version(UUID.randomUUID(), 1, OLD_DATA);
         when(versionRepository.findByDiagramId(diagramId)).thenReturn(List.of(v));
 
-        assertThat(service.listVersions(diagramId, Caller.shareToken(diagramId, ShareRole.VIEW))).containsExactly(v);
+        assertThat(service.listVersions(diagramId, Caller.shareToken(diagramId, ShareRole.VIEW)))
+                .containsExactly(DiagramVersionSummary.from(v));
     }
 
     @Test
