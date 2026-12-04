@@ -148,6 +148,9 @@ Chạy app từ IDE khi đang phát triển: chạy riêng CSDL bằng `docker c
 | `POSTGRES_PORT`, `APP_PORT` | Cổng mở ra máy cho CSDL và app |
 | `SPRING_DATASOURCE_*` | Kết nối CSDL khi chạy app từ IDE |
 | `JWT_SECRET` | Khóa ký JWT, ít nhất 32 ký tự; bắt buộc đổi khi triển khai thật |
+| `CORS_ALLOWED_ORIGINS` | Danh sách origin của frontend, cách nhau bằng dấu phẩy; mặc định `http://localhost:3000,http://localhost:5173` |
+
+Khi triển khai, đặt `CORS_ALLOWED_ORIGINS` thành danh sách origin thực tế của frontend, gồm giao thức, tên miền và cổng nếu có (ví dụ `https://app.example.com,https://admin.example.com`). Danh sách tường minh giới hạn các trang có thể gọi API từ trình duyệt, nhưng cần cập nhật cấu hình và khởi động lại app khi origin thay đổi. Cấu hình có ký tự `*` khiến app từ chối khởi động. Trình duyệt có thể lưu kết quả preflight tối đa 3.600 giây. Quy tắc xác thực và phân quyền vẫn áp dụng, kể cả với client gửi yêu cầu không có header `Origin`.
 
 Thử nhanh bằng `curl`:
 
