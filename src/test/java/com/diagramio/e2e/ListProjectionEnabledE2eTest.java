@@ -7,6 +7,7 @@ import com.diagramio.e2e.SqlStatementRecorder.CapturedCall;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Locale;
@@ -25,6 +26,8 @@ class ListProjectionEnabledE2eTest extends E2eTestBase {
 
     private static final Pattern SELECT_ALL_DIAGRAMS = Pattern.compile(
             "(?is)^\\s*select\\s+(?:[a-z0-9_]+\\.)?\\*\\s+from\\s+diagrams\\b");
+    private static final Pattern VERSION_SELECT = Pattern.compile(
+            "(?is)^\\s*select\\s+(.+?)\\s+from\\s+diagram_versions\\b");
     private static final Set<String> PAGE_FIELDS =
             Set.of("content", "page", "size", "totalElements", "totalPages");
     private static final Set<String> SUMMARY_FIELDS =
@@ -39,6 +42,53 @@ class ListProjectionEnabledE2eTest extends E2eTestBase {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Test
+    void historyProjectionSelectsOnlySixMetadataColumnsWithAndWithoutPaging() {
+        assertThat(featureFlags.listProjection()).isTrue();
+        Actor owner = registerAndLogin();
+        String id = createDiagramId(owner);
+        setData(owner, id, dataWith("snapshot-jsonb"));
+        JsonNode first = createVersion(owner, id, "first");
+        JsonNode second = createVersion(owner, id, "second");
+        JsonNode third = createVersion(owner, id, "third");
+        String url = API + "/diagrams/" + id + "/versions";
+
+        CapturedCall<Res> unpaged = sqlRecorder.capture(() -> get(url).as(owner).send());
+        assertVersionHistoryProjection(unpaged);
+        assertThat(unpaged.result().header("X-Total-Count")).isNull();
+        assertThat(unpaged.result().json().findValuesAsText("id"))
+                .containsExactly(third.path("id").asText(), second.path("id").asText(), first.path("id").asText());
+        assertThat(unpaged.result().json().get(0).has("diagramId")).isFalse();
+        assertThat(unpaged.result().json().get(0).has("data")).isFalse();
+
+        CapturedCall<Res> paged = sqlRecorder.capture(() -> get(url + "?page=0&size=2").as(owner).send());
+        assertVersionHistoryProjection(paged);
+        assertThat(paged.result().header("X-Total-Count")).isEqualTo("3");
+        assertThat(paged.result().json().findValuesAsText("id"))
+                .containsExactly(third.path("id").asText(), second.path("id").asText());
+
+        CapturedCall<Res> next = sqlRecorder.capture(() -> get(url + "?page=1&size=2").as(owner).send());
+        assertVersionHistoryProjection(next);
+        assertThat(next.result().header("X-Total-Count")).isEqualTo("3");
+        assertThat(next.result().json().findValuesAsText("id")).containsExactly(first.path("id").asText());
+        assertThat(next.statements()).anyMatch(sql -> sql.contains("from diagram_versions")
+                && sql.contains(" offset ") && (sql.contains(" fetch first ") || sql.contains(" limit ")));
+    }
+
+    private static void assertVersionHistoryProjection(CapturedCall<Res> call) {
+        assertStatus(call.result(), 200);
+        var selects = call.statements().stream()
+                .map(VERSION_SELECT::matcher)
+                .filter(matcher -> matcher.find())
+                .map(matcher -> matcher.group(1))
+                .toList();
+        assertThat(selects).noneMatch(columns -> columns.contains(".data"));
+        assertThat(selects).filteredOn(columns -> !columns.startsWith("count(")).singleElement()
+                .satisfies(columns -> assertThat(Arrays.stream(columns.split(","))
+                        .map(column -> column.substring(column.lastIndexOf('.') + 1).trim()).toList())
+                        .containsExactly("id", "diagram_id", "version_number", "note", "created_by", "created_at"));
+    }
 
     @Test
     void projectedListEndpointsUseAtMostTwoMetadataQueriesAndPreservePagingContract() {

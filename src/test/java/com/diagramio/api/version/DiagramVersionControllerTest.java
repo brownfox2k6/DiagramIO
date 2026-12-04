@@ -27,6 +27,8 @@ import com.diagramio.domain.exception.NotFoundException;
 import com.diagramio.domain.exception.OptimisticLockConflictException;
 import com.diagramio.domain.version.DiagramVersion;
 import com.diagramio.domain.version.DiagramVersionService;
+import com.diagramio.domain.version.DiagramVersionSummary;
+import com.diagramio.domain.version.DiagramVersionSummaryPage;
 import com.diagramio.domain.version.RestoreResult;
 import com.diagramio.domain.share.ShareService;
 import com.diagramio.infrastructure.security.JwtTokenProvider;
@@ -162,14 +164,38 @@ class DiagramVersionControllerTest {
     @Test
     void listReturnsSummariesWithoutData() throws Exception {
         when(versionService.listVersions(diagramId, Caller.user(ownerId)))
-                .thenReturn(List.of(version(UUID.randomUUID(), 2), version(versionId, 1)));
+                .thenReturn(List.of(DiagramVersionSummary.from(version(UUID.randomUUID(), 2)),
+                        DiagramVersionSummary.from(version(versionId, 1))));
 
         mockMvc.perform(get(base).with(user(ownerId.toString())))
                 .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("X-Total-Count"))
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].versionNumber").value(2))
                 .andExpect(jsonPath("$[1].id").value(versionId.toString()))
                 .andExpect(jsonPath("$[0].data").doesNotExist());
+    }
+
+    @Test
+    void listWithPageAndSizeReturnsArrayAndTotalHeader() throws Exception {
+        when(versionService.listVersionPage(diagramId, Caller.user(ownerId), 0, 2))
+                .thenReturn(new DiagramVersionSummaryPage(List.of(
+                        DiagramVersionSummary.from(version(UUID.randomUUID(), 3)),
+                        DiagramVersionSummary.from(version(versionId, 2))), 3));
+
+        mockMvc.perform(get(base).param("page", "0").param("size", "2").with(user(ownerId.toString())))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "3"))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].versionNumber").value(3));
+    }
+
+    @Test
+    void listWithNonNumericPageReturnsErrorResponse() throws Exception {
+        mockMvc.perform(get(base).param("page", "invalid").param("size", "2").with(user(ownerId.toString())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("page: invalid value"));
     }
 
     @Test

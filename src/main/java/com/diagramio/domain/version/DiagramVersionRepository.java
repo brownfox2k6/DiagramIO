@@ -19,6 +19,14 @@ public interface DiagramVersionRepository {
     /** Các snapshot của sơ đồ, mới nhất trước. */
     List<DiagramVersion> findByDiagramId(UUID diagramId);
 
+    List<DiagramVersionSummary> findSummariesByDiagramId(UUID diagramId);
+
+    DiagramVersionSummaryPage findLegacyPageByDiagramId(UUID diagramId, int page, int size);
+
+    DiagramVersionSummaryPage findSummaryPageByDiagramId(UUID diagramId, int page, int size);
+
+    long countByDiagramId(UUID diagramId);
+
     Optional<DiagramVersion> findByIdAndDiagramId(UUID id, UUID diagramId);
 
     /** Số thứ tự snapshot lớn nhất của sơ đồ, 0 nếu chưa có. */
