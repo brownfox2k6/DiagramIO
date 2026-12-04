@@ -1,6 +1,7 @@
 package com.diagramio.infrastructure.diagram;
 
 import com.diagramio.domain.diagram.Diagram;
+import com.diagramio.domain.diagram.DiagramMetadata;
 import com.diagramio.domain.diagram.DiagramRepository;
 import com.diagramio.domain.diagram.DiagramSummary;
 import com.diagramio.domain.diagram.DiagramSummaryPage;
@@ -42,6 +43,11 @@ public class DiagramRepositoryAdapter implements DiagramRepository {
     @Override
     public Optional<Diagram> findById(UUID id) {
         return repository.findById(id).map(mapper::toDomain);
+    }
+
+    @Override
+    public Optional<DiagramMetadata> findMetadataById(UUID id) {
+        return repository.findMetadataById(id);
     }
 
     @Override
@@ -94,6 +100,11 @@ public class DiagramRepositoryAdapter implements DiagramRepository {
     @Override
     public void deleteById(UUID id) {
         repository.deleteById(id);
+    }
+
+    @Override
+    public void deleteByIdAndOwnerId(UUID id, UUID ownerId) {
+        repository.deleteByIdAndOwnerId(id, ownerId);
     }
 
     private Page<DiagramEntity> findPage(

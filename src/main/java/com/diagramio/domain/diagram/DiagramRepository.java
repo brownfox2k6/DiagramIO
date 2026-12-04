@@ -9,6 +9,8 @@ public interface DiagramRepository {
 
     Optional<Diagram> findById(UUID id);
 
+    Optional<DiagramMetadata> findMetadataById(UUID id);
+
     /** diagramType null = không lọc theo loại; title rỗng = không tìm theo tên. */
     List<Diagram> findByOwnerId(UUID ownerId, DiagramType diagramType, String title, int page, int size);
 
@@ -24,4 +26,6 @@ public interface DiagramRepository {
     DiagramSummaryPage findPublicSummaryPage(int page, int size);
 
     void deleteById(UUID id);
+
+    void deleteByIdAndOwnerId(UUID id, UUID ownerId);
 }

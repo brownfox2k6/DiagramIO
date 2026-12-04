@@ -32,12 +32,13 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 | [ADR-0003](0003-k6-load-testing-v2-and-sql-baseline.md) | Dùng k6 (Open-Model Arrival-Rate) cho kiểm thử tải v2 và StatementInspector cho đếm SQL trong CI | Proposed | `#5` (`QAS-PERF-01..03`, `QAS-SEC-01`, `ASR-06`) |
 | [ADR-0004](0004-cqrs-lite-diagram-list-projection.md) | CQRS-lite Projection cho danh sách sơ đồ | Proposed | `#9` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
 | [ADR-0005](0005-version-history-projection-and-pagination.md) | Projection và phân trang lịch sử phiên bản | Proposed | `#10` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
+| [ADR-0006](0006-diagram-access-metadata.md) | Kiểm quyền bằng metadata sơ đồ | Proposed | `#11` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
 
 ---
 
 ## 3. Quy hoạch ADR dự kiến cho các Track Phase 2
 
-Các thành viên tiếp tục đánh số tăng dần từ `ADR-0006` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
+Các thành viên tiếp tục đánh số tăng dần từ `ADR-0007` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
 
 | Nhóm / Track | Chủ đề ADR dự kiến | Ticket liên quan |
 |---|---|---|

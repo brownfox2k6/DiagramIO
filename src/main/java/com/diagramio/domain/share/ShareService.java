@@ -1,5 +1,6 @@
 package com.diagramio.domain.share;
 
+import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.DiagramAccess;
 import com.diagramio.domain.access.Permission;
@@ -28,29 +29,30 @@ public class ShareService {
     private final DiagramAccess access;
     private final SecureRandom secureRandom = new SecureRandom();
 
-    public ShareService(DiagramShareRepository shareRepository, DiagramRepository diagramRepository) {
+    public ShareService(DiagramShareRepository shareRepository, DiagramRepository diagramRepository,
+                        FeatureFlags featureFlags) {
         this.shareRepository = Objects.requireNonNull(shareRepository, "shareRepository must not be null");
         this.diagramRepository = Objects.requireNonNull(diagramRepository, "diagramRepository must not be null");
-        this.access = new DiagramAccess(diagramRepository);
+        this.access = new DiagramAccess(diagramRepository, featureFlags);
     }
 
     /**
      * Lấy danh sách liên kết chia sẻ của sơ đồ. Chỉ chủ sở hữu mới có quyền xem.
      */
     public List<DiagramShare> getShares(UUID diagramId, Caller caller) {
-        Diagram diagram = access.require(diagramId, caller, Permission.MANAGE);
-        return shareRepository.findByDiagramId(diagram.getId());
+        access.requireAccess(diagramId, caller, Permission.MANAGE);
+        return shareRepository.findByDiagramId(diagramId);
     }
 
     /**
      * Tạo liên kết chia sẻ mới (role: view hoặc edit). Chỉ chủ sở hữu mới có quyền tạo.
      */
     public DiagramShare createShare(UUID diagramId, ShareRole role, Caller caller) {
-        Diagram diagram = access.require(diagramId, caller, Permission.MANAGE);
+        access.requireAccess(diagramId, caller, Permission.MANAGE);
 
         DiagramShare share = new DiagramShare(
                 UUID.randomUUID(),
-                diagram.getId(),
+                diagramId,
                 generateUniqueToken(),
                 role,
                 Instant.now()
@@ -65,21 +67,21 @@ public class ShareService {
      * thì trả 404, không tạo lại link đã thu hồi.
      */
     public DiagramShare updateShareRole(UUID diagramId, UUID shareId, ShareRole newRole, Caller caller) {
-        Diagram diagram = access.require(diagramId, caller, Permission.MANAGE);
+        access.requireAccess(diagramId, caller, Permission.MANAGE);
 
-        if (!shareRepository.updateRole(shareId, diagram.getId(), newRole)) {
+        if (!shareRepository.updateRole(shareId, diagramId, newRole)) {
             throw new NotFoundException("Share link not found");
         }
-        return findShareOfDiagram(diagram, shareId);
+        return findShareOfDiagram(diagramId, shareId);
     }
 
     /**
      * Thu hồi liên kết chia sẻ. Chỉ chủ sở hữu mới có quyền thu hồi.
      */
     public void revokeShare(UUID diagramId, UUID shareId, Caller caller) {
-        Diagram diagram = access.require(diagramId, caller, Permission.MANAGE);
+        access.requireAccess(diagramId, caller, Permission.MANAGE);
 
-        findShareOfDiagram(diagram, shareId);
+        findShareOfDiagram(diagramId, shareId);
         shareRepository.deleteById(shareId);
     }
 
@@ -122,10 +124,10 @@ public class ShareService {
                 .map(share -> Caller.shareToken(share.getDiagramId(), share.getRole()));
     }
 
-    private DiagramShare findShareOfDiagram(Diagram diagram, UUID shareId) {
+    private DiagramShare findShareOfDiagram(UUID diagramId, UUID shareId) {
         DiagramShare share = shareRepository.findById(shareId)
                 .orElseThrow(() -> new NotFoundException("Share link not found"));
-        if (!share.getDiagramId().equals(diagram.getId())) {
+        if (!share.getDiagramId().equals(diagramId)) {
             throw new NotFoundException("Share link does not belong to this diagram");
         }
         return share;

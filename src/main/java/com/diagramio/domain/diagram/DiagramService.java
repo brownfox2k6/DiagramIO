@@ -25,7 +25,7 @@ public class DiagramService {
 
     public DiagramService(DiagramRepository repository, FeatureFlags featureFlags) {
         this.repository = repository;
-        this.access = new DiagramAccess(repository);
+        this.access = new DiagramAccess(repository, featureFlags);
         this.featureFlags = featureFlags;
     }
 
@@ -67,15 +67,19 @@ public class DiagramService {
         current.updateMetadata(title, diagramType, caller.userId(), now);
         current.replaceContent(data, caller.userId(), now);
         // Chỉ owner đổi được trạng thái công khai; người sửa qua link gửi giá trị khác thì bỏ qua
-        if (Permission.MANAGE.isGrantedTo(caller, current)) {
+        if (access.permits(current, caller, Permission.MANAGE)) {
             current.setPublic(isPublic);
         }
         return repository.save(current);
     }
 
     public void deleteDiagram(UUID id, Caller caller) {
-        access.require(id, caller, Permission.MANAGE);
-        repository.deleteById(id);
+        access.requireAccess(id, caller, Permission.MANAGE);
+        if (featureFlags.listProjection()) {
+            repository.deleteByIdAndOwnerId(id, caller.userId());
+        } else {
+            repository.deleteById(id);
+        }
     }
 
     public Diagram getDiagramById(UUID id, Caller caller) {

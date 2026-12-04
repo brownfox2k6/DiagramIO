@@ -1,5 +1,6 @@
 package com.diagramio.domain.share;
 
+import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.ShareRole;
 import com.diagramio.domain.exception.ForbiddenException;
@@ -47,7 +48,7 @@ class ShareServiceTest {
 
     @BeforeEach
     void setUp() {
-        shareService = new ShareService(shareRepository, diagramRepository);
+        shareService = new ShareService(shareRepository, diagramRepository, FeatureFlags.allDisabled());
         sampleDiagram = new Diagram(
                 diagramId,
                 "Sơ đồ lớp BTL",
