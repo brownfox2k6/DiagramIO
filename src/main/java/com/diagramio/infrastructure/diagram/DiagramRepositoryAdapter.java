@@ -132,17 +132,18 @@ public class DiagramRepositoryAdapter implements DiagramRepository {
     private Page<DiagramEntity> findPage(
             UUID ownerId, DiagramType diagramType, String title, PageRequest pageRequest) {
         boolean hasDiagramType = diagramType != null;
-        boolean hasTitle = title != null && !title.isBlank();
+        String titleFilter = escapeLikeWildcards(title);
+        boolean hasTitle = !titleFilter.isEmpty();
 
         if (hasDiagramType && hasTitle) {
             return repository.findByOwnerIdAndDiagramTypeAndTitleContainingIgnoreCase(
-                    ownerId, diagramType.name(), title, pageRequest);
+                    ownerId, diagramType.name(), titleFilter, pageRequest);
         }
         if (hasDiagramType) {
             return repository.findByOwnerIdAndDiagramType(ownerId, diagramType.name(), pageRequest);
         }
         if (hasTitle) {
-            return repository.findByOwnerIdAndTitleContainingIgnoreCase(ownerId, title, pageRequest);
+            return repository.findByOwnerIdAndTitleContainingIgnoreCase(ownerId, titleFilter, pageRequest);
         }
         return repository.findByOwnerId(ownerId, pageRequest);
     }
@@ -158,6 +159,6 @@ public class DiagramRepositoryAdapter implements DiagramRepository {
         if (title == null || title.isBlank()) {
             return "";
         }
-        return title.trim().replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        return title.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 }

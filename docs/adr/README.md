@@ -34,6 +34,7 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 | [ADR-0005](0005-version-history-projection-and-pagination.md) | Projection và phân trang lịch sử phiên bản | Proposed | `#10` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
 | [ADR-0006](0006-diagram-access-metadata.md) | Kiểm quyền bằng metadata sơ đồ | Proposed | `#11` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
 | [ADR-0007](0007-btree-indexes-for-diagram-lists-and-shares.md) | Bổ sung B-tree Indexes cho truy vấn danh sách sơ đồ & link chia sẻ | Proposed | `#7` (`QAS-PERF-02`, `ASR-02`) |
+| [ADR-0008](0008-pg-trgm-gin-index-for-title-search.md) | Tăng tốc tìm kiếm tiêu đề sơ đồ bằng GIN Trigram Index (`pg_trgm`) | Proposed | `#8` (`QAS-PERF-02`, `ASR-02`) |
 
 ---
 
