@@ -249,6 +249,45 @@ class JpaRepositoriesIntegrationTest {
         assertThat(shareRepository.findByDiagramId(diagram.getId())).isEmpty();
     }
 
+    @Test
+    void titleSearchMatchesCaseInsensitiveVietnameseShortAndSpecialCharsAcrossBothPaths() {
+        Diagram shopErd = newDiagram("Shop ERD", DiagramType.ERD, false);
+        Diagram vietnamese = newDiagram("Sơ đồ Đồ Án", DiagramType.UML, false);
+        Diagram percent = newDiagram("Alpha 100% Plan", DiagramType.UML, false);
+        Diagram percentMiss = newDiagram("Alpha 100x Plan", DiagramType.UML, false);
+        Diagram underscore = newDiagram("Alpha field_name Spec", DiagramType.ERD, false);
+        Diagram underscoreMiss = newDiagram("Alpha fieldXname Spec", DiagramType.ERD, false);
+        Diagram backslash = newDiagram("Path docs\\v1 Guide", DiagramType.UML, false);
+        Diagram backslashMiss = newDiagram("Path docsv1 Guide", DiagramType.UML, false);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertTitleSearchMatches(null, "shop", List.of(shopErd.getId()));
+        assertTitleSearchMatches(null, "đồ án", List.of(vietnamese.getId()));
+        assertTitleSearchMatches(null, "er", List.of(shopErd.getId()));
+        assertTitleSearchMatches(null, "100%", List.of(percent.getId()));
+        assertTitleSearchMatches(null, "field_name", List.of(underscore.getId()));
+        assertTitleSearchMatches(null, "docs\\v1", List.of(backslash.getId()));
+        assertTitleSearchMatches(null, "khong-ton-tai", List.of());
+        assertTitleSearchMatches(DiagramType.UML, "alpha", List.of(percent.getId(), percentMiss.getId()));
+
+        List<UUID> allIds = List.of(shopErd.getId(), vietnamese.getId(), percent.getId(), percentMiss.getId(),
+                underscore.getId(), underscoreMiss.getId(), backslash.getId(), backslashMiss.getId());
+        assertTitleSearchMatches(null, "", allIds);
+        assertTitleSearchMatches(null, "   ", allIds);
+    }
+
+    private void assertTitleSearchMatches(DiagramType type, String titleQuery, List<UUID> expectedIds) {
+        DiagramSummaryPage summaryPage = diagramRepository.findSummaryPageByOwnerId(SEED_USER, type, titleQuery, 0, 20);
+        assertThat(summaryPage.totalElements()).isEqualTo(expectedIds.size());
+        assertThat(summaryPage.items()).extracting(DiagramSummary::id)
+                .containsExactlyInAnyOrderElementsOf(expectedIds);
+
+        List<Diagram> legacyItems = diagramRepository.findByOwnerId(SEED_USER, type, titleQuery, 0, 20);
+        assertThat(legacyItems).extracting(Diagram::getId)
+                .containsExactlyInAnyOrderElementsOf(expectedIds);
+    }
+
     private DiagramShare newShare(UUID diagramId) {
         return shareRepository.save(new DiagramShare(UUID.randomUUID(), diagramId, "token-" + UUID.randomUUID(),
                 ShareRole.VIEW, Instant.now().truncatedTo(ChronoUnit.MICROS)));

@@ -31,11 +31,22 @@ public interface DiagramJpaRepository extends JpaRepository<DiagramEntity, UUID>
     Page<DiagramEntity> findByOwnerIdAndDiagramType(
             UUID ownerId, String diagramType, Pageable pageable);
 
+    @Query("""
+            select d from DiagramEntity d
+            where d.ownerId = :ownerId
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
+            """)
     Page<DiagramEntity> findByOwnerIdAndTitleContainingIgnoreCase(
-            UUID ownerId, String title, Pageable pageable);
+            @Param("ownerId") UUID ownerId, @Param("title") String title, Pageable pageable);
 
+    @Query("""
+            select d from DiagramEntity d
+            where d.ownerId = :ownerId
+              and d.diagramType = :diagramType
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
+            """)
     Page<DiagramEntity> findByOwnerIdAndDiagramTypeAndTitleContainingIgnoreCase(
-            UUID ownerId, String diagramType, String title,
+            @Param("ownerId") UUID ownerId, @Param("diagramType") String diagramType, @Param("title") String title,
             Pageable pageable);
 
     Page<DiagramEntity> findByIsPublicTrue(Pageable pageable);
@@ -80,7 +91,7 @@ public interface DiagramJpaRepository extends JpaRepository<DiagramEntity, UUID>
                    d.updatedBy as updatedBy, d.createdAt as createdAt, d.updatedAt as updatedAt
             from DiagramEntity d
             where d.ownerId = :ownerId
-              and lower(d.title) like lower(concat('%', :title, '%')) escape '!'
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
             order by d.updatedAt desc, d.id desc
             """)
     List<DiagramSummaryProjection> findSummaryPageByOwnerIdAndTitle(
@@ -92,7 +103,7 @@ public interface DiagramJpaRepository extends JpaRepository<DiagramEntity, UUID>
             select count(d)
             from DiagramEntity d
             where d.ownerId = :ownerId
-              and lower(d.title) like lower(concat('%', :title, '%')) escape '!'
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
             """)
     long countSummariesByOwnerIdAndTitle(
             @Param("ownerId") UUID ownerId,
@@ -105,7 +116,7 @@ public interface DiagramJpaRepository extends JpaRepository<DiagramEntity, UUID>
             from DiagramEntity d
             where d.ownerId = :ownerId
               and d.diagramType = :diagramType
-              and lower(d.title) like lower(concat('%', :title, '%')) escape '!'
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
             order by d.updatedAt desc, d.id desc
             """)
     List<DiagramSummaryProjection> findSummaryPageByOwnerIdAndDiagramTypeAndTitle(
@@ -119,7 +130,7 @@ public interface DiagramJpaRepository extends JpaRepository<DiagramEntity, UUID>
             from DiagramEntity d
             where d.ownerId = :ownerId
               and d.diagramType = :diagramType
-              and lower(d.title) like lower(concat('%', :title, '%')) escape '!'
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
             """)
     long countSummariesByOwnerIdAndDiagramTypeAndTitle(
             @Param("ownerId") UUID ownerId,
