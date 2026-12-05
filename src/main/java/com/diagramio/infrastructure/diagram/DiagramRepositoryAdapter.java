@@ -13,10 +13,13 @@ import java.util.UUID;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class DiagramRepositoryAdapter implements DiagramRepository {
+
+    private static final Sort DEFAULT_LIST_SORT = Sort.by(Sort.Order.desc("updatedAt"), Sort.Order.desc("id"));
 
     private final DiagramJpaRepository repository;
     private final DiagramMapper mapper;
@@ -52,7 +55,7 @@ public class DiagramRepositoryAdapter implements DiagramRepository {
 
     @Override
     public List<Diagram> findByOwnerId(UUID ownerId, DiagramType diagramType, String title, int page, int size) {
-        return findPage(ownerId, diagramType, title, PageRequest.of(page, size))
+        return findPage(ownerId, diagramType, title, PageRequest.of(page, size, DEFAULT_LIST_SORT))
                 .map(mapper::toDomain)
                 .getContent();
     }
@@ -65,20 +68,39 @@ public class DiagramRepositoryAdapter implements DiagramRepository {
     @Override
     public DiagramSummaryPage findSummaryPageByOwnerId(
             UUID ownerId, DiagramType diagramType, String title, int page, int size) {
-        String type = diagramType == null ? null : diagramType.name();
+        PageRequest pageRequest = PageRequest.of(page, size);
+        boolean hasDiagramType = diagramType != null;
         String titleFilter = escapeLikeWildcards(title);
-        List<DiagramSummary> items = repository.findSummaryPageByOwnerId(
-                        ownerId, type, titleFilter, PageRequest.of(page, size))
-                .stream()
+        boolean hasTitle = !titleFilter.isEmpty();
+
+        List<DiagramSummaryProjection> projections;
+        long totalElements;
+        if (hasDiagramType && hasTitle) {
+            String type = diagramType.name();
+            projections = repository.findSummaryPageByOwnerIdAndDiagramTypeAndTitle(
+                    ownerId, type, titleFilter, pageRequest);
+            totalElements = repository.countSummariesByOwnerIdAndDiagramTypeAndTitle(ownerId, type, titleFilter);
+        } else if (hasDiagramType) {
+            String type = diagramType.name();
+            projections = repository.findSummaryPageByOwnerIdAndDiagramType(ownerId, type, pageRequest);
+            totalElements = repository.countSummariesByOwnerIdAndDiagramType(ownerId, type);
+        } else if (hasTitle) {
+            projections = repository.findSummaryPageByOwnerIdAndTitle(ownerId, titleFilter, pageRequest);
+            totalElements = repository.countSummariesByOwnerIdAndTitle(ownerId, titleFilter);
+        } else {
+            projections = repository.findSummaryPageByOwnerId(ownerId, pageRequest);
+            totalElements = repository.countSummariesByOwnerId(ownerId);
+        }
+
+        List<DiagramSummary> items = projections.stream()
                 .map(this::toSummary)
                 .toList();
-        long totalElements = repository.countSummariesByOwnerId(ownerId, type, titleFilter);
         return new DiagramSummaryPage(items, totalElements);
     }
 
     @Override
     public List<Diagram> findPublicDiagrams(int page, int size) {
-        return repository.findByIsPublicTrue(PageRequest.of(page, size))
+        return repository.findByIsPublicTrue(PageRequest.of(page, size, DEFAULT_LIST_SORT))
                 .map(mapper::toDomain)
                 .getContent();
     }

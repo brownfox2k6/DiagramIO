@@ -33,6 +33,7 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 | [ADR-0004](0004-cqrs-lite-diagram-list-projection.md) | CQRS-lite Projection cho danh sách sơ đồ | Proposed | `#9` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
 | [ADR-0005](0005-version-history-projection-and-pagination.md) | Projection và phân trang lịch sử phiên bản | Proposed | `#10` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
 | [ADR-0006](0006-diagram-access-metadata.md) | Kiểm quyền bằng metadata sơ đồ | Proposed | `#11` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
+| [ADR-0007](0007-btree-indexes-for-diagram-lists-and-shares.md) | Bổ sung B-tree Indexes cho truy vấn danh sách sơ đồ & link chia sẻ | Proposed | `#7` (`QAS-PERF-02`, `ASR-02`) |
 
 ---
 
