@@ -21,6 +21,21 @@ services:
     networks:
       - diagramio
 
+  redis:
+    image: redis:7-alpine
+    container_name: diagramio_redis
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "${REDIS_MAXMEMORY:-128mb}", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - diagramio
+
   app:
     build: .
     image: diagramio-app
@@ -29,11 +44,16 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       # Trong mạng Docker, DB được gọi bằng tên service "postgres" và cổng bên trong 5432
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-diagram_app}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-root}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-secretpassword}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_TIMEOUT: ${REDIS_TIMEOUT:-150ms}
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-please-change-it-32chars}
       DIAGRAMIO_FEATURES_LIST_PROJECTION: ${DIAGRAMIO_FEATURES_LIST_PROJECTION:-${FEATURE_LIST_PROJECTION:-false}}
       DIAGRAMIO_FEATURES_READ_CACHE: ${DIAGRAMIO_FEATURES_READ_CACHE:-${FEATURE_READ_CACHE:-false}}
