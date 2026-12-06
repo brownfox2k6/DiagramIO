@@ -15,6 +15,7 @@ import static org.mockito.Mockito.when;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.ShareRole;
 import com.diagramio.domain.cache.DiagramCache;
+import com.diagramio.domain.cache.ShareTokenCache;
 import com.diagramio.domain.diagram.DiagramData;
 import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.diagram.DiagramType;
@@ -394,8 +395,39 @@ class DiagramServiceTest {
         verify(diagramCache).evict(id);
     }
 
+    @Test
+    void deleteDiagram_evictsShareTokensByDiagramIdOnlyAfterAuthorizedDelete() {
+        UUID id = UUID.randomUUID();
+        Diagram current = diagram(id, 1);
+        ShareTokenCache shareTokenCache = mock(ShareTokenCache.class);
+        when(repository.findById(id)).thenReturn(Optional.of(current));
+
+        DiagramService cachedService = new DiagramService(
+                repository, shareTokenCacheEnabledFlags(), DiagramCache.NO_OP,
+                DiagramCache.DEFAULT_TTL, shareTokenCache);
+
+        assertThrows(ForbiddenException.class,
+                () -> cachedService.deleteDiagram(id, Caller.user(UUID.randomUUID())));
+        verify(shareTokenCache, never()).evictByDiagramId(any());
+
+        cachedService.deleteDiagram(id, Caller.user(current.getOwnerId()));
+        verify(repository).deleteById(id);
+        verify(shareTokenCache).evictByDiagramId(id);
+
+        ShareTokenCache disabledCache = mock(ShareTokenCache.class);
+        DiagramService baselineService = new DiagramService(
+                repository, FeatureFlags.allDisabled(), DiagramCache.NO_OP,
+                DiagramCache.DEFAULT_TTL, disabledCache);
+        baselineService.deleteDiagram(id, Caller.user(current.getOwnerId()));
+        verifyNoInteractions(disabledCache);
+    }
+
     private static FeatureFlags readCacheEnabledFlags() {
         return new FeatureFlags(false, true, false, false, false, false, false);
+    }
+
+    private static FeatureFlags shareTokenCacheEnabledFlags() {
+        return new FeatureFlags(false, false, true, false, false, false, false);
     }
 
     private Diagram diagram(UUID id, int version) {

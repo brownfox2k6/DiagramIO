@@ -71,6 +71,7 @@ jwt:
 diagramio:
   cache:
     diagram-ttl-seconds: ${DIAGRAMIO_CACHE_DIAGRAM_TTL_SECONDS:300}
+    share-token-ttl-seconds: ${DIAGRAMIO_CACHE_SHARE_TOKEN_TTL_SECONDS:300}
   # Cờ bật/tắt từng chiến thuật Phase 2 (mặc định tắt để tái hiện baseline C0 khi đo ablation)
   # Ghi đè bằng DIAGRAMIO_FEATURES_<FLAG>=true hoặc FEATURE_<FLAG>=true
   features:

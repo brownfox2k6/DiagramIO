@@ -5,6 +5,7 @@ import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.DiagramAccess;
 import com.diagramio.domain.access.Permission;
 import com.diagramio.domain.cache.DiagramCache;
+import com.diagramio.domain.cache.ShareTokenCache;
 import com.diagramio.domain.exception.InvalidInputException;
 import com.diagramio.domain.exception.OptimisticLockConflictException;
 import java.time.Duration;
@@ -24,22 +25,30 @@ public class DiagramService {
     private final FeatureFlags featureFlags;
     private final DiagramCache diagramCache;
     private final Duration diagramCacheTtl;
+    private final ShareTokenCache shareTokenCache;
 
     public DiagramService(DiagramRepository repository) {
         this(repository, FeatureFlags.allDisabled());
     }
 
     public DiagramService(DiagramRepository repository, FeatureFlags featureFlags) {
-        this(repository, featureFlags, DiagramCache.NO_OP, DiagramCache.DEFAULT_TTL);
+        this(repository, featureFlags, DiagramCache.NO_OP, DiagramCache.DEFAULT_TTL, ShareTokenCache.NO_OP);
     }
 
     public DiagramService(DiagramRepository repository, FeatureFlags featureFlags,
                           DiagramCache diagramCache, Duration diagramCacheTtl) {
+        this(repository, featureFlags, diagramCache, diagramCacheTtl, ShareTokenCache.NO_OP);
+    }
+
+    public DiagramService(DiagramRepository repository, FeatureFlags featureFlags,
+                          DiagramCache diagramCache, Duration diagramCacheTtl,
+                          ShareTokenCache shareTokenCache) {
         this.repository = repository;
         this.access = new DiagramAccess(repository, featureFlags);
         this.featureFlags = featureFlags;
         this.diagramCache = Objects.requireNonNull(diagramCache, "diagramCache must not be null");
         this.diagramCacheTtl = diagramCacheTtl != null ? diagramCacheTtl : DiagramCache.DEFAULT_TTL;
+        this.shareTokenCache = Objects.requireNonNull(shareTokenCache, "shareTokenCache must not be null");
     }
 
     public Diagram createDiagram(Diagram diagram) {
@@ -99,6 +108,9 @@ public class DiagramService {
         }
         if (featureFlags.readCache()) {
             diagramCache.evict(id);
+        }
+        if (featureFlags.shareTokenCache()) {
+            shareTokenCache.evictByDiagramId(id);
         }
     }
 
