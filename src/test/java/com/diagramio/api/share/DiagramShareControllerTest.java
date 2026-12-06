@@ -1,6 +1,7 @@
 package com.diagramio.api.share;
 
 import com.diagramio.api.GlobalExceptionHandler;
+import com.diagramio.config.FeatureConfig;
 import com.diagramio.config.SecurityConfig;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.ShareRole;
@@ -35,11 +36,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(controllers = {DiagramShareController.class, PublicShareController.class})
-@Import({SecurityConfig.class, GlobalExceptionHandler.class})
+@Import({SecurityConfig.class, GlobalExceptionHandler.class, FeatureConfig.class})
 class DiagramShareControllerTest {
 
     private static final String USER = "11111111-1111-1111-1111-111111111111";
@@ -79,6 +81,29 @@ class DiagramShareControllerTest {
                 .andExpect(jsonPath("$.title").value("Sơ đồ ERD bán hàng"))
                 .andExpect(jsonPath("$.role").value("view"))
                 .andExpect(jsonPath("$.data.nodes").isArray());
+    }
+
+    @Test
+    @DisplayName("Khi tắt etag, GET /api/v1/shares/{token} giữ nguyên 200 và không gắn ETag dù có If-None-Match")
+    void publicShareOmitsEtagAndReturns200WhenEtagFlagDisabledEvenWithIfNoneMatch() throws Exception {
+        SharedDiagramView view = new SharedDiagramView(
+                diagramId,
+                "Sơ đồ ERD bán hàng",
+                DiagramType.ERD,
+                DiagramData.fromStorage("{\"nodes\":[], \"edges\":[]}"),
+                ShareRole.VIEW,
+                1,
+                false,
+                Instant.now(),
+                Instant.now()
+        );
+        when(shareService.getDiagramByShareToken("sample_token")).thenReturn(view);
+
+        mockMvc.perform(get("/api/v1/shares/sample_token")
+                        .header("If-None-Match", "*"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("ETag"))
+                .andExpect(jsonPath("$.id").value(diagramId.toString()));
     }
 
     @Test

@@ -38,6 +38,7 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 | [ADR-0009](0009-redis-cache-infrastructure-and-conditional-readiness.md) | Tích hợp hạ tầng Redis, cổng Cache thuần Java và Readiness Probe có điều kiện | Proposed | `#12` (`QAS-PERF-03`, `QAS-AVAIL-01`, `QAS-DEPLOY-01`, `ASR-03`) |
 | [ADR-0010](0010-redis-cache-aside-and-after-commit-eviction.md) | Cache-Aside 1 tầng trên Redis cho đường đọc sơ đồ & Xóa cache sau commit | Proposed | `#13` (`QAS-PERF-03`, `QAS-AVAIL-01`, `ASR-03`) |
 | [ADR-0011](0011-redis-share-token-cache-and-immediate-revocation.md) | Cache phân giải X-Share-Token trên Redis & Thu hồi, đổi quyền tức thì | Proposed | `#14` (`QAS-PERF-03`, `QAS-SEC-02`) |
+| [ADR-0012](0012-http-etag-conditional-requests.md) | Hỗ trợ HTTP Conditional Request (`ETag` / `If-None-Match` -> `304 Not Modified`) | Proposed | `#15` (`QAS-PERF-03`, `ASR-03`) |
 
 ---
 
