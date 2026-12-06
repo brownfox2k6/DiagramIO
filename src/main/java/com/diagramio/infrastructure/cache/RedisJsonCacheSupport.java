@@ -65,17 +65,21 @@ final class RedisJsonCacheSupport {
     }
 
     void evict(String rawKey) {
+        runAfterCommitOrNow(() -> doEvict(rawKey));
+    }
+
+    void runAfterCommitOrNow(Runnable action) {
         if (TransactionSynchronizationManager.isActualTransactionActive()
                 && TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    doEvict(rawKey);
+                    action.run();
                 }
             });
             return;
         }
-        doEvict(rawKey);
+        action.run();
     }
 
     private void doEvict(String rawKey) {

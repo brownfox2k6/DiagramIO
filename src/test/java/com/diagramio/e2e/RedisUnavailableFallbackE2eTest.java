@@ -111,9 +111,42 @@ class RedisUnavailableFallbackE2eTest extends E2eTestBase {
         assertThat(diagramErrorCount() - errorsBefore).isGreaterThanOrEqualTo(3.0);
     }
 
+    @Test
+    void shareTokenHeaderAuthFallsBackGracefullyToPostgresWhenRedisIsUnreachable() {
+        double errorsBefore = shareTokenErrorCount();
+        Actor owner = registerAndLogin();
+        String id = createDiagramId(owner);
+        JsonNode share = createShare(owner, id, "edit");
+        String shareId = share.path("id").asText();
+        String token = share.path("shareToken").asText();
+
+        assertStatus(get(API + "/diagrams/" + id).share(token).send(), 200);
+        assertStatus(updateDiagram(Actor.shareOnly(token), id, "Fallback Share Edit", "UML",
+                1, dataWith("via-share"), null), 200);
+
+        Res patchRes = patch(API + "/diagrams/" + id + "/shares/" + shareId)
+                .as(owner).json(obj("role", "view")).send();
+        assertStatus(patchRes, 200);
+        assertError(updateDiagram(Actor.shareOnly(token), id, "Should Be Forbidden", "UML",
+                2, dataWith("denied"), null), 403);
+
+        assertStatus(delete(API + "/diagrams/" + id + "/shares/" + shareId).as(owner).send(), 204);
+        assertError(get(API + "/shares/" + token).send(), 404);
+
+        assertThat(shareTokenErrorCount() - errorsBefore).isGreaterThanOrEqualTo(2.0);
+    }
+
     private double diagramErrorCount() {
+        return errorCount("diagram");
+    }
+
+    private double shareTokenErrorCount() {
+        return errorCount("share_token");
+    }
+
+    private double errorCount(String cacheName) {
         Counter counter = meterRegistry.find("diagramio.cache.requests")
-                .tags("cache", "diagram", "result", "error")
+                .tags("cache", cacheName, "result", "error")
                 .counter();
         return counter != null ? counter.count() : 0.0;
     }

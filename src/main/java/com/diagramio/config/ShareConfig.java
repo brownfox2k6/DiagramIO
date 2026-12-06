@@ -2,6 +2,7 @@ package com.diagramio.config;
 
 import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.cache.DiagramCache;
+import com.diagramio.domain.cache.ShareTokenCache;
 import com.diagramio.domain.diagram.DiagramRepository;
 import com.diagramio.domain.share.ShareService;
 import com.diagramio.domain.share.DiagramShareRepository;
@@ -19,8 +20,9 @@ public class ShareConfig {
     @Bean
     public ShareService shareService(DiagramShareRepository shareRepository, DiagramRepository diagramRepository,
                                      FeatureFlags featureFlags, DiagramCache diagramCache,
-                                     CacheProperties cacheProperties) {
+                                     ShareTokenCache shareTokenCache, CacheProperties cacheProperties) {
         return new ShareService(shareRepository, diagramRepository, featureFlags,
-                diagramCache, cacheProperties.diagramTtl());
+                diagramCache, cacheProperties.diagramTtl(),
+                shareTokenCache, cacheProperties.shareTokenTtl());
     }
 }
