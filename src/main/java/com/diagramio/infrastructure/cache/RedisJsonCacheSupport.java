@@ -7,6 +7,8 @@ import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** Hỗ trợ đọc/ghi/xóa JSON trên Redis kèm ghi nhận metrics và fallback nhanh khi sự cố. */
 final class RedisJsonCacheSupport {
@@ -63,12 +65,26 @@ final class RedisJsonCacheSupport {
     }
 
     void evict(String rawKey) {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    doEvict(rawKey);
+                }
+            });
+            return;
+        }
+        doEvict(rawKey);
+    }
+
+    private void doEvict(String rawKey) {
         try {
             if (Boolean.TRUE.equals(redisTemplate.delete(keyPrefix + rawKey))) {
                 metrics.recordEviction(cacheName);
             }
         } catch (Exception ex) {
-            log.warn("Redis cache [{}] evict failed: {}", cacheName, ex.getMessage());
+            log.error("Redis cache [{}] evict failed (key={} may remain cached until TTL): {}",
+                    cacheName, rawKey, ex.getMessage());
             metrics.recordError(cacheName);
         }
     }

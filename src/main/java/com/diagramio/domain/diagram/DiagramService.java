@@ -4,29 +4,43 @@ import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.DiagramAccess;
 import com.diagramio.domain.access.Permission;
+import com.diagramio.domain.cache.DiagramCache;
 import com.diagramio.domain.exception.InvalidInputException;
 import com.diagramio.domain.exception.OptimisticLockConflictException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Domain rules for diagram management. This class intentionally has no framework dependency. */
 public class DiagramService {
 
     public static final int MAX_PAGE_SIZE = 100;
+    public static final Duration DEFAULT_CACHE_TTL = DiagramCache.DEFAULT_TTL;
 
     private final DiagramRepository repository;
     private final DiagramAccess access;
     private final FeatureFlags featureFlags;
+    private final DiagramCache diagramCache;
+    private final Duration diagramCacheTtl;
 
     public DiagramService(DiagramRepository repository) {
         this(repository, FeatureFlags.allDisabled());
     }
 
     public DiagramService(DiagramRepository repository, FeatureFlags featureFlags) {
+        this(repository, featureFlags, DiagramCache.NO_OP, DEFAULT_CACHE_TTL);
+    }
+
+    public DiagramService(DiagramRepository repository, FeatureFlags featureFlags,
+                          DiagramCache diagramCache, Duration diagramCacheTtl) {
         this.repository = repository;
         this.access = new DiagramAccess(repository, featureFlags);
         this.featureFlags = featureFlags;
+        this.diagramCache = Objects.requireNonNull(diagramCache, "diagramCache must not be null");
+        this.diagramCacheTtl = diagramCacheTtl != null ? diagramCacheTtl : DEFAULT_CACHE_TTL;
     }
 
     public Diagram createDiagram(Diagram diagram) {
@@ -70,7 +84,11 @@ public class DiagramService {
         if (access.permits(current, caller, Permission.MANAGE)) {
             current.setPublic(isPublic);
         }
-        return repository.save(current);
+        Diagram saved = repository.save(current);
+        if (featureFlags.readCache()) {
+            diagramCache.evict(id);
+        }
+        return saved;
     }
 
     public void deleteDiagram(UUID id, Caller caller) {
@@ -80,10 +98,24 @@ public class DiagramService {
         } else {
             repository.deleteById(id);
         }
+        if (featureFlags.readCache()) {
+            diagramCache.evict(id);
+        }
     }
 
     public Diagram getDiagramById(UUID id, Caller caller) {
-        return access.require(id, caller, Permission.VIEW);
+        if (!featureFlags.readCache() || id == null) {
+            return access.require(id, caller, Permission.VIEW);
+        }
+        Optional<Diagram> cached = diagramCache.get(id);
+        if (cached.isPresent()) {
+            Diagram diagram = cached.get();
+            access.check(diagram, caller, Permission.VIEW);
+            return diagram;
+        }
+        Diagram loaded = access.require(id, caller, Permission.VIEW);
+        diagramCache.put(loaded, diagramCacheTtl);
+        return loaded;
     }
 
     /** diagramType null = mọi loại. */

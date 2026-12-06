@@ -3,6 +3,7 @@ package com.diagramio.domain.share;
 import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.ShareRole;
+import com.diagramio.domain.cache.DiagramCache;
 import com.diagramio.domain.exception.ForbiddenException;
 import com.diagramio.domain.exception.NotFoundException;
 import com.diagramio.domain.diagram.Diagram;
@@ -17,6 +18,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -25,8 +27,10 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -209,5 +213,36 @@ class ShareServiceTest {
         assertThat(shareService.resolveShareToken("revoked")).isEmpty();
         assertThat(shareService.resolveShareToken("  ")).isEmpty();
         assertThat(shareService.resolveShareToken(null)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Khi bật readCache, getDiagramByShareToken dùng DiagramCache trên hit và ghi cache khi miss")
+    void getDiagramByShareToken_usesCacheHitAndPopulatesOnMiss() {
+        String token = "cached_token";
+        DiagramShare share = new DiagramShare(UUID.randomUUID(), diagramId, token, ShareRole.VIEW, Instant.now());
+        when(shareRepository.findByShareToken(token)).thenReturn(Optional.of(share));
+
+        DiagramCache diagramCache = mock(DiagramCache.class);
+        Duration ttl = Duration.ofMinutes(5);
+        FeatureFlags readCacheFlags = new FeatureFlags(false, true, false, false, false, false, false);
+        ShareService cachedShareService = new ShareService(
+                shareRepository, diagramRepository, readCacheFlags, diagramCache, ttl);
+
+        when(diagramCache.get(diagramId)).thenReturn(Optional.of(sampleDiagram));
+        SharedDiagramView hitView = cachedShareService.getDiagramByShareToken(token);
+        assertThat(hitView.getDiagramId()).isEqualTo(diagramId);
+        verify(diagramRepository, never()).findById(any());
+
+        when(diagramCache.get(diagramId)).thenReturn(Optional.empty());
+        when(diagramRepository.findById(diagramId)).thenReturn(Optional.of(sampleDiagram));
+        SharedDiagramView missView = cachedShareService.getDiagramByShareToken(token);
+        assertThat(missView.getDiagramId()).isEqualTo(diagramId);
+        verify(diagramCache).put(sampleDiagram, ttl);
+
+        DiagramCache disabledCache = mock(DiagramCache.class);
+        ShareService disabledService = new ShareService(
+                shareRepository, diagramRepository, FeatureFlags.allDisabled(), disabledCache, ttl);
+        disabledService.getDiagramByShareToken(token);
+        verifyNoInteractions(disabledCache);
     }
 }

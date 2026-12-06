@@ -5,11 +5,13 @@ import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.DiagramAccess;
 import com.diagramio.domain.access.Permission;
 import com.diagramio.domain.access.ShareRole;
+import com.diagramio.domain.cache.DiagramCache;
 import com.diagramio.domain.exception.NotFoundException;
 import com.diagramio.domain.diagram.Diagram;
 import com.diagramio.domain.diagram.DiagramRepository;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
@@ -27,13 +29,24 @@ public class ShareService {
     private final DiagramShareRepository shareRepository;
     private final DiagramRepository diagramRepository;
     private final DiagramAccess access;
+    private final FeatureFlags featureFlags;
+    private final DiagramCache diagramCache;
+    private final Duration diagramCacheTtl;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public ShareService(DiagramShareRepository shareRepository, DiagramRepository diagramRepository,
                         FeatureFlags featureFlags) {
+        this(shareRepository, diagramRepository, featureFlags, DiagramCache.NO_OP, DiagramCache.DEFAULT_TTL);
+    }
+
+    public ShareService(DiagramShareRepository shareRepository, DiagramRepository diagramRepository,
+                        FeatureFlags featureFlags, DiagramCache diagramCache, Duration diagramCacheTtl) {
         this.shareRepository = Objects.requireNonNull(shareRepository, "shareRepository must not be null");
         this.diagramRepository = Objects.requireNonNull(diagramRepository, "diagramRepository must not be null");
+        this.featureFlags = Objects.requireNonNull(featureFlags, "featureFlags must not be null");
         this.access = new DiagramAccess(diagramRepository, featureFlags);
+        this.diagramCache = Objects.requireNonNull(diagramCache, "diagramCache must not be null");
+        this.diagramCacheTtl = diagramCacheTtl != null ? diagramCacheTtl : DiagramCache.DEFAULT_TTL;
     }
 
     /**
@@ -96,8 +109,7 @@ public class ShareService {
         DiagramShare share = shareRepository.findByShareToken(token.trim())
                 .orElseThrow(() -> new NotFoundException("Share token does not exist or has been revoked"));
 
-        Diagram diagram = diagramRepository.findById(share.getDiagramId())
-                .orElseThrow(() -> new NotFoundException("Shared diagram no longer exists"));
+        Diagram diagram = loadDiagram(share.getDiagramId());
 
         return new SharedDiagramView(
                 diagram.getId(),
@@ -122,6 +134,21 @@ public class ShareService {
         }
         return shareRepository.findByShareToken(token.trim())
                 .map(share -> Caller.shareToken(share.getDiagramId(), share.getRole()));
+    }
+
+    private Diagram loadDiagram(UUID diagramId) {
+        if (!featureFlags.readCache()) {
+            return diagramRepository.findById(diagramId)
+                    .orElseThrow(() -> new NotFoundException("Shared diagram no longer exists"));
+        }
+        Optional<Diagram> cached = diagramCache.get(diagramId);
+        if (cached.isPresent()) {
+            return cached.get();
+        }
+        Diagram loaded = diagramRepository.findById(diagramId)
+                .orElseThrow(() -> new NotFoundException("Shared diagram no longer exists"));
+        diagramCache.put(loaded, diagramCacheTtl);
+        return loaded;
     }
 
     private DiagramShare findShareOfDiagram(UUID diagramId, UUID shareId) {

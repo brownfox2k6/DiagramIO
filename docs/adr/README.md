@@ -36,6 +36,7 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 | [ADR-0007](0007-btree-indexes-for-diagram-lists-and-shares.md) | Bổ sung B-tree Indexes cho truy vấn danh sách sơ đồ & link chia sẻ | Proposed | `#7` (`QAS-PERF-02`, `ASR-02`) |
 | [ADR-0008](0008-pg-trgm-gin-index-for-title-search.md) | Tăng tốc tìm kiếm tiêu đề sơ đồ bằng GIN Trigram Index (`pg_trgm`) | Proposed | `#8` (`QAS-PERF-02`, `ASR-02`) |
 | [ADR-0009](0009-redis-cache-infrastructure-and-conditional-readiness.md) | Tích hợp hạ tầng Redis, cổng Cache thuần Java và Readiness Probe có điều kiện | Proposed | `#12` (`QAS-PERF-03`, `QAS-AVAIL-01`, `QAS-DEPLOY-01`, `ASR-03`) |
+| [ADR-0010](0010-redis-cache-aside-and-after-commit-eviction.md) | Cache-Aside 1 tầng trên Redis cho đường đọc sơ đồ & Xóa cache sau commit | Proposed | `#13` (`QAS-PERF-03`, `QAS-AVAIL-01`, `ASR-03`) |
 
 ---
 

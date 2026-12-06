@@ -1,9 +1,10 @@
 package com.diagramio.config;
 
 import com.diagramio.domain.FeatureFlags;
+import com.diagramio.domain.cache.DiagramCache;
 import com.diagramio.domain.diagram.DiagramRepository;
-import com.diagramio.domain.share.DiagramShareRepository;
 import com.diagramio.domain.share.ShareService;
+import com.diagramio.domain.share.DiagramShareRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,7 +18,9 @@ public class ShareConfig {
 
     @Bean
     public ShareService shareService(DiagramShareRepository shareRepository, DiagramRepository diagramRepository,
-                                     FeatureFlags featureFlags) {
-        return new ShareService(shareRepository, diagramRepository, featureFlags);
+                                     FeatureFlags featureFlags, DiagramCache diagramCache,
+                                     CacheProperties cacheProperties) {
+        return new ShareService(shareRepository, diagramRepository, featureFlags,
+                diagramCache, cacheProperties.diagramTtl());
     }
 }

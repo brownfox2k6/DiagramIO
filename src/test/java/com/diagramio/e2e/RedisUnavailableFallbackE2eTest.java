@@ -73,4 +73,33 @@ class RedisUnavailableFallbackE2eTest extends E2eTestBase {
                 .contains("cache=\"share_token\"")
                 .contains("result=\"error\"");
     }
+
+    @Test
+    void getAndPutDiagramFallBackGracefullyToPostgresWhenRedisIsUnreachable() {
+        Actor owner = registerAndLogin();
+        String id = createDiagramId(owner);
+        String token = shareToken(owner, id, "view");
+
+        Res firstGet = get(API + "/diagrams/" + id).as(owner).send();
+        assertStatus(firstGet, 200);
+        assertThat(firstGet.json().path("version").asInt()).isEqualTo(1);
+
+        JsonNode updatedPayload = dataWith("fallback-data");
+        Res putRes = updateDiagram(owner, id, "Fallback Title", "UML", 1, updatedPayload, false);
+        assertStatus(putRes, 200);
+        assertThat(putRes.json().path("version").asInt()).isEqualTo(2);
+
+        Res secondGet = get(API + "/diagrams/" + id).as(owner).send();
+        assertStatus(secondGet, 200);
+        assertThat(secondGet.json().path("data")).isEqualTo(updatedPayload);
+
+        Res shareGet = get(API + "/shares/" + token).send();
+        assertStatus(shareGet, 200);
+        assertThat(shareGet.json().path("data")).isEqualTo(updatedPayload);
+
+        String snapId = createVersion(owner, id, "fallback-snap").path("id").asText();
+        Res restoreRes = post(API + "/diagrams/" + id + "/versions/" + snapId + "/restore").as(owner).send();
+        assertStatus(restoreRes, 200);
+        assertStatus(delete(API + "/diagrams/" + id).as(owner).send(), 204);
+    }
 }

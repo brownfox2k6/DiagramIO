@@ -12,6 +12,7 @@ import com.diagramio.infrastructure.cache.RedisShareTokenCache;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.boot.actuate.health.HealthIndicator;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -19,6 +20,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 
 /** Lắp ghép các cổng Cache (Redis hoặc No-op theo FeatureFlags) và readiness probe có điều kiện. */
 @Configuration
+@EnableConfigurationProperties(CacheProperties.class)
 public class CacheConfig {
 
     @Bean
