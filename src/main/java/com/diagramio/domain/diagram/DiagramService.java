@@ -18,7 +18,6 @@ import java.util.UUID;
 public class DiagramService {
 
     public static final int MAX_PAGE_SIZE = 100;
-    public static final Duration DEFAULT_CACHE_TTL = DiagramCache.DEFAULT_TTL;
 
     private final DiagramRepository repository;
     private final DiagramAccess access;
@@ -31,7 +30,7 @@ public class DiagramService {
     }
 
     public DiagramService(DiagramRepository repository, FeatureFlags featureFlags) {
-        this(repository, featureFlags, DiagramCache.NO_OP, DEFAULT_CACHE_TTL);
+        this(repository, featureFlags, DiagramCache.NO_OP, DiagramCache.DEFAULT_TTL);
     }
 
     public DiagramService(DiagramRepository repository, FeatureFlags featureFlags,
@@ -40,7 +39,7 @@ public class DiagramService {
         this.access = new DiagramAccess(repository, featureFlags);
         this.featureFlags = featureFlags;
         this.diagramCache = Objects.requireNonNull(diagramCache, "diagramCache must not be null");
-        this.diagramCacheTtl = diagramCacheTtl != null ? diagramCacheTtl : DEFAULT_CACHE_TTL;
+        this.diagramCacheTtl = diagramCacheTtl != null ? diagramCacheTtl : DiagramCache.DEFAULT_TTL;
     }
 
     public Diagram createDiagram(Diagram diagram) {

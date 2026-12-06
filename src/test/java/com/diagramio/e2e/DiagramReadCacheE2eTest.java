@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.diagramio.domain.cache.DiagramCache;
 import com.diagramio.e2e.SqlStatementRecorder.CapturedCall;
 import com.fasterxml.jackson.databind.JsonNode;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -48,6 +51,9 @@ class DiagramReadCacheE2eTest extends E2eTestBase {
     @Autowired
     private TransactionTemplate transactionTemplate;
 
+    @Autowired
+    private MeterRegistry meterRegistry;
+
     @Test
     void repeatedReadsServeFromRedisWithZeroDiagramSelectsForDiagramAndShareEndpoints() {
         Actor owner = registerAndLogin();
@@ -56,6 +62,9 @@ class DiagramReadCacheE2eTest extends E2eTestBase {
         setData(owner, id, hotPayload);
         String token = shareToken(owner, id, "view");
         diagramCache.evict(UUID.fromString(id));
+
+        double hitsBefore = diagramCacheCount("hit");
+        double missesBefore = diagramCacheCount("miss");
 
         CapturedCall<Res> firstRead = sqlRecorder.capture(
                 () -> get(API + "/diagrams/" + id).as(owner).send());
@@ -69,21 +78,59 @@ class DiagramReadCacheE2eTest extends E2eTestBase {
         assertThat(secondRead.result().json().path("data")).isEqualTo(hotPayload);
         assertThat(diagramSelectCount(secondRead)).isZero();
 
-        CapturedCall<Res> publicShareRead = sqlRecorder.capture(
+        diagramCache.evict(UUID.fromString(id));
+
+        CapturedCall<Res> firstShareRead = sqlRecorder.capture(
                 () -> get(API + "/shares/" + token).send());
-        assertStatus(publicShareRead.result(), 200);
-        assertThat(publicShareRead.result().json().path("data")).isEqualTo(hotPayload);
-        assertThat(diagramSelectCount(publicShareRead)).isZero();
+        assertStatus(firstShareRead.result(), 200);
+        assertThat(firstShareRead.result().json().path("data")).isEqualTo(hotPayload);
+        assertThat(diagramSelectCount(firstShareRead)).isGreaterThanOrEqualTo(1);
+
+        CapturedCall<Res> secondShareRead = sqlRecorder.capture(
+                () -> get(API + "/shares/" + token).send());
+        assertStatus(secondShareRead.result(), 200);
+        assertThat(secondShareRead.result().json().path("data")).isEqualTo(hotPayload);
+        assertThat(diagramSelectCount(secondShareRead)).isZero();
+
+        assertThat(diagramCacheCount("miss") - missesBefore).isGreaterThanOrEqualTo(2.0);
+        assertThat(diagramCacheCount("hit") - hitsBefore).isGreaterThanOrEqualTo(2.0);
 
         Res metricsRes = get("/actuator/prometheus")
                 .header("Accept", "text/plain; version=0.0.4; charset=utf-8")
                 .send();
         assertStatus(metricsRes, 200);
-        assertThat(metricsRes.body())
-                .contains("diagramio_cache_requests_total")
-                .contains("cache=\"diagram\"")
-                .contains("result=\"hit\"")
-                .contains("result=\"miss\"");
+        assertThat(Arrays.asList(metricsRes.body().split("\n")))
+                .anyMatch(line -> line.startsWith("diagramio_cache_requests_total{")
+                        && line.contains("cache=\"diagram\"")
+                        && line.contains("result=\"hit\""));
+    }
+
+    @Test
+    void cachedPublicAndSharedDiagramsServeAuthorizedCallersWithZeroDiagramSelects() {
+        Actor owner = registerAndLogin();
+        String sharedId = createDiagramId(owner);
+        JsonNode sharedPayload = dataWith("shared-cached");
+        setData(owner, sharedId, sharedPayload);
+        String viewToken = shareToken(owner, sharedId, "view");
+
+        assertStatus(get(API + "/diagrams/" + sharedId).as(owner).send(), 200);
+        CapturedCall<Res> shareHeaderHit = sqlRecorder.capture(
+                () -> get(API + "/diagrams/" + sharedId).share(viewToken).send());
+        assertStatus(shareHeaderHit.result(), 200);
+        assertThat(shareHeaderHit.result().json().path("data")).isEqualTo(sharedPayload);
+        assertThat(diagramSelectCount(shareHeaderHit)).isZero();
+
+        String publicId = createDiagramId(owner);
+        JsonNode publicPayload = dataWith("public-cached");
+        setData(owner, publicId, publicPayload);
+        setPublic(owner, publicId, true);
+
+        assertStatus(get(API + "/diagrams/" + publicId).as(owner).send(), 200);
+        CapturedCall<Res> anonymousPublicHit = sqlRecorder.capture(
+                () -> get(API + "/diagrams/" + publicId).send());
+        assertStatus(anonymousPublicHit.result(), 200);
+        assertThat(anonymousPublicHit.result().json().path("data")).isEqualTo(publicPayload);
+        assertThat(diagramSelectCount(anonymousPublicHit)).isZero();
     }
 
     @Test
@@ -153,6 +200,17 @@ class DiagramReadCacheE2eTest extends E2eTestBase {
         assertThat(getAfterRestore.json().path("version").asInt()).isEqualTo(4);
         assertThat(getAfterRestore.json().path("data")).isEqualTo(v2Payload);
 
+        // Failed restore (404 rollback) must NOT evict the cached diagram
+        Res failedRestore = post(API + "/diagrams/" + id + "/versions/" + UUID.randomUUID() + "/restore")
+                .as(owner).send();
+        assertError(failedRestore, 404);
+        CapturedCall<Res> hitAfterFailedRestore = sqlRecorder.capture(
+                () -> get(API + "/diagrams/" + id).as(owner).send());
+        assertStatus(hitAfterFailedRestore.result(), 200);
+        assertThat(hitAfterFailedRestore.result().json().path("version").asInt()).isEqualTo(4);
+        assertThat(hitAfterFailedRestore.result().json().path("data")).isEqualTo(v2Payload);
+        assertThat(diagramSelectCount(hitAfterFailedRestore)).isZero();
+
         // Rolled-back transaction must NOT evict the cached diagram
         transactionTemplate.executeWithoutResult(status -> {
             status.setRollbackOnly();
@@ -164,6 +222,13 @@ class DiagramReadCacheE2eTest extends E2eTestBase {
         assertStatus(delete(API + "/diagrams/" + id).as(owner).send(), 204);
         assertThat(diagramCache.get(diagramUuid)).isEmpty();
         assertError(get(API + "/diagrams/" + id).as(owner).send(), 404);
+    }
+
+    private double diagramCacheCount(String result) {
+        Counter counter = meterRegistry.find("diagramio.cache.requests")
+                .tags("cache", "diagram", "result", result)
+                .counter();
+        return counter != null ? counter.count() : 0.0;
     }
 
     private static long diagramSelectCount(CapturedCall<Res> call) {

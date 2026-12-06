@@ -65,7 +65,8 @@ final class RedisJsonCacheSupport {
     }
 
     void evict(String rawKey) {
-        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+        if (TransactionSynchronizationManager.isActualTransactionActive()
+                && TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
@@ -83,8 +84,8 @@ final class RedisJsonCacheSupport {
                 metrics.recordEviction(cacheName);
             }
         } catch (Exception ex) {
-            log.error("Redis cache [{}] evict failed (key={} may remain cached until TTL): {}",
-                    cacheName, rawKey, ex.getMessage());
+            log.error("Redis cache [{}] evict failed (entry may remain cached until TTL): {}",
+                    cacheName, ex.getMessage());
             metrics.recordError(cacheName);
         }
     }

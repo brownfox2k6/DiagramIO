@@ -10,6 +10,8 @@ import com.diagramio.domain.diagram.DiagramData;
 import com.diagramio.domain.diagram.DiagramType;
 import com.diagramio.domain.share.DiagramShare;
 import com.fasterxml.jackson.databind.JsonNode;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
@@ -33,6 +35,9 @@ class RedisUnavailableFallbackE2eTest extends E2eTestBase {
 
     @Autowired
     private ShareTokenCache shareTokenCache;
+
+    @Autowired
+    private MeterRegistry meterRegistry;
 
     @Test
     void readinessIsDownWhileLivenessStaysUpWhenRedisIsUnreachable() {
@@ -76,6 +81,7 @@ class RedisUnavailableFallbackE2eTest extends E2eTestBase {
 
     @Test
     void getAndPutDiagramFallBackGracefullyToPostgresWhenRedisIsUnreachable() {
+        double errorsBefore = diagramErrorCount();
         Actor owner = registerAndLogin();
         String id = createDiagramId(owner);
         String token = shareToken(owner, id, "view");
@@ -101,5 +107,14 @@ class RedisUnavailableFallbackE2eTest extends E2eTestBase {
         Res restoreRes = post(API + "/diagrams/" + id + "/versions/" + snapId + "/restore").as(owner).send();
         assertStatus(restoreRes, 200);
         assertStatus(delete(API + "/diagrams/" + id).as(owner).send(), 204);
+
+        assertThat(diagramErrorCount() - errorsBefore).isGreaterThanOrEqualTo(3.0);
+    }
+
+    private double diagramErrorCount() {
+        Counter counter = meterRegistry.find("diagramio.cache.requests")
+                .tags("cache", "diagram", "result", "error")
+                .counter();
+        return counter != null ? counter.count() : 0.0;
     }
 }
