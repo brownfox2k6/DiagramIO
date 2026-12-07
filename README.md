@@ -127,6 +127,7 @@ Mọi lỗi dùng cùng schema JSON `ErrorResponse`. Ví dụ dưới đây minh
 | 405 | Sai method HTTP (header `Allow` liệt kê method hợp lệ) |
 | 409 | Lệch `version` khi cập nhật hoặc lưu phiên bản; email hay username đã tồn tại |
 | 415 | Sai `Content-Type` (API nhận `application/json`) |
+| 429 | Vượt ngưỡng tần suất trên các endpoint xác thực công khai (`/auth/login`, `/register`, `/refresh-token`) khi bật `FEATURE_RATE_LIMITING=true` (kèm header `Retry-After`) |
 | 503 | `/health` khi mất kết nối CSDL |
 
 ## 5. Cách chạy
