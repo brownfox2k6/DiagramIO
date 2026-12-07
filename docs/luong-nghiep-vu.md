@@ -10,7 +10,7 @@ Tài liệu này mô tả các luồng xử lý chính của DiagramIO. Những 
 6. [Khôi phục phiên bản](#6-khôi-phục-phiên-bản)
 7. [Vòng đời link chia sẻ](#7-vòng-đời-link-chia-sẻ)
 
-Trong các sơ đồ, ô bo tròn màu xanh lá là điểm bắt đầu hoặc kết thúc thành công, hình chữ nhật màu xanh dương là bước xử lý, hình thoi màu vàng là điều kiện và ô bo tròn màu đỏ là kết thúc bằng lỗi. Các đường dẫn trong tài liệu viết gọn, bỏ tiền tố `/api/v1`. Khi có lỗi, API trả về JSON gồm `timestamp`, `status`, `error`, `message`, `path` và dữ liệu không bị thay đổi. Các sơ đồ là file `.drawio.svg` trong thư mục [diagrams](diagrams), mở bằng draw.io (bản web, desktop hoặc extension của VS Code) là sửa được.
+Trong các sơ đồ, ô bo tròn màu xanh lá là điểm bắt đầu hoặc kết thúc thành công, hình chữ nhật màu xanh dương là bước xử lý, hình thoi màu vàng là điều kiện và ô bo tròn màu đỏ là kết thúc bằng lỗi. Các đường dẫn trong tài liệu viết gọn, bỏ tiền tố `/api/v1`. Khi có lỗi, API trả về JSON gồm `timestamp`, `status`, `error`, `message` và `path`. Các sơ đồ là file `.drawio.svg` trong thư mục [diagrams](diagrams), mở bằng draw.io (bản web, desktop hoặc extension của VS Code) là sửa được.
 
 | Mã | Khi nào |
 |---|---|
@@ -53,14 +53,13 @@ Toàn bộ luật quyền nằm trong `domain/access/Caller`. Service chỉ cầ
 
 Endpoint: `POST /auth/refresh-token`.
 
-Access token chỉ có hạn 15 phút. Refresh token có hạn 7 ngày nhưng chỉ dùng được một lần: mỗi lần làm mới, token cũ bị thu hồi và người dùng nhận token mới. DB chỉ lưu SHA-256 của refresh token, nên dù DB bị lộ thì cũng không dùng được các token này.
+Access token có hạn 15 phút theo mặc định. Refresh token có hạn mặc định 7 ngày và chỉ dùng được một lần. Mỗi lần đăng nhập tạo một phiên riêng. Token mới sau khi làm mới vẫn thuộc phiên đó. DB lưu SHA-256 của refresh token.
 
 ![Làm mới token](diagrams/3-lam-moi-token.drawio.svg)
 
-- Các bước từ tìm token tới cấp token mới chạy trong một transaction. Lỗi ở bước nào cũng rollback toàn bộ, nên không xảy ra trường hợp token cũ đã bị thu hồi mà token mới chưa được lưu.
-- "Token còn dùng được" nghĩa là SHA-256 của token có trong bảng `refresh_tokens`, chưa bị thu hồi và chưa hết hạn.
-- Refresh token mới là chuỗi ngẫu nhiên 32 byte, DB chỉ lưu bản băm cùng hạn 7 ngày.
-- Gửi lại một refresh token đã dùng sẽ nhận 401. Đăng xuất (`POST /auth/logout`) cũng chỉ là đặt `revoked = true` cho token được gửi lên.
+- Server khóa phiên rồi đọc trạng thái token. Khi xoay thành công, việc thu hồi token cũ và lưu token kế nhiệm được commit trong cùng một transaction.
+- Token không tồn tại hoặc đã hết hạn nhận `401`. Khi token đã thu hồi bị gửi lại, server commit việc thu hồi cả phiên trước khi trả `401`.
+- `POST /auth/logout` kiểm tra quyền sở hữu rồi thu hồi phiên tương ứng với refresh token được gửi. Các phiên đăng nhập khác tiếp tục hoạt động.
 
 ## 4. Cập nhật sơ đồ (optimistic locking)
 

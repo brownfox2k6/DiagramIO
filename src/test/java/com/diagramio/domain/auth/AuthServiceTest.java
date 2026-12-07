@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -82,7 +81,7 @@ class AuthServiceTest {
         tokenIssuer = mock(TokenIssuer.class);
         when(tokenIssuer.issueAccessToken(any())).thenAnswer(inv -> "access-for-" + inv.<User>getArgument(0).username());
         authService = new AuthService(userRepository, refreshTokenRepository, passwordHasher, tokenIssuer,
-                recordingTransaction, Duration.ofDays(7), Clock.fixed(NOW, ZoneOffset.UTC));
+                recordingTransaction, Duration.ofDays(7), Clock.fixed(NOW, ZoneOffset.UTC), Optional.empty());
 
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(refreshTokenRepository.save(any())).thenAnswer(inv -> {
@@ -159,6 +158,7 @@ class AuthServiceTest {
                 .isNotEqualTo(tokens.refreshToken())
                 .isEqualTo(AuthService.hash(tokens.refreshToken()));
         assertThat(saved.getValue().userId()).isEqualTo(USER.id());
+        assertThat(saved.getValue().familyId()).isEqualTo(saved.getValue().id());
         assertThat(saved.getValue().expiresAt()).isEqualTo(NOW.plus(Duration.ofDays(7)));
         assertThat(saved.getValue().revoked()).isFalse();
     }
@@ -214,29 +214,33 @@ class AuthServiceTest {
     void refreshRevokesOldTokenAndIssuesNewOne() {
         RefreshToken stored = storedToken("old-token", NOW.plusSeconds(60), false);
         when(userRepository.findById(USER.id())).thenReturn(Optional.of(USER));
+        when(refreshTokenRepository.revokeIfActive(stored.id())).thenReturn(true);
 
         AuthTokens tokens = authService.refresh("old-token");
 
         assertThat(tokens.refreshToken()).isNotEqualTo("old-token");
         ArgumentCaptor<RefreshToken> saved = ArgumentCaptor.forClass(RefreshToken.class);
-        verify(refreshTokenRepository, times(2)).save(saved.capture());
-        List<RefreshToken> all = saved.getAllValues();
-        assertThat(all.get(0).id()).isEqualTo(stored.id());
-        assertThat(all.get(0).revoked()).isTrue();
-        assertThat(all.get(1).tokenHash()).isEqualTo(AuthService.hash(tokens.refreshToken()));
-        assertThat(all.get(1).revoked()).isFalse();
+        verify(refreshTokenRepository).revokeIfActive(stored.id());
+        verify(refreshTokenRepository).save(saved.capture());
+        assertThat(saved.getValue().id()).isNotEqualTo(stored.id());
+        assertThat(saved.getValue().familyId()).isEqualTo(stored.familyId());
+        assertThat(saved.getValue().tokenHash()).isEqualTo(AuthService.hash(tokens.refreshToken()));
+        assertThat(saved.getValue().revoked()).isFalse();
     }
 
     @Test
     void refreshRevokesAndSavesInsideOneTransaction() {
-        storedToken("old-token", NOW.plusSeconds(60), false);
+        RefreshToken stored = storedToken("old-token", NOW.plusSeconds(60), false);
         when(userRepository.findById(USER.id())).thenReturn(Optional.of(USER));
+        when(refreshTokenRepository.revokeIfActive(stored.id())).thenAnswer(call -> {
+            assertThat(insideTransaction).isTrue();
+            return true;
+        });
 
         authService.refresh("old-token");
 
         assertThat(transactionsStarted).isEqualTo(1);
-        // cả hai lần ghi (thu hồi token cũ, lưu token mới) đều nằm trong transaction
-        assertThat(refreshTokenSavedInsideTransaction).containsExactly(true, true);
+        assertThat(refreshTokenSavedInsideTransaction).containsExactly(true);
     }
 
     @Test
@@ -249,12 +253,25 @@ class AuthServiceTest {
     }
 
     @Test
-    void refreshRejectsRevokedToken() {
-        storedToken("old-token", NOW.plusSeconds(60), true);
+    void refreshRevokesFamilyBeforeRejectingRevokedToken() {
+        RefreshToken stored = storedToken("old-token", NOW.plusSeconds(60), true);
 
         assertThatThrownBy(() -> authService.refresh("old-token"))
                 .isInstanceOf(UnauthorizedException.class);
+        verify(refreshTokenRepository).revokeAllByFamilyId(stored.familyId());
         verify(refreshTokenRepository, never()).save(any());
+    }
+
+    @Test
+    void refreshRevokesFamilyWithoutIssuingTokensWhenConditionalUpdateLoses() {
+        RefreshToken stored = storedToken("old-token", NOW.plusSeconds(60), false);
+        when(refreshTokenRepository.revokeIfActive(stored.id())).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.refresh("old-token"))
+                .isInstanceOf(UnauthorizedException.class);
+        verify(refreshTokenRepository).revokeAllByFamilyId(stored.familyId());
+        verify(refreshTokenRepository, never()).save(any());
+        verifyNoInteractions(tokenIssuer);
     }
 
     @Test
@@ -263,11 +280,12 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.refresh("old-token"))
                 .isInstanceOf(UnauthorizedException.class);
+        verify(refreshTokenRepository, never()).revokeAllByFamilyId(any());
     }
 
     @Test
     void refreshRejectsUnknownToken() {
-        when(refreshTokenRepository.findByTokenHash(any())).thenReturn(Optional.empty());
+        when(refreshTokenRepository.findByTokenHashForFamilyUpdate(any())).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> authService.refresh("made-up"))
                 .isInstanceOf(UnauthorizedException.class);
@@ -276,15 +294,12 @@ class AuthServiceTest {
     // ---- logout ----
 
     @Test
-    void logoutRevokesOwnToken() {
+    void logoutRevokesOwnTokenFamily() {
         RefreshToken stored = storedToken("my-token", NOW.plusSeconds(60), false);
 
         authService.logout(USER.id(), "my-token");
 
-        ArgumentCaptor<RefreshToken> saved = ArgumentCaptor.forClass(RefreshToken.class);
-        verify(refreshTokenRepository).save(saved.capture());
-        assertThat(saved.getValue().id()).isEqualTo(stored.id());
-        assertThat(saved.getValue().revoked()).isTrue();
+        verify(refreshTokenRepository).revokeAllByFamilyId(stored.familyId());
     }
 
     @Test
@@ -293,16 +308,16 @@ class AuthServiceTest {
 
         authService.logout(UUID.randomUUID(), "my-token");
 
-        verify(refreshTokenRepository, never()).save(any());
+        verify(refreshTokenRepository, never()).revokeAllByFamilyId(any());
     }
 
     @Test
     void logoutWithUnknownTokenDoesNothing() {
-        when(refreshTokenRepository.findByTokenHash(any())).thenReturn(Optional.empty());
+        when(refreshTokenRepository.findByTokenHashForFamilyUpdate(any())).thenReturn(Optional.empty());
 
         authService.logout(USER.id(), "made-up");
 
-        verify(refreshTokenRepository, never()).save(any());
+        verify(refreshTokenRepository, never()).revokeAllByFamilyId(any());
     }
 
     private static Stream<Arguments> oversizedPasswords() {
@@ -319,9 +334,9 @@ class AuthServiceTest {
     }
 
     private RefreshToken storedToken(String rawToken, Instant expiresAt, boolean revoked) {
-        RefreshToken token = new RefreshToken(UUID.randomUUID(), USER.id(), AuthService.hash(rawToken),
+        RefreshToken token = new RefreshToken(UUID.randomUUID(), USER.id(), UUID.randomUUID(), AuthService.hash(rawToken),
                 expiresAt, revoked);
-        when(refreshTokenRepository.findByTokenHash(AuthService.hash(rawToken))).thenReturn(Optional.of(token));
+        when(refreshTokenRepository.findByTokenHashForFamilyUpdate(AuthService.hash(rawToken))).thenReturn(Optional.of(token));
         return token;
     }
 }

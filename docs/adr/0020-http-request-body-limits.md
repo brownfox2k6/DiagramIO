@@ -1,4 +1,4 @@
-# ADR-0018: Giới hạn HTTP request body và cấu trúc JSON
+# ADR-0020: Giới hạn HTTP request body và cấu trúc JSON
 
 - **Trạng thái:** Proposed
 - **Ngày:** 2026-12-08
@@ -59,6 +59,7 @@ Baseline `C0` không ghi nhận `413` trong 12 lượt S1–S4. Kết quả đó
 - **Các lần kiểm thử trước.** Full regression trước hai thay đổi cuối đạt 829/829. Lần chạy sau thay đổi filter đạt 62/62. Lần chạy sau thay đổi Jackson đạt 32/32. Cả ba lần có 0 failures, 0 errors và 0 skipped. `CrossCuttingE2eTest` đạt 23/23 trong lần kiểm chứng riêng. Các lần chạy có ca trùng nhau nên số lượt được ghi riêng.
 - **Full regression trước tích hợp main.** `.\mvnw.cmd test` đạt 838/838, với 0 failures, 0 errors và 0 skipped. Maven báo `BUILD SUCCESS` sau 02:52, kết thúc lúc `2026-12-08T01:51:20+07:00`.
 - **Full regression sau tích hợp main.** 872 test, 0 failures, 0 errors và 0 skipped. Maven báo `BUILD SUCCESS` sau 04:03 phút, kết thúc lúc `2026-12-08T02:36:43+07:00`.
+- **Full regression sau khi tích hợp #20 và #21.** 881 test, 0 failures, 0 errors và 0 skipped. Maven báo `BUILD SUCCESS` sau 04:22 phút, kết thúc lúc `2026-12-08T02:53:51+07:00`.
 - **Docker Compose.** `docker compose config --quiet` thành công. Cấu hình truyền `3145728` byte theo mặc định và `262144` byte khi ghi đè. Ứng dụng khởi động thành công qua Compose, và app, PostgreSQL, Redis đều báo `healthy`.
 - **OpenAPI.** Lần kiểm chứng trước tích hợp xuất thành công tài liệu từ app chạy qua Compose và xác nhận 10 response HTTP `413` dùng schema `ErrorResponse`. [OpenAPI](../openapi.yaml)
 - **Kiểm chứng tải còn mở.** Chưa có kết quả benchmark tải cho guardrail này hoặc số đo heap và servlet thread dưới tải đồng thời gần trần hay upload chậm.

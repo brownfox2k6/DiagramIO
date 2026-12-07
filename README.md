@@ -77,7 +77,7 @@ Mọi endpoint có tiền tố `/api/v1`. Đặc tả đầy đủ (request, res
 | Xác thực | POST | `/auth/register` | Đăng ký tài khoản | Công khai |
 | | POST | `/auth/login` | Đăng nhập, nhận access token và refresh token | Công khai |
 | | POST | `/auth/refresh-token` | Đổi refresh token lấy cặp token mới | Công khai |
-| | POST | `/auth/logout` | Thu hồi refresh token | Đăng nhập |
+| | POST | `/auth/logout` | Đăng xuất phiên tương ứng với refresh token | Đăng nhập |
 | | GET | `/users/me` | Thông tin cá nhân | Đăng nhập |
 | | PATCH | `/users/me/password` | Đổi mật khẩu, cần mật khẩu cũ | Đăng nhập |
 | Sơ đồ | GET | `/diagrams` | Sơ đồ của tôi: lọc theo loại, tìm theo tên, phân trang | Đăng nhập |
@@ -129,7 +129,9 @@ Mọi lỗi dùng cùng schema JSON `ErrorResponse`. Ví dụ dưới đây minh
 | 413 | Toàn bộ request body JSON thuộc phạm vi bộ lọc `/api/v1/**` vượt trần HTTP đã cấu hình, mặc định 3 MiB. Bộ lọc kiểm tra trước khi Jackson parse JSON. |
 | 415 | Sai `Content-Type` (API nhận `application/json`) |
 | 429 | Vượt ngưỡng tần suất trên các endpoint xác thực công khai (`/auth/login`, `/register`, `/refresh-token`) khi bật `FEATURE_RATE_LIMITING=true` (kèm header `Retry-After`) |
-| 503 | `/health` khi mất kết nối CSDL |
+| 503 | `/health` khi mất kết nối CSDL. Khi bật BCrypt bulkhead, đăng ký, đăng nhập và đổi mật khẩu có thể trả `503` kèm `Retry-After: 1` nếu hết thời gian chờ permit |
+
+Mỗi lần đăng nhập tạo một phiên refresh riêng. Sau khi refresh thành công, client lưu token mới nhất và gửi tối đa một yêu cầu refresh cùng lúc cho phiên đó. Nếu gửi lại token đã thu hồi, API trả `401` và phiên đó cần đăng nhập lại. [ADR-0019](docs/adr/0019-refresh-token-family-revocation.md)
 
 ## 5. Cách chạy
 
@@ -156,6 +158,10 @@ Chạy app từ IDE khi đang phát triển: mở riêng cổng DB/Redis bằng 
 | `JWT_SECRET` | Khóa ký JWT, ít nhất 32 ký tự; bắt buộc đổi khi triển khai thật |
 | `CORS_ALLOWED_ORIGINS` | Danh sách origin của frontend, cách nhau bằng dấu phẩy; mặc định `http://localhost:3000,http://localhost:5173` |
 | `DIAGRAMIO_MAX_REQUEST_BODY_BYTES` | Trần kích thước toàn bộ HTTP request body JSON, tính bằng byte. Spring property `diagramio.security.max-request-body-bytes` mặc định `3145728` byte (3 MiB). |
+| `FEATURE_BCRYPT_BULKHEAD` | Bật giới hạn đồng thời cho BCrypt. Mặc định `false` để đo baseline C0 |
+| `BCRYPT_MAX_CONCURRENT`, `BCRYPT_MAX_WAIT_MS` | Tối đa 3 phép BCrypt đồng thời mỗi replica và chờ permit tối đa 200 ms theo mặc định. Giá trị chờ `0` từ chối ngay khi hết permit |
+
+Khi bật BCrypt bulkhead, theo dõi số phép băm đang chạy (`diagramio_bcrypt_active`) và tổng lượt bị từ chối (`diagramio_bcrypt_shedded_total`) qua `/actuator/prometheus` của app trong mạng nội bộ. Tính tổng số permit của các replica chạy chung host khi điều chỉnh giới hạn. [ADR-0018](docs/adr/0018-bcrypt-bulkhead-load-shedding.md)
 
 Khi triển khai, đặt `CORS_ALLOWED_ORIGINS` thành danh sách origin thực tế của frontend, gồm giao thức, tên miền và cổng nếu có (ví dụ `https://app.example.com,https://admin.example.com`). Danh sách tường minh giới hạn các trang có thể gọi API từ trình duyệt, nhưng cần cập nhật cấu hình và khởi động lại app khi origin thay đổi. Cấu hình có ký tự `*` khiến app từ chối khởi động. Trình duyệt có thể lưu kết quả preflight tối đa 3.600 giây. Quy tắc xác thực và phân quyền vẫn áp dụng, kể cả với client gửi yêu cầu không có header `Origin`.
 
@@ -163,7 +169,7 @@ Khi triển khai, đặt `CORS_ALLOWED_ORIGINS` thành danh sách origin thực 
 
 Trần HTTP tính cả các trường bao quanh `data`, khoảng trắng và ký tự escape. Domain kiểm tra riêng trường `data` của sơ đồ ở 2 MiB (`2097152` byte UTF-8). Body vượt trần HTTP nhận `413` khi tới bộ lọc. Với body trong trần HTTP, `data` vượt 2 MiB hoặc JSON sai cú pháp hay quá sâu nhận `400`. Endpoint yêu cầu xác thực có thể trả `401` trước khi bộ lọc kích thước chạy.
 
-Chọn trần phù hợp với ngân sách bộ nhớ của mỗi replica. Trần cao làm tăng lượng dữ liệu có thể được giữ trong bộ nhớ cho mỗi request, nhất là khi nhiều client upload đồng thời. [ADR-0018](docs/adr/0018-http-request-body-limits.md)
+Chọn trần phù hợp với ngân sách bộ nhớ của mỗi replica. Trần cao làm tăng lượng dữ liệu có thể được giữ trong bộ nhớ cho mỗi request, nhất là khi nhiều client upload đồng thời. [ADR-0020](docs/adr/0020-http-request-body-limits.md)
 
 Thử nhanh bằng `curl`:
 

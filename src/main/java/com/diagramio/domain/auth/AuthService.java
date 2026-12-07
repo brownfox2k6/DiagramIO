@@ -15,12 +15,14 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Nghiệp vụ xác thực: đăng ký, đăng nhập, refresh (rotation), đăng xuất. */
 public class AuthService {
 
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final String INVALID_REFRESH_TOKEN = "Invalid or expired refresh token";
 
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
@@ -29,6 +31,7 @@ public class AuthService {
     private final TransactionRunner transactionRunner;
     private final Duration refreshTokenTtl;
     private final Clock clock;
+    private final Optional<String> unknownAccountPasswordHash;
 
     public AuthService(UserRepository userRepository,
                        RefreshTokenRepository refreshTokenRepository,
@@ -36,7 +39,8 @@ public class AuthService {
                        TokenIssuer tokenIssuer,
                        TransactionRunner transactionRunner,
                        Duration refreshTokenTtl,
-                       Clock clock) {
+                       Clock clock,
+                       Optional<String> unknownAccountPasswordHash) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordHasher = passwordHasher;
@@ -44,6 +48,7 @@ public class AuthService {
         this.transactionRunner = transactionRunner;
         this.refreshTokenTtl = refreshTokenTtl;
         this.clock = clock;
+        this.unknownAccountPasswordHash = unknownAccountPasswordHash;
     }
 
     public User register(String username, String email, String rawPassword) {
@@ -62,45 +67,60 @@ public class AuthService {
 
     public AuthTokens login(String email, String rawPassword) {
         PasswordPolicy.requireWithinUtf8ByteLimit(rawPassword);
-        // Cùng một thông báo cho sai email và sai mật khẩu, để không lộ email nào đã đăng ký
-        User user = userRepository.findByEmail(normalizeEmail(email))
-                .filter(u -> passwordHasher.matches(rawPassword, u.passwordHash()))
+        var account = userRepository.findByEmail(normalizeEmail(email));
+        // Khi bật bulkhead, cả email lạ và mật khẩu sai đều có thể bị từ chối lúc bão hòa.
+        if (account.isEmpty()) {
+            unknownAccountPasswordHash.ifPresent(hash -> passwordHasher.matches(rawPassword, hash));
+        }
+        User user = account.filter(u -> passwordHasher.matches(rawPassword, u.passwordHash()))
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
-        return issueTokens(user);
+        UUID familyId = UUID.randomUUID();
+        return issueTokens(user, familyId, familyId);
     }
 
     /**
-     * Đổi refresh token lấy cặp token mới; token cũ bị thu hồi ngay (rotation).
-     * Thu hồi token cũ và lưu token mới nằm trong một transaction: lỗi giữa chừng thì không mất cả hai.
+     * Xoay token trong cùng phiên. Trả lỗi sau khi transaction thu hồi do tái sử dụng đã commit.
      */
     public AuthTokens refresh(String rawRefreshToken) {
-        return transactionRunner.inTransaction(() -> {
-            RefreshToken current = refreshTokenRepository.findByTokenHash(hash(rawRefreshToken))
-                    .filter(t -> t.isUsable(clock.instant()))
-                    .orElseThrow(() -> new UnauthorizedException("Invalid or expired refresh token"));
-            refreshTokenRepository.save(current.revoke());
-            User user = userRepository.findById(current.userId())
-                    .orElseThrow(() -> new UnauthorizedException("Invalid or expired refresh token"));
-            return issueTokens(user);
+        String tokenHash = hash(rawRefreshToken);
+        Optional<AuthTokens> rotated = transactionRunner.inTransaction(() ->
+                refreshTokenRepository.findByTokenHashForFamilyUpdate(tokenHash).flatMap(this::rotateLocked));
+        return rotated.orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH_TOKEN));
+    }
+
+    private Optional<AuthTokens> rotateLocked(RefreshToken current) {
+        if (current.revoked()) {
+            refreshTokenRepository.revokeAllByFamilyId(current.familyId());
+            return Optional.empty();
+        }
+        if (!current.isUsable(clock.instant())) {
+            return Optional.empty();
+        }
+        if (!refreshTokenRepository.revokeIfActive(current.id())) {
+            refreshTokenRepository.revokeAllByFamilyId(current.familyId());
+            return Optional.empty();
+        }
+        User user = userRepository.findById(current.userId())
+                .orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH_TOKEN));
+        return Optional.of(issueTokens(user, UUID.randomUUID(), current.familyId()));
+    }
+
+    /** Thu hồi phiên của token nếu phiên thuộc người đang đăng nhập. */
+    public void logout(UUID userId, String rawRefreshToken) {
+        String tokenHash = hash(rawRefreshToken);
+        transactionRunner.inTransaction(() -> {
+            refreshTokenRepository.findByTokenHashForFamilyUpdate(tokenHash)
+                    .filter(t -> t.userId().equals(userId))
+                    .ifPresent(t -> refreshTokenRepository.revokeAllByFamilyId(t.familyId()));
+            return null;
         });
     }
 
-    /**
-     * Thu hồi refresh token được gửi lên, chỉ khi nó thuộc người đang đăng nhập.
-     * Token không tồn tại, đã thu hồi hoặc của người khác thì bỏ qua.
-     */
-    public void logout(UUID userId, String rawRefreshToken) {
-        refreshTokenRepository.findByTokenHash(hash(rawRefreshToken))
-                .filter(t -> t.userId().equals(userId))
-                .filter(t -> !t.revoked())
-                .ifPresent(t -> refreshTokenRepository.save(t.revoke()));
-    }
-
-    private AuthTokens issueTokens(User user) {
+    private AuthTokens issueTokens(User user, UUID tokenId, UUID familyId) {
         String rawRefreshToken = generateRefreshToken();
         Instant expiresAt = clock.instant().plus(refreshTokenTtl);
         refreshTokenRepository.save(
-                new RefreshToken(UUID.randomUUID(), user.id(), hash(rawRefreshToken), expiresAt, false));
+                new RefreshToken(tokenId, user.id(), familyId, hash(rawRefreshToken), expiresAt, false));
         return new AuthTokens(tokenIssuer.issueAccessToken(user), rawRefreshToken);
     }
 

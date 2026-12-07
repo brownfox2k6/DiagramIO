@@ -80,12 +80,14 @@ class RepositoryAdaptersTest {
     @Test
     void savesFindsAndRevokesRefreshToken() {
         Instant expiresAt = Instant.now().plus(7, ChronoUnit.DAYS).truncatedTo(ChronoUnit.MICROS);
-        RefreshToken token = new RefreshToken(UUID.randomUUID(), SAMPLE_USER_ID, "a".repeat(64), expiresAt, false);
+        UUID id = UUID.randomUUID();
+        RefreshToken token = new RefreshToken(id, SAMPLE_USER_ID, id, "a".repeat(64), expiresAt, false);
 
         refreshTokens.save(token);
         assertThat(refreshTokens.findByTokenHash("a".repeat(64))).contains(token);
 
-        refreshTokens.save(token.revoke());
+        assertThat(refreshTokens.revokeIfActive(token.id())).isTrue();
+        assertThat(refreshTokens.revokeIfActive(token.id())).isFalse();
         assertThat(refreshTokens.findByTokenHash("a".repeat(64)))
                 .hasValueSatisfying(t -> assertThat(t.revoked()).isTrue());
         assertThat(refreshTokens.findByTokenHash("b".repeat(64))).isEmpty();

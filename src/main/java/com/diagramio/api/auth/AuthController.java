@@ -53,6 +53,11 @@ public class AuthController {
                     description = "Số giây tối thiểu cần chờ trước khi thử lại",
                     schema = @Schema(type = "integer", format = "int64", minimum = "1")),
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "503", description = "Xử lý mật khẩu đang quá tải, hãy thử lại",
+            headers = @Header(name = HttpHeaders.RETRY_AFTER,
+                    description = "Số giây tối thiểu cần chờ trước khi thử lại",
+                    schema = @Schema(types = "integer", format = "int64", minimum = "1")),
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public UserResponse register(@Valid @RequestBody RegisterRequest request) {
         return UserResponse.from(authService.register(request.username(), request.email(), request.password()));
     }
@@ -71,13 +76,19 @@ public class AuthController {
                     description = "Số giây tối thiểu cần chờ trước khi thử lại",
                     schema = @Schema(type = "integer", format = "int64", minimum = "1")),
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "503", description = "Xử lý mật khẩu đang quá tải, hãy thử lại",
+            headers = @Header(name = HttpHeaders.RETRY_AFTER,
+                    description = "Số giây tối thiểu cần chờ trước khi thử lại",
+                    schema = @Schema(types = "integer", format = "int64", minimum = "1")),
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public TokenResponse login(@Valid @RequestBody LoginRequest request) {
         return TokenResponse.from(authService.login(request.email(), request.password()));
     }
 
     @PostMapping("/refresh-token")
     @SecurityRequirements
-    @Operation(summary = "Đổi refresh token lấy cặp token mới (token cũ bị thu hồi)")
+    @Operation(summary = "Đổi refresh token lấy cặp token mới",
+            description = "Dùng lại refresh token đã thu hồi sẽ vô hiệu hóa phiên đăng nhập tương ứng.")
     @ApiResponse(responseCode = "200", description = "Cặp token mới")
     @ApiResponse(responseCode = "400", description = "Thiếu refresh token",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
@@ -94,8 +105,8 @@ public class AuthController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Thu hồi refresh token hiện tại")
-    @ApiResponse(responseCode = "204", description = "Đã thu hồi refresh token")
+    @Operation(summary = "Đăng xuất phiên tương ứng với refresh token")
+    @ApiResponse(responseCode = "204", description = "Đã xử lý yêu cầu đăng xuất")
     @ApiResponse(responseCode = "400", description = "Thiếu refresh token",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "401", description = "Chưa đăng nhập (chỉ cầm token chia sẻ là chưa đủ)",
