@@ -44,6 +44,9 @@ class GatewayConfigTest {
         assertThat(conf).contains("client_max_body_size 3m;");
         assertThat(conf).contains("location = /actuator/prometheus");
         assertThat(conf).contains("return 403;");
+        assertThat(conf).contains("error_page 403 =403 /_gateway_error_403;");
+        assertThat(conf).contains("error_page 413 =413 /_gateway_error_413;");
+        assertThat(conf).contains("default_type application/json;");
     }
 
     @Test

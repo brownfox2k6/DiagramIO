@@ -6,10 +6,28 @@ APP_PORT="${APP_PORT:-18080}"
 COMPOSE_PROJECT="${COMPOSE_PROJECT:-diagramio-gw-verify}"
 BASE_URL="http://localhost:${APP_PORT}"
 
+TMP_FILES=()
 cleanup() {
+  for f in "${TMP_FILES[@]:-}"; do
+    rm -f "${f}"
+  done
   APP_PORT="${APP_PORT}" docker compose -p "${COMPOSE_PROJECT}" down -v >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
+
+new_tmp() {
+  local f
+  f=$(mktemp)
+  TMP_FILES+=("${f}")
+  printf '%s' "${f}"
+}
+
+make_diagram_json() {
+  local title="$1"
+  local label_len="$2"
+  local out_file="$3"
+  python3 -c 'import sys; print("{\"title\":\"" + sys.argv[1] + "\",\"diagramType\":\"UML\",\"version\":1,\"isPublic\":false,\"data\":{\"nodes\":[{\"id\":\"n1\",\"label\":\"" + ("z" * int(sys.argv[2])) + "\"}],\"edges\":[]}}")' "${title}" "${label_len}" > "${out_file}"
+}
 
 echo "[1/5] Starting cluster (postgres + redis + 2 app replicas + nginx gateway on :${APP_PORT})..."
 APP_PORT="${APP_PORT}" \
@@ -39,14 +57,17 @@ for svc in postgres redis app; do
   fi
 done
 
-PROM_CODE=$(curl -s -o /dev/null -w "%{http_code}" "${BASE_URL}/actuator/prometheus")
+PROM_BODY_FILE=$(new_tmp)
+PROM_CODE=$(curl -s -o "${PROM_BODY_FILE}" -w "%{http_code}" "${BASE_URL}/actuator/prometheus")
 test "${PROM_CODE}" = "403" || { echo "Expected 403 on /actuator/prometheus, got ${PROM_CODE}" >&2; exit 1; }
+grep -q '"status":403' "${PROM_BODY_FILE}" || { echo "Expected JSON ErrorResponse on 403: $(cat "${PROM_BODY_FILE}")" >&2; exit 1; }
 
-BIG_BODY_FILE=$(mktemp)
-trap 'rm -f "${BIG_BODY_FILE}"; cleanup' EXIT
-python3 -c 'import sys; sys.stdout.write("{\"title\":\"big\",\"diagramType\":\"UML\",\"version\":1,\"isPublic\":false,\"data\":{\"nodes\":[{\"id\":\"n\",\"label\":\"" + ("a" * 3300000) + "\"}],\"edges\":[]}}")' > "${BIG_BODY_FILE}"
-TOO_LARGE_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X PUT -H "Content-Type: application/json" --data-binary "@${BIG_BODY_FILE}" "${BASE_URL}/api/v1/diagrams/00000000-0000-0000-0000-000000000001")
+BIG_BODY_FILE=$(new_tmp)
+TOO_LARGE_BODY_FILE=$(new_tmp)
+make_diagram_json "big" 3300000 "${BIG_BODY_FILE}"
+TOO_LARGE_CODE=$(curl -s -o "${TOO_LARGE_BODY_FILE}" -w "%{http_code}" -X PUT -H "Content-Type: application/json" --data-binary "@${BIG_BODY_FILE}" "${BASE_URL}/api/v1/diagrams/00000000-0000-0000-0000-000000000001")
 test "${TOO_LARGE_CODE}" = "413" || { echo "Expected 413 for >3MB body, got ${TOO_LARGE_CODE}" >&2; exit 1; }
+grep -q '"status":413' "${TOO_LARGE_BODY_FILE}" || { echo "Expected JSON ErrorResponse on 413: $(cat "${TOO_LARGE_BODY_FILE}")" >&2; exit 1; }
 
 echo "[3/5] Verifying Gateway Offloading (edge Gzip + X-Forwarded-Host/Port shareUrl)..."
 EMAIL="gw_$(date +%s)_$RANDOM@e2e.test"
@@ -61,9 +82,8 @@ DIAGRAM_ID=$(curl -fsS -X POST -H "Authorization: Bearer ${TOKEN}" -H "Content-T
   -d '{"title":"Gateway Failover","diagramType":"UML"}' \
   "${BASE_URL}/api/v1/diagrams" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
 
-LARGE_PUT_FILE=$(mktemp)
-trap 'rm -f "${BIG_BODY_FILE}" "${LARGE_PUT_FILE}"; cleanup' EXIT
-python3 -c 'import sys; sys.stdout.write("{\"title\":\"Gateway Failover\",\"diagramType\":\"UML\",\"version\":1,\"isPublic\":false,\"data\":{\"nodes\":[{\"id\":\"n1\",\"label\":\"" + ("z" * 4096) + "\"}],\"edges\":[]}}")' > "${LARGE_PUT_FILE}"
+LARGE_PUT_FILE=$(new_tmp)
+make_diagram_json "Gateway Failover" 4096 "${LARGE_PUT_FILE}"
 curl -fsS -X PUT -H "Authorization: Bearer ${TOKEN}" -H "Content-Type: application/json" \
   --data-binary "@${LARGE_PUT_FILE}" "${BASE_URL}/api/v1/diagrams/${DIAGRAM_ID}" >/dev/null
 
