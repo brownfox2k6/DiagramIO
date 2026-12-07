@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Nghiệp vụ xác thực: đăng ký, đăng nhập, refresh (rotation), đăng xuất. */
@@ -29,6 +30,7 @@ public class AuthService {
     private final TransactionRunner transactionRunner;
     private final Duration refreshTokenTtl;
     private final Clock clock;
+    private final Optional<String> unknownAccountPasswordHash;
 
     public AuthService(UserRepository userRepository,
                        RefreshTokenRepository refreshTokenRepository,
@@ -36,7 +38,8 @@ public class AuthService {
                        TokenIssuer tokenIssuer,
                        TransactionRunner transactionRunner,
                        Duration refreshTokenTtl,
-                       Clock clock) {
+                       Clock clock,
+                       Optional<String> unknownAccountPasswordHash) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordHasher = passwordHasher;
@@ -44,6 +47,7 @@ public class AuthService {
         this.transactionRunner = transactionRunner;
         this.refreshTokenTtl = refreshTokenTtl;
         this.clock = clock;
+        this.unknownAccountPasswordHash = unknownAccountPasswordHash;
     }
 
     public User register(String username, String email, String rawPassword) {
@@ -62,9 +66,12 @@ public class AuthService {
 
     public AuthTokens login(String email, String rawPassword) {
         PasswordPolicy.requireWithinUtf8ByteLimit(rawPassword);
-        // Cùng một thông báo cho sai email và sai mật khẩu, để không lộ email nào đã đăng ký
-        User user = userRepository.findByEmail(normalizeEmail(email))
-                .filter(u -> passwordHasher.matches(rawPassword, u.passwordHash()))
+        var account = userRepository.findByEmail(normalizeEmail(email));
+        // Khi bật bulkhead, cả email lạ và mật khẩu sai đều có thể bị từ chối lúc bão hòa.
+        if (account.isEmpty()) {
+            unknownAccountPasswordHash.ifPresent(hash -> passwordHasher.matches(rawPassword, hash));
+        }
+        User user = account.filter(u -> passwordHasher.matches(rawPassword, u.passwordHash()))
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
         return issueTokens(user);
     }

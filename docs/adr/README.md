@@ -44,12 +44,13 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 | [ADR-0015](0015-nginx-api-gateway-routing-offloading-gatekeeper.md) | Triển khai API Gateway Nginx (Routing, Offloading, Gatekeeper) & Failover | Proposed | `#18` (`QAS-AVAIL-01`, `QAS-SCALE-01`, `ASR-05`) |
 | [ADR-0016](0016-postgresql-write-path-optimization.md) | Tối ưu đường ghi PUT, Snapshot & Restore bằng Conditional UPDATE và chép JSONB nội bộ PostgreSQL | Proposed | `#29` (`QAS-PERF-01`, `ASR-01`) |
 | [ADR-0017](0017-redis-distributed-auth-rate-limiting.md) | Giới hạn tần suất phân tán trên Redis cho các endpoint xác thực công khai | Proposed | `#19` (`QAS-SEC-01`, `ASR-04`) |
+| [ADR-0018](0018-bcrypt-bulkhead-load-shedding.md) | Giới hạn số phép BCrypt đồng thời và từ chối khi hết thời gian chờ | Proposed | `#20` (`QAS-SEC-01`, `ASR-04`) |
 
 ---
 
 ## 3. Quy hoạch ADR dự kiến cho các Track Phase 2
 
-Các thành viên tiếp tục đánh số tăng dần từ `ADR-0018` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
+Các thành viên tiếp tục đánh số tăng dần từ `ADR-0019` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
 
 | Nhóm / Track | Chủ đề ADR dự kiến | Ticket liên quan |
 |---|---|---|
