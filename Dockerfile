@@ -20,5 +20,8 @@ USER app
 
 COPY --from=build /app/target/*.jar app.jar
 
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom"
+
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Dùng exec để JVM chạy ở PID 1 và nhận trực tiếp SIGTERM khi Docker dừng container (graceful shutdown)
+ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS:--XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom} -jar /app/app.jar"]
