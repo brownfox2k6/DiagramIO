@@ -1,5 +1,6 @@
 package com.diagramio.api.diagram;
 
+import com.diagramio.api.ConditionalRequestSupport;
 import com.diagramio.api.CurrentUser;
 import com.diagramio.api.diagram.dto.CreateDiagramRequest;
 import com.diagramio.api.diagram.dto.DiagramResponse;
@@ -8,6 +9,7 @@ import com.diagramio.api.diagram.dto.UpdateDiagramRequest;
 import com.diagramio.api.dto.ErrorResponse;
 import com.diagramio.api.dto.PageResponse;
 import com.diagramio.config.OpenApiConfig;
+import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.diagram.Diagram;
 import com.diagramio.domain.diagram.DiagramData;
@@ -16,6 +18,7 @@ import com.diagramio.domain.diagram.DiagramService;
 import com.diagramio.domain.diagram.DiagramType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -26,6 +29,7 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +37,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,9 +53,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class DiagramController {
 
     private final DiagramService diagramService;
+    private final FeatureFlags featureFlags;
 
-    public DiagramController(DiagramService diagramService) {
+    public DiagramController(DiagramService diagramService, FeatureFlags featureFlags) {
         this.diagramService = diagramService;
+        this.featureFlags = featureFlags;
     }
 
     @GetMapping
@@ -103,14 +110,32 @@ public class DiagramController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Chi tiết sơ đồ kèm data",
-            description = "Sơ đồ công khai: ai cũng xem được. Riêng tư: owner hoặc người có link chia sẻ (view/edit).")
-    @ApiResponse(responseCode = "200", description = "Chi tiết sơ đồ")
+            description = "Sơ đồ công khai: ai cũng xem được. Riêng tư: owner hoặc người có link chia sẻ (view/edit). "
+                    + "Khi bật FeatureFlags.etag, trả kèm header ETag và hỗ trợ If-None-Match -> 304 Not Modified sau khi kiểm quyền.")
+    @ApiResponse(responseCode = "200", description = "Chi tiết sơ đồ",
+            headers = @Header(name = HttpHeaders.ETAG,
+                    description = "Entity tag xác định phiên bản và trạng thái hiển thị của sơ đồ (chỉ gắn khi bật FeatureFlags.etag)",
+                    schema = @Schema(type = "string", example = "\"d-550e8400-e29b-41d4-a716-446655440000-v1-priv\"")))
+    @ApiResponse(responseCode = "304", description = "Sơ đồ chưa thay đổi so với If-None-Match (body rỗng; chỉ trả khi bật FeatureFlags.etag và người gọi đủ quyền)",
+            headers = @Header(name = HttpHeaders.ETAG,
+                    description = "Entity tag hiện tại của sơ đồ",
+                    schema = @Schema(type = "string")),
+            content = @Content)
     @ApiResponse(responseCode = "403", description = "Không có quyền xem",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "404", description = "Không tìm thấy sơ đồ",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    public DiagramResponse getById(@PathVariable UUID id, Caller caller) {
-        return DiagramResponse.from(diagramService.getDiagramById(id, caller));
+    public ResponseEntity<DiagramResponse> getById(
+            @PathVariable UUID id,
+            @Parameter(description = "ETag phía client dùng cho conditional request (trả 304 nếu khớp và bật FeatureFlags.etag)")
+            @RequestHeader(value = HttpHeaders.IF_NONE_MATCH, required = false) String ifNoneMatch,
+            Caller caller) {
+        Diagram diagram = diagramService.getDiagramById(id, caller);
+        return ConditionalRequestSupport.respond(
+                featureFlags,
+                ifNoneMatch,
+                ConditionalRequestSupport.etagForDiagram(diagram),
+                () -> DiagramResponse.from(diagram));
     }
 
     @PutMapping("/{id}")

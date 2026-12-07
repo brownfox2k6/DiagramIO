@@ -1,12 +1,18 @@
 package com.diagramio.domain.access;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.diagram.Diagram;
 import com.diagramio.domain.diagram.DiagramData;
+import com.diagramio.domain.diagram.DiagramMetadata;
 import com.diagramio.domain.diagram.DiagramRepository;
 import com.diagramio.domain.diagram.DiagramType;
 import com.diagramio.domain.exception.DiagramNotFoundException;
@@ -20,7 +26,10 @@ import org.junit.jupiter.api.Test;
 class DiagramAccessTest {
 
     private final DiagramRepository repository = mock(DiagramRepository.class);
-    private final DiagramAccess access = new DiagramAccess(repository);
+    private final DiagramAccess access = new DiagramAccess(repository, FeatureFlags.allDisabled());
+    private final DiagramRepository metadataRepository = mock(DiagramRepository.class);
+    private final DiagramAccess projectedAccess = new DiagramAccess(metadataRepository,
+            new FeatureFlags(true, false, false, false, false, false, false));
 
     private final UUID ownerId = UUID.randomUUID();
     private final UUID diagramId = UUID.randomUUID();
@@ -38,6 +47,8 @@ class DiagramAccessTest {
         diagram = new Diagram(diagramId, "ERD", DiagramType.ERD, DiagramData.fromStorage("{\"nodes\": [], \"edges\": []}"), 1, false, ownerId,
                 null, null, null);
         when(repository.findById(diagramId)).thenReturn(Optional.of(diagram));
+        when(metadataRepository.findMetadataById(diagramId))
+                .thenAnswer(invocation -> Optional.of(DiagramMetadata.from(diagram)));
         owner = Caller.user(ownerId);
         editLink = Caller.shareToken(diagramId, ShareRole.EDIT);
         viewLink = Caller.shareToken(diagramId, ShareRole.VIEW);
@@ -48,9 +59,8 @@ class DiagramAccessTest {
 
     @Test
     void ownerHasEveryPermission() {
-        for (Permission permission : Permission.values()) {
-            assertThat(access.require(diagramId, owner, permission)).isSameAs(diagram);
-        }
+        assertGranted(owner, Permission.values());
+        verify(metadataRepository, never()).findById(any());
     }
 
     @Test
@@ -106,17 +116,28 @@ class DiagramAccessTest {
                 .isInstanceOf(DiagramNotFoundException.class);
         assertThatThrownBy(() -> access.require(null, owner, Permission.VIEW))
                 .isInstanceOf(DiagramNotFoundException.class);
+        assertThatThrownBy(() -> projectedAccess.requireAccess(missing, owner, Permission.VIEW))
+                .isInstanceOf(DiagramNotFoundException.class).hasMessage("Diagram not found: " + missing);
+        assertThatThrownBy(() -> projectedAccess.requireAccess(missing, anonymous, Permission.VIEW))
+                .isInstanceOf(DiagramNotFoundException.class);
+        assertThatThrownBy(() -> projectedAccess.requireAccess(null, owner, Permission.VIEW))
+                .isInstanceOf(DiagramNotFoundException.class).hasMessage("Diagram not found");
+        verify(metadataRepository, never()).findMetadataById(null);
     }
 
     @Test
     void deniedMessageNamesThePermission() {
         assertThatThrownBy(() -> access.require(diagramId, viewLink, Permission.EDIT))
                 .hasMessage(Permission.EDIT.deniedMessage());
+        assertThatThrownBy(() -> projectedAccess.requireAccess(diagramId, viewLink, Permission.EDIT))
+                .hasMessage(Permission.EDIT.deniedMessage());
     }
 
     private void assertGranted(Caller caller, Permission... permissions) {
         for (Permission permission : permissions) {
             assertThat(access.require(diagramId, caller, permission)).as(permission.name()).isSameAs(diagram);
+            assertThatCode(() -> projectedAccess.requireAccess(diagramId, caller, permission))
+                    .as(permission.name()).doesNotThrowAnyException();
         }
     }
 
@@ -124,6 +145,8 @@ class DiagramAccessTest {
         for (Permission permission : permissions) {
             assertThatThrownBy(() -> access.require(diagramId, caller, permission))
                     .as(permission.name()).isInstanceOf(ForbiddenException.class);
+            assertThatThrownBy(() -> projectedAccess.requireAccess(diagramId, caller, permission))
+                    .as(permission.name()).isInstanceOf(ForbiddenException.class).hasMessage(permission.deniedMessage());
         }
     }
 
@@ -131,6 +154,8 @@ class DiagramAccessTest {
         for (Permission permission : permissions) {
             assertThatThrownBy(() -> access.require(diagramId, caller, permission))
                     .as(permission.name()).isInstanceOf(UnauthorizedException.class);
+            assertThatThrownBy(() -> projectedAccess.requireAccess(diagramId, caller, permission))
+                    .as(permission.name()).isInstanceOf(UnauthorizedException.class).hasMessage("Authentication required");
         }
     }
 }

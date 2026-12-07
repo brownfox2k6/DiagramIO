@@ -17,4 +17,9 @@ public record FeatureFlags(
     public static FeatureFlags allDisabled() {
         return new FeatureFlags(false, false, false, false, false, false, false);
     }
+
+    /** Trả về true nếu có ít nhất một tính năng dùng Redis đang bật. */
+    public boolean usesRedis() {
+        return readCache || shareTokenCache || rateLimiting;
+    }
 }

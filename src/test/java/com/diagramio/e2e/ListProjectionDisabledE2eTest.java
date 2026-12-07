@@ -21,6 +21,25 @@ class ListProjectionDisabledE2eTest extends E2eTestBase {
     private SqlStatementRecorder sqlRecorder;
 
     @Test
+    void historyWithProjectionDisabledStillSelectsSnapshotDataOnTheLegacyPath() {
+        assertThat(featureFlags.listProjection()).isFalse();
+        Actor owner = registerAndLogin();
+        String id = createDiagramId(owner);
+        createVersion(owner, id, "legacy snapshot");
+
+        CapturedCall<Res> history = sqlRecorder.capture(
+                () -> get(API + "/diagrams/" + id + "/versions").as(owner).send());
+
+        assertStatus(history.result(), 200);
+        assertThat(history.result().json().get(0).path("note").asText()).isEqualTo("legacy snapshot");
+        assertThat(history.result().json().get(0).has("data")).isFalse();
+        assertThat(history.statements()).anyMatch(sql -> sql.contains("from diagram_versions")
+                && SqlStatementRecorder.selectsDataColumn(sql));
+        assertThat(history.statements()).anyMatch(sql -> sql.contains("from diagrams ")
+                && SqlStatementRecorder.selectsDataColumn(sql));
+    }
+
+    @Test
     void disabledFlagKeepsPhaseOneListBehaviorOnBothEndpoints() {
         assertThat(featureFlags.listProjection()).isFalse();
 

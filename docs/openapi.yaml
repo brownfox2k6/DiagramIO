@@ -331,7 +331,8 @@ paths:
       - Diagrams
     get:
       description: "Sơ đồ công khai: ai cũng xem được. Riêng tư: owner hoặc người\
-        \ có link chia sẻ (view/edit)."
+        \ có link chia sẻ (view/edit). Khi bật FeatureFlags.etag, trả kèm header ETag\
+        \ và hỗ trợ If-None-Match -> 304 Not Modified sau khi kiểm quyền."
       operationId: getById
       parameters:
       - in: path
@@ -340,6 +341,13 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: ETag phía client dùng cho conditional request (trả 304 nếu khớp
+          và bật FeatureFlags.etag)
+        in: header
+        name: If-None-Match
+        required: false
+        schema:
+          type: string
       responses:
         "200":
           content:
@@ -347,6 +355,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/DiagramResponse"
           description: Chi tiết sơ đồ
+          headers:
+            ETag:
+              description: Entity tag xác định phiên bản và trạng thái hiển thị của
+                sơ đồ (chỉ gắn khi bật FeatureFlags.etag)
+              schema:
+                example: d-550e8400-e29b-41d4-a716-446655440000-v1-priv
+              style: simple
+        "304":
+          description: Sơ đồ chưa thay đổi so với If-None-Match (body rỗng; chỉ trả
+            khi bật FeatureFlags.etag và người gọi đủ quyền)
+          headers:
+            ETag:
+              description: Entity tag hiện tại của sơ đồ
+              schema: {}
+              style: simple
         "400":
           content:
             '*/*':
@@ -632,7 +655,8 @@ paths:
       - Diagram Sharing
   /api/v1/diagrams/{id}/versions:
     get:
-      description: Owner hoặc người có link chia sẻ view/edit.
+      description: "Owner hoặc người có link chia sẻ view/edit. Bỏ cả page và size\
+        \ để lấy toàn bộ lịch sử, hoặc truyền cả hai để phân trang."
       operationId: list
       parameters:
       - in: path
@@ -641,6 +665,23 @@ paths:
         schema:
           type: string
           format: uuid
+      - description: Chỉ số trang tính từ 0
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - description: Số phiên bản mỗi trang
+        in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          maximum: 100
+          minimum: 1
       responses:
         "200":
           content:
@@ -650,6 +691,20 @@ paths:
                 items:
                   $ref: "#/components/schemas/DiagramVersionSummaryResponse"
           description: Danh sách phiên bản
+          headers:
+            X-Total-Count:
+              description: "Tổng số phiên bản, chỉ có khi phân trang"
+              schema:
+                type: integer
+                format: int64
+                minimum: 0
+              style: simple
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Tham số phân trang thiếu hoặc không hợp lệ
         "401":
           content:
             '*/*':
@@ -850,13 +905,21 @@ paths:
       - System
   /api/v1/shares/{token}:
     get:
-      description: Ai có token hợp lệ đều có thể xem cấu trúc sơ đồ và quyền tương
-        ứng (view/edit).
+      description: "Ai có token hợp lệ đều có thể xem cấu trúc sơ đồ và quyền tươ\
+        ng ứng (view/edit). Khi bật FeatureFlags.etag, trả kèm header ETag và hỗ trợ\
+        \ If-None-Match -> 304 Not Modified."
       operationId: getSharedDiagram
       parameters:
       - in: path
         name: token
         required: true
+        schema:
+          type: string
+      - description: ETag phía client dùng cho conditional request (trả 304 nếu khớp
+          và bật FeatureFlags.etag)
+        in: header
+        name: If-None-Match
+        required: false
         schema:
           type: string
       responses:
@@ -866,6 +929,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/SharedDiagramResponse"
           description: Sơ đồ và quyền của token (view/edit)
+          headers:
+            ETag:
+              description: Entity tag xác định phiên bản sơ đồ và quyền của share
+                link (chỉ gắn khi bật FeatureFlags.etag)
+              schema:
+                example: s-550e8400-e29b-41d4-a716-446655440000-v1-priv-view
+              style: simple
+        "304":
+          description: Sơ đồ và quyền chia sẻ chưa thay đổi so với If-None-Match (body
+            rỗng; chỉ trả khi bật FeatureFlags.etag và token còn hợp lệ)
+          headers:
+            ETag:
+              description: Entity tag hiện tại của sơ đồ chia sẻ
+              schema: {}
+              style: simple
         "404":
           content:
             '*/*':

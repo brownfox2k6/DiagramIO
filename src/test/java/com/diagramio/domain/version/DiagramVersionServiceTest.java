@@ -3,15 +3,18 @@ package com.diagramio.domain.version;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.TransactionRunner;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.ShareRole;
+import com.diagramio.domain.cache.DiagramCache;
 import com.diagramio.domain.diagram.Diagram;
 import com.diagramio.domain.diagram.DiagramData;
 import com.diagramio.domain.diagram.DiagramRepository;
@@ -46,7 +49,7 @@ class DiagramVersionServiceTest {
         }
     };
     private final DiagramVersionService service = new DiagramVersionService(diagramRepository, versionRepository,
-            inlineTransaction, Clock.fixed(NOW, ZoneOffset.UTC));
+            inlineTransaction, Clock.fixed(NOW, ZoneOffset.UTC), FeatureFlags.allDisabled());
 
     private final UUID ownerId = UUID.randomUUID();
     private final UUID diagramId = UUID.randomUUID();
@@ -169,7 +172,8 @@ class DiagramVersionServiceTest {
         DiagramVersion v = version(UUID.randomUUID(), 1, OLD_DATA);
         when(versionRepository.findByDiagramId(diagramId)).thenReturn(List.of(v));
 
-        assertThat(service.listVersions(diagramId, Caller.shareToken(diagramId, ShareRole.VIEW))).containsExactly(v);
+        assertThat(service.listVersions(diagramId, Caller.shareToken(diagramId, ShareRole.VIEW)))
+                .containsExactly(DiagramVersionSummary.from(v));
     }
 
     @Test
@@ -258,6 +262,36 @@ class DiagramVersionServiceTest {
                 .isInstanceOf(NotFoundException.class);
         verify(versionRepository, never()).save(any());
         verify(diagramRepository, never()).save(any());
+    }
+
+    @Test
+    void restore_evictsDiagramCacheAfterTransactionAndSkipsOnFailure() {
+        DiagramCache diagramCache = mock(DiagramCache.class);
+        TransactionRunner spyTx = mock(TransactionRunner.class);
+        when(spyTx.inTransaction(any())).thenAnswer(inv -> {
+            java.util.function.Supplier<?> supplier = inv.getArgument(0);
+            return supplier.get();
+        });
+        FeatureFlags readCacheFlags = new FeatureFlags(false, true, false, false, false, false, false);
+        DiagramVersionService cachedService = new DiagramVersionService(
+                diagramRepository, versionRepository, spyTx,
+                Clock.fixed(NOW, ZoneOffset.UTC), readCacheFlags, diagramCache);
+
+        UUID missingVersionId = UUID.randomUUID();
+        when(versionRepository.findByIdAndDiagramId(missingVersionId, diagramId)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> cachedService.restore(diagramId, missingVersionId, Caller.user(ownerId)))
+                .isInstanceOf(NotFoundException.class);
+        verify(diagramCache, never()).evict(any());
+        clearInvocations(spyTx);
+
+        UUID versionId = UUID.randomUUID();
+        when(versionRepository.findByIdAndDiagramId(versionId, diagramId))
+                .thenReturn(Optional.of(version(versionId, 1, OLD_DATA)));
+        cachedService.restore(diagramId, versionId, Caller.user(ownerId));
+
+        InOrder order = inOrder(spyTx, diagramCache);
+        order.verify(spyTx).inTransaction(any());
+        order.verify(diagramCache).evict(diagramId);
     }
 
     private DiagramVersion version(UUID id, int number, DiagramData data) {

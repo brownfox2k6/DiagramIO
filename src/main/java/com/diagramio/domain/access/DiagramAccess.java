@@ -1,6 +1,8 @@
 package com.diagramio.domain.access;
 
+import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.diagram.Diagram;
+import com.diagramio.domain.diagram.DiagramMetadata;
 import com.diagramio.domain.diagram.DiagramRepository;
 import com.diagramio.domain.exception.DiagramNotFoundException;
 import com.diagramio.domain.exception.ForbiddenException;
@@ -19,24 +21,50 @@ import java.util.UUID;
 public class DiagramAccess {
 
     private final DiagramRepository diagramRepository;
+    private final FeatureFlags featureFlags;
 
-    public DiagramAccess(DiagramRepository diagramRepository) {
+    public DiagramAccess(DiagramRepository diagramRepository, FeatureFlags featureFlags) {
         this.diagramRepository = diagramRepository;
+        this.featureFlags = featureFlags;
     }
 
     /** Đọc sơ đồ và kiểm tra quyền; trả về sơ đồ nếu được phép. */
     public Diagram require(UUID diagramId, Caller caller, Permission permission) {
-        if (diagramId == null) {
-            throw new DiagramNotFoundException("Diagram not found");
-        }
-        Diagram diagram = diagramRepository.findById(diagramId)
+        Diagram diagram = diagramRepository.findById(requireId(diagramId))
                 .orElseThrow(() -> new DiagramNotFoundException("Diagram not found: " + diagramId));
-        check(diagram, caller, permission);
+        check(DiagramMetadata.from(diagram), caller, permission);
         return diagram;
     }
 
-    /** Kiểm tra quyền trên sơ đồ đã đọc sẵn. */
+    /** Kiểm tra quyền cho thao tác không cần nội dung sơ đồ. */
+    public void requireAccess(UUID diagramId, Caller caller, Permission permission) {
+        if (!featureFlags.listProjection()) {
+            require(diagramId, caller, permission);
+            return;
+        }
+        DiagramMetadata metadata = diagramRepository.findMetadataById(requireId(diagramId))
+                .orElseThrow(() -> new DiagramNotFoundException("Diagram not found: " + diagramId));
+        check(metadata, caller, permission);
+    }
+
+    /** Kiểm tra quyền tùy chọn trên sơ đồ đã nạp, ví dụ quyền đổi trạng thái công khai. */
+    public boolean permits(Diagram diagram, Caller caller, Permission permission) {
+        return permission.isGrantedTo(caller, DiagramMetadata.from(diagram));
+    }
+
+    /** Kiểm tra quyền trên sơ đồ đã nạp từ cache hoặc nguồn khác. */
     public void check(Diagram diagram, Caller caller, Permission permission) {
+        check(DiagramMetadata.from(diagram), caller, permission);
+    }
+
+    private static UUID requireId(UUID diagramId) {
+        if (diagramId == null) {
+            throw new DiagramNotFoundException("Diagram not found");
+        }
+        return diagramId;
+    }
+
+    private void check(DiagramMetadata diagram, Caller caller, Permission permission) {
         if (permission.isGrantedTo(caller, diagram)) {
             return;
         }

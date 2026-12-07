@@ -4,10 +4,15 @@ import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.DiagramAccess;
 import com.diagramio.domain.access.Permission;
+import com.diagramio.domain.cache.DiagramCache;
+import com.diagramio.domain.cache.ShareTokenCache;
 import com.diagramio.domain.exception.InvalidInputException;
 import com.diagramio.domain.exception.OptimisticLockConflictException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Domain rules for diagram management. This class intentionally has no framework dependency. */
@@ -18,15 +23,32 @@ public class DiagramService {
     private final DiagramRepository repository;
     private final DiagramAccess access;
     private final FeatureFlags featureFlags;
+    private final DiagramCache diagramCache;
+    private final Duration diagramCacheTtl;
+    private final ShareTokenCache shareTokenCache;
 
     public DiagramService(DiagramRepository repository) {
         this(repository, FeatureFlags.allDisabled());
     }
 
     public DiagramService(DiagramRepository repository, FeatureFlags featureFlags) {
+        this(repository, featureFlags, DiagramCache.NO_OP, DiagramCache.DEFAULT_TTL, ShareTokenCache.NO_OP);
+    }
+
+    public DiagramService(DiagramRepository repository, FeatureFlags featureFlags,
+                          DiagramCache diagramCache, Duration diagramCacheTtl) {
+        this(repository, featureFlags, diagramCache, diagramCacheTtl, ShareTokenCache.NO_OP);
+    }
+
+    public DiagramService(DiagramRepository repository, FeatureFlags featureFlags,
+                          DiagramCache diagramCache, Duration diagramCacheTtl,
+                          ShareTokenCache shareTokenCache) {
         this.repository = repository;
-        this.access = new DiagramAccess(repository);
+        this.access = new DiagramAccess(repository, featureFlags);
         this.featureFlags = featureFlags;
+        this.diagramCache = Objects.requireNonNull(diagramCache, "diagramCache must not be null");
+        this.diagramCacheTtl = diagramCacheTtl != null ? diagramCacheTtl : DiagramCache.DEFAULT_TTL;
+        this.shareTokenCache = Objects.requireNonNull(shareTokenCache, "shareTokenCache must not be null");
     }
 
     public Diagram createDiagram(Diagram diagram) {
@@ -67,19 +89,44 @@ public class DiagramService {
         current.updateMetadata(title, diagramType, caller.userId(), now);
         current.replaceContent(data, caller.userId(), now);
         // Chỉ owner đổi được trạng thái công khai; người sửa qua link gửi giá trị khác thì bỏ qua
-        if (Permission.MANAGE.isGrantedTo(caller, current)) {
+        if (access.permits(current, caller, Permission.MANAGE)) {
             current.setPublic(isPublic);
         }
-        return repository.save(current);
+        Diagram saved = repository.save(current);
+        if (featureFlags.readCache()) {
+            diagramCache.evict(id);
+        }
+        return saved;
     }
 
     public void deleteDiagram(UUID id, Caller caller) {
-        access.require(id, caller, Permission.MANAGE);
-        repository.deleteById(id);
+        access.requireAccess(id, caller, Permission.MANAGE);
+        if (featureFlags.listProjection()) {
+            repository.deleteByIdAndOwnerId(id, caller.userId());
+        } else {
+            repository.deleteById(id);
+        }
+        if (featureFlags.readCache()) {
+            diagramCache.evict(id);
+        }
+        if (featureFlags.shareTokenCache()) {
+            shareTokenCache.evictByDiagramId(id);
+        }
     }
 
     public Diagram getDiagramById(UUID id, Caller caller) {
-        return access.require(id, caller, Permission.VIEW);
+        if (!featureFlags.readCache() || id == null) {
+            return access.require(id, caller, Permission.VIEW);
+        }
+        Optional<Diagram> cached = diagramCache.get(id);
+        if (cached.isPresent()) {
+            Diagram diagram = cached.get();
+            access.check(diagram, caller, Permission.VIEW);
+            return diagram;
+        }
+        Diagram loaded = access.require(id, caller, Permission.VIEW);
+        diagramCache.put(loaded, diagramCacheTtl);
+        return loaded;
     }
 
     /** diagramType null = mọi loại. */

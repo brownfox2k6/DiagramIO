@@ -8,7 +8,10 @@ import com.diagramio.api.version.dto.RestoreVersionResponse;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.version.DiagramVersion;
 import com.diagramio.domain.version.DiagramVersionService;
+import com.diagramio.domain.version.DiagramVersionSummaryPage;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -17,12 +20,16 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.propertyeditors.CustomNumberEditor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -37,20 +44,48 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
         content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
 public class DiagramVersionController {
 
+    private static final String TOTAL_COUNT_HEADER = "X-Total-Count";
+
     private final DiagramVersionService versionService;
 
     public DiagramVersionController(DiagramVersionService versionService) {
         this.versionService = versionService;
     }
 
+    @InitBinder({"page", "size"})
+    void bindPagination(WebDataBinder binder) {
+        binder.registerCustomEditor(Integer.class, new CustomNumberEditor(Integer.class, false));
+    }
+
     @GetMapping
     @Operation(summary = "Danh sách phiên bản đã lưu (mới nhất trước)",
-            description = "Owner hoặc người có link chia sẻ view/edit.")
-    @ApiResponse(responseCode = "200", description = "Danh sách phiên bản")
-    public List<DiagramVersionSummaryResponse> list(@PathVariable("id") UUID diagramId, Caller caller) {
-        return versionService.listVersions(diagramId, caller).stream()
+            description = "Owner hoặc người có link chia sẻ view/edit. Bỏ cả page và size để lấy toàn bộ lịch sử, "
+                    + "hoặc truyền cả hai để phân trang.")
+    @ApiResponse(responseCode = "200", description = "Danh sách phiên bản",
+            headers = @Header(name = TOTAL_COUNT_HEADER, description = "Tổng số phiên bản, chỉ có khi phân trang",
+                    schema = @Schema(types = "integer", format = "int64", minimum = "0")))
+    @ApiResponse(responseCode = "400", description = "Tham số phân trang thiếu hoặc không hợp lệ",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    public ResponseEntity<List<DiagramVersionSummaryResponse>> list(
+            @PathVariable("id") UUID diagramId,
+            @Parameter(description = "Chỉ số trang tính từ 0",
+                    schema = @Schema(types = "integer", format = "int32", minimum = "0"))
+            @RequestParam(name = "page", required = false) Integer page,
+            @Parameter(description = "Số phiên bản mỗi trang",
+                    schema = @Schema(types = "integer", format = "int32", minimum = "1", maximum = "100"))
+            @RequestParam(name = "size", required = false) Integer size,
+            Caller caller) {
+        if (page == null && size == null) {
+            List<DiagramVersionSummaryResponse> body = versionService.listVersions(diagramId, caller).stream()
+                    .map(DiagramVersionSummaryResponse::from)
+                    .toList();
+            return ResponseEntity.ok(body);
+        }
+        DiagramVersionSummaryPage result = versionService.listVersionPage(diagramId, caller, page, size);
+        List<DiagramVersionSummaryResponse> body = result.items().stream()
                 .map(DiagramVersionSummaryResponse::from)
                 .toList();
+        return ResponseEntity.ok().header(TOTAL_COUNT_HEADER, Long.toString(result.totalElements())).body(body);
     }
 
     @PostMapping

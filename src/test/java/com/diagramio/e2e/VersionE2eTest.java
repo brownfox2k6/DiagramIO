@@ -209,6 +209,63 @@ class VersionE2eTest extends E2eTestBase {
     }
 
     @Test
+    void listVersionsReturnsRequestedPageAndTotal() {
+        Actor owner = registerAndLogin();
+        String id = createDiagramId(owner);
+        createVersion(owner, id, "first");
+        createVersion(owner, id, "second");
+        createVersion(owner, id, "third");
+
+        Res response = get(versions(id) + "?page=0&size=2").as(owner).send();
+
+        assertStatus(response, 200);
+        assertThat(response.header("X-Total-Count")).isEqualTo("3");
+        assertThat(items(response.json())).extracting(item -> item.path("versionNumber").asInt())
+                .containsExactly(3, 2);
+
+        Res last = get(versions(id) + "?page=1&size=2").as(owner).send();
+        assertStatus(last, 200);
+        assertThat(last.header("X-Total-Count")).isEqualTo("3");
+        assertThat(items(last.json())).extracting(item -> item.path("versionNumber").asInt()).containsExactly(1);
+
+        for (String page : List.of("2", "2147483647")) {
+            Res beyond = get(versions(id) + "?page=" + page + "&size=2").as(owner).send();
+            assertStatus(beyond, 200);
+            assertThat(beyond.header("X-Total-Count")).isEqualTo("3");
+            assertThat(items(beyond.json())).isEmpty();
+        }
+    }
+
+    @Test
+    void listVersionsRejectsMissingOrInvalidPageParameters() {
+        Actor owner = registerAndLogin();
+        String url = versions(createDiagramId(owner));
+
+        for (String query : List.of("page=-1&size=2", "page=0&size=0", "page=0&size=101",
+                "page=0", "size=2", "page=&size=", "page=2147483648&size=2")) {
+            assertError(get(url + "?" + query).as(owner).send(), 400);
+        }
+    }
+
+    @Test
+    void listVersionPageUsesSameHistoryPermissions() {
+        Actor owner = registerAndLogin();
+        Actor stranger = registerAndLogin();
+        String id = createDiagramId(owner);
+        String query = "?page=0&size=2";
+        String url = versions(id) + query;
+        String token = shareToken(owner, id, "view");
+
+        Res viewer = get(url).share(token).send();
+        assertStatus(viewer, 200);
+        assertThat(viewer.header("X-Total-Count")).isEqualTo("0");
+        assertThat(items(viewer.json())).isEmpty();
+        assertError(get(url).as(stranger).send(), 403);
+        assertError(get(url).send(), 401);
+        assertError(get(versions(UUID.randomUUID().toString()) + query).as(owner).send(), 404);
+    }
+
+    @Test
     void listVersionsViewShareTokenReturns200() {
         Actor a = registerAndLogin();
         String id = createDiagramId(a);

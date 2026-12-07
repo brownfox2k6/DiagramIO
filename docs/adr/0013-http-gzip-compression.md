@@ -1,4 +1,4 @@
-# ADR-0005: Nén phản hồi HTTP JSON bằng Gzip
+# ADR-0013: Nén phản hồi HTTP JSON bằng Gzip
 
 - **Trạng thái:** Proposed
 - **Ngày:** 2026-12-04

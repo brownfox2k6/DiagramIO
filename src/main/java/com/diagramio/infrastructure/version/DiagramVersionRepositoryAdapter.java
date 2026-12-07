@@ -3,12 +3,17 @@ package com.diagramio.infrastructure.version;
 import com.diagramio.domain.exception.ConflictException;
 import com.diagramio.domain.version.DiagramVersion;
 import com.diagramio.domain.version.DiagramVersionRepository;
+import com.diagramio.domain.version.DiagramVersionSummary;
+import com.diagramio.domain.version.DiagramVersionSummaryPage;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -49,6 +54,33 @@ public class DiagramVersionRepositoryAdapter implements DiagramVersionRepository
         return jpaRepository.findByDiagramIdOrderByVersionNumberDesc(diagramId).stream()
                 .map(DiagramVersionEntity::toDomain)
                 .toList();
+    }
+
+    @Override
+    public List<DiagramVersionSummary> findSummariesByDiagramId(UUID diagramId) {
+        return jpaRepository.findSummaryPage(diagramId, Pageable.unpaged()).getContent();
+    }
+
+    @Override
+    public DiagramVersionSummaryPage findLegacyPageByDiagramId(UUID diagramId, int page, int size) {
+        Page<DiagramVersionEntity> result = jpaRepository.findByDiagramIdOrderByVersionNumberDesc(
+                diagramId, PageRequest.of(page, size));
+        List<DiagramVersionSummary> summaries = result.getContent().stream()
+                .map(DiagramVersionEntity::toDomain)
+                .map(DiagramVersionSummary::from)
+                .toList();
+        return new DiagramVersionSummaryPage(summaries, result.getTotalElements());
+    }
+
+    @Override
+    public DiagramVersionSummaryPage findSummaryPageByDiagramId(UUID diagramId, int page, int size) {
+        Page<DiagramVersionSummary> result = jpaRepository.findSummaryPage(diagramId, PageRequest.of(page, size));
+        return new DiagramVersionSummaryPage(result.getContent(), result.getTotalElements());
+    }
+
+    @Override
+    public long countByDiagramId(UUID diagramId) {
+        return jpaRepository.countByDiagramId(diagramId);
     }
 
     @Override

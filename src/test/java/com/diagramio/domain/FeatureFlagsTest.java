@@ -31,4 +31,13 @@ class FeatureFlagsTest {
         assertThat(flags.rateLimiting()).isFalse();
         assertThat(flags.bcryptBulkhead()).isTrue();
     }
+
+    @Test
+    void usesRedis_isFalseOnlyWhenAllRedisFlagsAreFalse() {
+        assertThat(FeatureFlags.allDisabled().usesRedis()).isFalse();
+        assertThat(new FeatureFlags(true, false, false, true, true, false, true).usesRedis()).isFalse();
+        assertThat(new FeatureFlags(false, true, false, false, false, false, false).usesRedis()).isTrue();
+        assertThat(new FeatureFlags(false, false, true, false, false, false, false).usesRedis()).isTrue();
+        assertThat(new FeatureFlags(false, false, false, false, false, true, false).usesRedis()).isTrue();
+    }
 }

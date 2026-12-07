@@ -6,12 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.ShareRole;
+import com.diagramio.domain.cache.DiagramCache;
+import com.diagramio.domain.cache.ShareTokenCache;
 import com.diagramio.domain.diagram.DiagramData;
 import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.diagram.DiagramType;
@@ -19,6 +23,8 @@ import com.diagramio.domain.exception.ForbiddenException;
 import com.diagramio.domain.exception.InvalidInputException;
 import com.diagramio.domain.exception.OptimisticLockConflictException;
 import com.diagramio.domain.exception.UnauthorizedException;
+import java.time.Duration;
+import java.util.Optional;
 import java.util.UUID;
 import java.time.Instant;
 import java.util.List;
@@ -298,6 +304,130 @@ class DiagramServiceTest {
         service.deleteDiagram(id, Caller.user(diagram.getOwnerId()));
 
         verify(repository).deleteById(id);
+    }
+
+    // ---- cache-aside & eviction ----
+
+    @Test
+    void getDiagramById_readCacheHitChecksAccessWithoutQueryingRepository() {
+        UUID id = UUID.randomUUID();
+        Diagram cached = diagram(id, 4);
+        DiagramCache diagramCache = mock(DiagramCache.class);
+        when(diagramCache.get(id)).thenReturn(Optional.of(cached));
+        DiagramService cachedService = new DiagramService(
+                repository, readCacheEnabledFlags(), diagramCache, Duration.ofMinutes(5));
+
+        Diagram result = cachedService.getDiagramById(id, Caller.user(cached.getOwnerId()));
+        assertEquals(cached, result);
+        assertThrows(UnauthorizedException.class, () -> cachedService.getDiagramById(id, Caller.anonymous()));
+        assertThrows(ForbiddenException.class,
+                () -> cachedService.getDiagramById(id, Caller.user(UUID.randomUUID())));
+
+        verify(repository, never()).findById(any());
+        verify(diagramCache, never()).put(any(), any());
+    }
+
+    @Test
+    void getDiagramById_readCacheMissLoadsFromRepositoryAndPopulatesOnlyWhenAuthorized() {
+        UUID id = UUID.randomUUID();
+        Diagram stored = diagram(id, 2);
+        DiagramCache diagramCache = mock(DiagramCache.class);
+        when(diagramCache.get(id)).thenReturn(Optional.empty());
+        when(repository.findById(id)).thenReturn(Optional.of(stored));
+        Duration ttl = Duration.ofMinutes(5);
+        DiagramService cachedService = new DiagramService(repository, readCacheEnabledFlags(), diagramCache, ttl);
+
+        assertThrows(ForbiddenException.class,
+                () -> cachedService.getDiagramById(id, Caller.user(UUID.randomUUID())));
+        verify(diagramCache, never()).put(any(), any());
+
+        Diagram loaded = cachedService.getDiagramById(id, Caller.user(stored.getOwnerId()));
+        assertEquals(stored, loaded);
+        verify(diagramCache).put(stored, ttl);
+    }
+
+    @Test
+    void getDiagramById_readCacheDisabledBypassesCache() {
+        UUID id = UUID.randomUUID();
+        Diagram stored = diagram(id, 1);
+        DiagramCache diagramCache = mock(DiagramCache.class);
+        when(repository.findById(id)).thenReturn(Optional.of(stored));
+        DiagramService baselineService = new DiagramService(
+                repository, FeatureFlags.allDisabled(), diagramCache, Duration.ofMinutes(5));
+
+        assertEquals(stored, baselineService.getDiagramById(id, Caller.user(stored.getOwnerId())));
+        verifyNoInteractions(diagramCache);
+    }
+
+    @Test
+    void updateDiagram_evictsCacheOnlyAfterSuccessfulSave() {
+        UUID id = UUID.randomUUID();
+        Diagram current = diagram(id, 3);
+        DiagramCache diagramCache = mock(DiagramCache.class);
+        when(repository.findById(id)).thenReturn(Optional.of(current));
+        when(repository.save(any(Diagram.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        DiagramService cachedService = new DiagramService(
+                repository, readCacheEnabledFlags(), diagramCache, Duration.ofMinutes(5));
+
+        assertThrows(OptimisticLockConflictException.class, () -> cachedService.updateDiagram(
+                id, "Stale", DiagramType.UML, DiagramData.EMPTY, false, Caller.user(current.getOwnerId()), 2));
+        verify(diagramCache, never()).evict(any());
+
+        cachedService.updateDiagram(
+                id, "Fresh", DiagramType.UML, DiagramData.EMPTY, false, Caller.user(current.getOwnerId()), 3);
+        verify(diagramCache).evict(id);
+    }
+
+    @Test
+    void deleteDiagram_evictsCacheOnlyAfterAuthorizedDelete() {
+        UUID id = UUID.randomUUID();
+        Diagram current = diagram(id, 1);
+        DiagramCache diagramCache = mock(DiagramCache.class);
+        when(repository.findById(id)).thenReturn(Optional.of(current));
+        DiagramService cachedService = new DiagramService(
+                repository, readCacheEnabledFlags(), diagramCache, Duration.ofMinutes(5));
+
+        assertThrows(ForbiddenException.class,
+                () -> cachedService.deleteDiagram(id, Caller.user(UUID.randomUUID())));
+        verify(diagramCache, never()).evict(any());
+
+        cachedService.deleteDiagram(id, Caller.user(current.getOwnerId()));
+        verify(diagramCache).evict(id);
+    }
+
+    @Test
+    void deleteDiagram_evictsShareTokensByDiagramIdOnlyAfterAuthorizedDelete() {
+        UUID id = UUID.randomUUID();
+        Diagram current = diagram(id, 1);
+        ShareTokenCache shareTokenCache = mock(ShareTokenCache.class);
+        when(repository.findById(id)).thenReturn(Optional.of(current));
+
+        DiagramService cachedService = new DiagramService(
+                repository, shareTokenCacheEnabledFlags(), DiagramCache.NO_OP,
+                DiagramCache.DEFAULT_TTL, shareTokenCache);
+
+        assertThrows(ForbiddenException.class,
+                () -> cachedService.deleteDiagram(id, Caller.user(UUID.randomUUID())));
+        verify(shareTokenCache, never()).evictByDiagramId(any());
+
+        cachedService.deleteDiagram(id, Caller.user(current.getOwnerId()));
+        verify(repository).deleteById(id);
+        verify(shareTokenCache).evictByDiagramId(id);
+
+        ShareTokenCache disabledCache = mock(ShareTokenCache.class);
+        DiagramService baselineService = new DiagramService(
+                repository, FeatureFlags.allDisabled(), DiagramCache.NO_OP,
+                DiagramCache.DEFAULT_TTL, disabledCache);
+        baselineService.deleteDiagram(id, Caller.user(current.getOwnerId()));
+        verifyNoInteractions(disabledCache);
+    }
+
+    private static FeatureFlags readCacheEnabledFlags() {
+        return new FeatureFlags(false, true, false, false, false, false, false);
+    }
+
+    private static FeatureFlags shareTokenCacheEnabledFlags() {
+        return new FeatureFlags(false, false, true, false, false, false, false);
     }
 
     private Diagram diagram(UUID id, int version) {
