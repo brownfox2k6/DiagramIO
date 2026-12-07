@@ -1,6 +1,7 @@
 package com.diagramio.domain.user;
 
 import com.diagramio.domain.auth.PasswordHasher;
+import com.diagramio.domain.auth.PasswordPolicy;
 import com.diagramio.domain.exception.InvalidInputException;
 import com.diagramio.domain.exception.NotFoundException;
 import java.util.UUID;
@@ -22,6 +23,8 @@ public class UserService {
     }
 
     public void changePassword(UUID userId, String currentPassword, String newPassword) {
+        PasswordPolicy.requireWithinUtf8ByteLimit(currentPassword);
+        PasswordPolicy.requireWithinUtf8ByteLimit(newPassword);
         User user = getById(userId);
         if (!passwordHasher.matches(currentPassword, user.passwordHash())) {
             throw new InvalidInputException("Current password is incorrect");

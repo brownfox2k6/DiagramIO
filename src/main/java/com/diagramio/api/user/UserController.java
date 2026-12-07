@@ -47,7 +47,11 @@ public class UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Đổi mật khẩu (yêu cầu mật khẩu cũ)")
     @ApiResponse(responseCode = "204", description = "Đã đổi mật khẩu")
-    @ApiResponse(responseCode = "400", description = "Mật khẩu cũ sai hoặc mật khẩu mới ngoài 8-72 ký tự",
+    @ApiResponse(responseCode = "400",
+            description = "Mật khẩu hiện tại sai hoặc dữ liệu yêu cầu không hợp lệ, "
+                    + "gồm `currentPassword` hoặc `newPassword` vượt 72 byte UTF-8. "
+                    + "Thông báo theo trường là `currentPassword: must be at most 72 UTF-8 bytes` hoặc "
+                    + "`newPassword: must be at most 72 UTF-8 bytes`.",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "401", description = "Chưa đăng nhập (chỉ cầm token chia sẻ là chưa đủ)",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))

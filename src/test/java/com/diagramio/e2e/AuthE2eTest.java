@@ -1,18 +1,83 @@
 package com.diagramio.e2e;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class AuthE2eTest extends E2eTestBase {
+
+    static String passwordWith73Utf8Bytes() {
+        String password = "\u1EC7".repeat(24) + "a";
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(73);
+        return password;
+    }
+
+    static void assertPasswordByteLimitError(Res response, String path, String field, String password) {
+        JsonNode error = assertPasswordValidationError(response, path, password);
+        assertThat(error.path("message").asText()).isEqualTo(field + ": must be at most 72 UTF-8 bytes");
+    }
+
+    static JsonNode assertPasswordValidationError(Res response, String path, String... passwords) {
+        for (String password : passwords) {
+            assertThat(response.body().contains(password)).as("response echoes the rejected password").isFalse();
+        }
+        JsonNode error = response.json();
+        assertNoPasswordDisclosure(error, passwords);
+        String body = response.body().toLowerCase(Locale.ROOT);
+        boolean exposesInternals = Stream.of("\"trace\"", "\"stacktrace\"", "at org.", "at com.",
+                "illegalargumentexception", "bcrypt", "password cannot be more than 72 bytes")
+                .anyMatch(body::contains);
+        assertThat(exposesInternals).as("response exposes BCrypt or exception internals").isFalse();
+
+        assertError(response, 400);
+        assertThat(error.size()).isEqualTo(5);
+        assertThat(error.path("error").asText()).isEqualTo("Bad Request");
+        assertThatCode(() -> Instant.parse(error.path("timestamp").asText())).doesNotThrowAnyException();
+        assertThat(error.path("path").asText()).isEqualTo(path);
+        return error;
+    }
+
+    static void assertNoPasswordDisclosure(JsonNode body, String... passwords) {
+        assertThat(body.has("password")).isFalse();
+        assertThat(body.has("passwordHash")).isFalse();
+        body.forEach(value -> {
+            String decodedValue = value.asText();
+            for (String password : passwords) {
+                assertThat(decodedValue.contains(password)).as("response echoes a password").isFalse();
+            }
+            boolean containsHash = Stream.of("$2a$", "$2b$", "$2x$", "$2y$").anyMatch(decodedValue::contains);
+            assertThat(containsHash).as("response exposes a BCrypt hash").isFalse();
+        });
+    }
+
+    static String assertSuccessfulLogin(Res response, String... passwords) {
+        assertStatus(response, 200);
+        JsonNode tokens = response.json();
+        assertNoPasswordDisclosure(tokens, passwords);
+        String accessToken = tokens.path("accessToken").asText();
+        String refreshToken = tokens.path("refreshToken").asText();
+        assertThat(accessToken).isNotBlank();
+        assertThat(accessToken.split("\\.")).hasSize(3);
+        assertThat(refreshToken).isNotBlank().isNotEqualTo(accessToken);
+        assertThat(tokens.path("tokenType").asText()).isEqualToIgnoringCase("Bearer");
+        return accessToken;
+    }
 
     // ------------------------------------------------------------------ register
 
@@ -128,8 +193,35 @@ class AuthE2eTest extends E2eTestBase {
     @Test
     void registerTooLongPasswordReturns400() {
         String u = "u" + uniq();
-        Res r = register(u, u + "@e2e.test", "a".repeat(73));
+        String password = "a".repeat(73);
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(73);
+        Res r = register(u, u + "@e2e.test", password);
         assertError(r, 400);
+        assertPasswordByteLimitError(r, API + "/auth/register", "password", password);
+    }
+
+    @Test
+    void registerRejectsPasswordExceeding72Utf8Bytes() {
+        String u = "u" + uniq();
+        String password = passwordWith73Utf8Bytes();
+        Res r = register(u, u + "@e2e.test", password);
+        assertPasswordByteLimitError(r, API + "/auth/register", "password", password);
+
+        String validPassword = "a".repeat(71);
+        assertThat(validPassword.getBytes(StandardCharsets.UTF_8)).hasSize(71);
+        Res retry = register(u, u + "@e2e.test", validPassword);
+        assertStatus(retry, 201);
+        assertNoPasswordDisclosure(retry.json(), password, validPassword);
+        assertSuccessfulLogin(login(u + "@e2e.test", validPassword), password, validPassword);
+    }
+
+    @ParameterizedTest(name = "{1} UTF-8 bytes")
+    @MethodSource("oversizedUnicodePasswords")
+    void registerRejectsAdditionalOversizedUnicodePasswords(String password, int byteLength) {
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(byteLength);
+        String u = "u" + uniq();
+        Res r = register(u, u + "@e2e.test", password);
+        assertPasswordByteLimitError(r, API + "/auth/register", "password", password);
     }
 
     @Test
@@ -166,6 +258,51 @@ class AuthE2eTest extends E2eTestBase {
     void loginWrongPasswordReturns401() {
         Actor a = registerAndLogin();
         assertError(login(a.email(), "WrongPassword1"), 401);
+    }
+
+    @Test
+    void loginRejectsPasswordExceeding72Utf8Bytes() {
+        Actor a = registerAndLogin();
+        String password = passwordWith73Utf8Bytes();
+        Res r = login(a.email(), password);
+        assertPasswordByteLimitError(r, API + "/auth/login", "password", password);
+        assertPasswordByteLimitError(login("unknown" + uniq() + "@e2e.test", password),
+                API + "/auth/login", "password", password);
+    }
+
+    @ParameterizedTest(name = "{1} UTF-8 bytes")
+    @MethodSource("additionalOversizedPasswords")
+    void loginRejectsAdditionalOversizedPasswordsRegardlessOfAccountExistence(String password, int byteLength) {
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(byteLength);
+        Actor a = registerAndLogin();
+        assertPasswordByteLimitError(login(a.email(), password), API + "/auth/login", "password", password);
+        assertPasswordByteLimitError(login("unknown" + uniq() + "@e2e.test", password),
+                API + "/auth/login", "password", password);
+    }
+
+    @Test
+    void loginRejects72BytePasswordWithExtraByteWithoutTruncating() {
+        String password = "\uD83D\uDE00".repeat(18);
+        String oversized = password + "a";
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(72);
+        assertThat(oversized.getBytes(StandardCharsets.UTF_8)).hasSize(73);
+        String u = "u" + uniq();
+        String email = u + "@e2e.test";
+
+        Res registered = register(u, email, password);
+        assertStatus(registered, 201);
+        assertNoPasswordDisclosure(registered.json(), password, oversized);
+        assertSuccessfulLogin(login(email, password), password, oversized);
+        assertPasswordByteLimitError(login(email, oversized), API + "/auth/login", "password", oversized);
+        assertSuccessfulLogin(login(email, password), password, oversized);
+    }
+
+    static Stream<Arguments> additionalOversizedPasswords() {
+        return Stream.concat(Stream.of(Arguments.of("a".repeat(73), 73)), oversizedUnicodePasswords());
+    }
+
+    private static Stream<Arguments> oversizedUnicodePasswords() {
+        return Stream.of(Arguments.of("\u1EC7".repeat(25), 75), Arguments.of("\uD83D\uDE00".repeat(19), 76));
     }
 
     @Test

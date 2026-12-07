@@ -47,6 +47,7 @@ public class AuthService {
     }
 
     public User register(String username, String email, String rawPassword) {
+        PasswordPolicy.requireWithinUtf8ByteLimit(rawPassword);
         String normalizedEmail = normalizeEmail(email);
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new ConflictException("Email is already registered");
@@ -60,6 +61,7 @@ public class AuthService {
     }
 
     public AuthTokens login(String email, String rawPassword) {
+        PasswordPolicy.requireWithinUtf8ByteLimit(rawPassword);
         // Cùng một thông báo cho sai email và sai mật khẩu, để không lộ email nào đã đăng ký
         User user = userRepository.findByEmail(normalizeEmail(email))
                 .filter(u -> passwordHasher.matches(rawPassword, u.passwordHash()))

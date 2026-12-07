@@ -103,13 +103,15 @@ Có hai cách xác thực. Người dùng đăng nhập gửi `Authorization: Be
 
 Các quy tắc nghiệp vụ chính:
 
-- Mật khẩu băm bằng BCrypt. Access token có hạn 15 phút. Refresh token có hạn 7 ngày, chỉ dùng được một lần và DB chỉ lưu bản băm. Sai email hay sai mật khẩu đều trả cùng một thông báo.
+- Mật khẩu được băm bằng BCrypt. Kiểm tra độ dài giữ nguyên thuật toán, định dạng hash và nội dung mật khẩu, kể cả khoảng trắng và dạng Unicode người dùng gửi.
+- `password` ở `POST /auth/register` và `POST /auth/login`, cùng `currentPassword` và `newPassword` ở `PATCH /users/me/password`, đều bắt buộc, không được để trống và có tối đa **72 byte UTF-8**. Một ký tự ASCII chiếm 1 byte, còn `ệ` chiếm 3 byte và `😀` chiếm 4 byte. Mật khẩu đăng ký và `newPassword` còn phải có ít nhất 8 đơn vị mã UTF-16 theo Java `String.length()`. `password` khi đăng nhập và `currentPassword` chỉ cần đáp ứng yêu cầu bắt buộc và trần byte.
+- Access token có hạn 15 phút. Refresh token có hạn 7 ngày, chỉ dùng được một lần và DB chỉ lưu bản băm. Sau khi dữ liệu đăng nhập qua validation, sai email hay sai mật khẩu đều trả 401 với cùng một thông báo.
 - Sơ đồ mới luôn ở chế độ riêng tư, dữ liệu khởi tạo là `{"nodes": [], "edges": []}`, loại chỉ nhận `UML` hoặc `ERD`.
 - Khi cập nhật, client gửi `version` đang thấy. Lệch với CSDL thì trả 409 và dữ liệu giữ nguyên; khớp thì `version` tăng thêm 1. Trường `data` phải là object có mảng `nodes` và `edges`, tối đa 2 MB. Chỉ chủ được đổi `isPublic`.
 - Phiên bản đã lưu không sửa được. Khi khôi phục, hệ thống tự lưu một phiên bản sao lưu trạng thái hiện tại rồi mới chép dữ liệu cũ vào, cả hai bước trong một transaction.
 - Chỉ chủ quản lý được link chia sẻ. Link `view` cho xem sơ đồ và lịch sử; link `edit` cho sửa thêm sơ đồ, lưu và khôi phục phiên bản. Link bị thu hồi thì mất hiệu lực ngay, mở lại nhận 404.
 
-Mọi lỗi trả cùng một khung JSON:
+Mọi lỗi dùng cùng schema JSON `ErrorResponse`. Ví dụ dưới đây minh họa lỗi xung đột phiên bản.
 
 ```json
 { "timestamp": "2026-10-28T07:30:00Z", "status": 409, "error": "Conflict",
@@ -118,8 +120,8 @@ Mọi lỗi trả cùng một khung JSON:
 
 | Mã | Khi nào |
 |---|---|
-| 400 | Thiếu trường, sai định dạng, `title` dài hơn 255 ký tự, `data` sai cấu trúc hoặc quá 2 MB, `size` lớn hơn 100, mật khẩu cũ sai |
-| 401 | Chưa xác thực, token sai hoặc hết hạn, sai email hoặc mật khẩu; chỉ cầm `X-Share-Token` khi gọi endpoint cần tài khoản (`/users/me`, đăng xuất, sơ đồ của tôi, quản lý link); bị từ chối trên một sơ đồ khi không có tài khoản lẫn link của sơ đồ đó (ví dụ khách mở sơ đồ riêng tư) |
+| 400 | Thiếu trường, sai định dạng, bất kỳ trường mật khẩu nào ở ba endpoint trên vượt 72 byte UTF-8, mật khẩu hiện tại sai khi đổi mật khẩu, `title` dài hơn 255 ký tự, `data` sai cấu trúc hoặc quá 2 MB, `size` lớn hơn 100 |
+| 401 | Chưa xác thực, token sai hoặc hết hạn, hoặc sai email hay mật khẩu với yêu cầu đăng nhập đã qua validation. Mã này cũng áp dụng khi chỉ có `X-Share-Token` mà gọi endpoint cần tài khoản (`/users/me`, đăng xuất, sơ đồ của tôi, quản lý link), hoặc khi bị từ chối trên một sơ đồ vì thiếu cả tài khoản lẫn link của sơ đồ đó. |
 | 403 | Đã biết người gọi (có tài khoản, hoặc có link của chính sơ đồ đó) nhưng không đủ quyền với sơ đồ |
 | 404 | Không tìm thấy sơ đồ, phiên bản, link, đường dẫn; token chia sẻ đã bị thu hồi |
 | 405 | Sai method HTTP (header `Allow` liệt kê method hợp lệ) |

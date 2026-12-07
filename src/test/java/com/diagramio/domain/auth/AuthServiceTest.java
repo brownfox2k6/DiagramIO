@@ -5,15 +5,19 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.diagramio.domain.TransactionRunner;
 import com.diagramio.domain.exception.ConflictException;
+import com.diagramio.domain.exception.InvalidInputException;
 import com.diagramio.domain.exception.UnauthorizedException;
 import com.diagramio.domain.user.User;
 import com.diagramio.domain.user.UserRepository;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -23,8 +27,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 
 class AuthServiceTest {
@@ -35,6 +43,8 @@ class AuthServiceTest {
 
     private UserRepository userRepository;
     private RefreshTokenRepository refreshTokenRepository;
+    private PasswordHasher passwordHasher;
+    private TokenIssuer tokenIssuer;
     private AuthService authService;
 
     // Runner giả: chạy thẳng khối code, đồng thời ghi lại để kiểm tra transaction được dùng đúng chỗ
@@ -58,7 +68,7 @@ class AuthServiceTest {
     void setUp() {
         userRepository = mock(UserRepository.class);
         refreshTokenRepository = mock(RefreshTokenRepository.class);
-        PasswordHasher passwordHasher = new PasswordHasher() {
+        passwordHasher = spy(new PasswordHasher() {
             @Override
             public String hash(String rawPassword) {
                 return "hashed:" + rawPassword;
@@ -68,8 +78,9 @@ class AuthServiceTest {
             public boolean matches(String rawPassword, String passwordHash) {
                 return passwordHash.equals("hashed:" + rawPassword);
             }
-        };
-        TokenIssuer tokenIssuer = user -> "access-for-" + user.username();
+        });
+        tokenIssuer = mock(TokenIssuer.class);
+        when(tokenIssuer.issueAccessToken(any())).thenAnswer(inv -> "access-for-" + inv.<User>getArgument(0).username());
         authService = new AuthService(userRepository, refreshTokenRepository, passwordHasher, tokenIssuer,
                 recordingTransaction, Duration.ofDays(7), Clock.fixed(NOW, ZoneOffset.UTC));
 
@@ -109,6 +120,30 @@ class AuthServiceTest {
                 .isInstanceOf(ConflictException.class);
     }
 
+    @ParameterizedTest(name = "{1} UTF-8 bytes ({index})")
+    @MethodSource("oversizedPasswords")
+    void registerRejectsPasswordExceeding72Utf8Bytes(String password, int byteCount) {
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(byteCount);
+
+        assertThatThrownBy(() -> authService.register("minh", "minh@example.com", password))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Password must be at most 72 UTF-8 bytes")
+                .hasMessageNotContaining(password);
+        verifyNoInteractions(userRepository, passwordHasher, refreshTokenRepository, tokenIssuer);
+    }
+
+    @ParameterizedTest(name = "72 UTF-8 bytes ({index})")
+    @MethodSource("passwordsAtUtf8Limit")
+    void registerPassesPasswordAt72Utf8BytesToHasher(String password) {
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(72);
+
+        User created = authService.register("minh", "minh@example.com", password);
+
+        verify(passwordHasher).hash(password);
+        verify(userRepository).save(created);
+        assertThat(created.passwordHash()).isEqualTo("hashed:" + password);
+    }
+
     // ---- login ----
 
     @Test
@@ -143,6 +178,34 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.login("nobody@gmail.com", "secret"))
                 .isInstanceOf(UnauthorizedException.class);
+    }
+
+    @ParameterizedTest(name = "{1} UTF-8 bytes ({index})")
+    @MethodSource("oversizedPasswords")
+    void loginRejectsPasswordExceeding72Utf8Bytes(String password, int byteCount) {
+        when(userRepository.findByEmail(USER.email())).thenReturn(Optional.of(USER));
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(byteCount);
+
+        assertThatThrownBy(() -> authService.login(USER.email(), password))
+                .isInstanceOf(InvalidInputException.class)
+                .hasMessage("Password must be at most 72 UTF-8 bytes")
+                .hasMessageNotContaining(password);
+        verifyNoInteractions(userRepository, passwordHasher, refreshTokenRepository, tokenIssuer);
+    }
+
+    @ParameterizedTest(name = "72 UTF-8 bytes ({index})")
+    @MethodSource("passwordsAtUtf8Limit")
+    void loginPassesPasswordAt72Utf8BytesToHasher(String password) {
+        User user = USER.withPasswordHash("hashed:" + password);
+        when(userRepository.findByEmail(user.email())).thenReturn(Optional.of(user));
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(72);
+
+        AuthTokens tokens = authService.login(user.email(), password);
+
+        verify(passwordHasher).matches(password, user.passwordHash());
+        verify(tokenIssuer).issueAccessToken(user);
+        verify(refreshTokenRepository).save(any());
+        assertThat(tokens.accessToken()).isEqualTo("access-for-" + user.username());
     }
 
     // ---- refresh ----
@@ -240,6 +303,19 @@ class AuthServiceTest {
         authService.logout(USER.id(), "made-up");
 
         verify(refreshTokenRepository, never()).save(any());
+    }
+
+    private static Stream<Arguments> oversizedPasswords() {
+        return Stream.of(
+                Arguments.of("a".repeat(73), 73),
+                Arguments.of("\u1EC7".repeat(24) + "a", 73),
+                Arguments.of("\u1EC7".repeat(25), 75),
+                Arguments.of("\uD83D\uDE00".repeat(19), 76));
+    }
+
+    private static Stream<String> passwordsAtUtf8Limit() {
+        return Stream.of("a".repeat(72), "\u1EC7".repeat(24), "\uD83D\uDE00".repeat(18),
+                " " + "e\u0323\u0302".repeat(14) + "a");
     }
 
     private RefreshToken storedToken(String rawToken, Instant expiresAt, boolean revoked) {
