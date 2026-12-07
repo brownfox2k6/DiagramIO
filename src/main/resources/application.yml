@@ -1,11 +1,21 @@
 spring:
   application:
     name: diagramio
+  lifecycle:
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
   datasource:
     # Mặc định khớp docker-compose.yml; ghi đè bằng biến môi trường SPRING_DATASOURCE_*
     url: jdbc:postgresql://localhost:5432/diagram_app
     username: root
     password: secretpassword
+    hikari:
+      # An toàn cho chạy đa bản sao (QAS-SCALE-01 / ASR-05):
+      # 3 replicas * 15 max = 45 connections (+ overhead quản trị) << max_connections=100 mặc định của PostgreSQL.
+      maximum-pool-size: ${HIKARI_MAX_POOL_SIZE:15}
+      minimum-idle: ${HIKARI_MIN_IDLE:5}
+      connection-timeout: ${HIKARI_CONNECTION_TIMEOUT_MS:5000}
+      max-lifetime: ${HIKARI_MAX_LIFETIME_MS:1800000}
+      idle-timeout: ${HIKARI_IDLE_TIMEOUT_MS:600000}
   jpa:
     open-in-view: false
     hibernate:
@@ -20,8 +30,13 @@ spring:
       timeout: ${REDIS_TIMEOUT:150ms}
 
 server:
+  shutdown: graceful
   # Sau proxy/load balancer: dùng X-Forwarded-Host/Proto để ghép đúng địa chỉ bên ngoài (vd. shareUrl)
   forward-headers-strategy: framework
+  compression:
+    enabled: ${diagramio.features.gzip}
+    min-response-size: ${GZIP_MIN_RESPONSE_SIZE:2048B}
+    mime-types: application/json,application/problem+json
 
 management:
   prometheus:

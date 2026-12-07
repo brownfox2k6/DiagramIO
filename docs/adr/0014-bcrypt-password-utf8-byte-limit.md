@@ -1,4 +1,4 @@
-# ADR-0013: Giới hạn mật khẩu BCrypt theo byte UTF-8
+# ADR-0014: Giới hạn mật khẩu BCrypt theo byte UTF-8
 
 - **Trạng thái:** Proposed
 - **Ngày:** 2026-12-07

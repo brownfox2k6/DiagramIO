@@ -140,14 +140,15 @@ cp .env.example .env            # đổi mật khẩu, JWT_SECRET, cổng nếu 
 docker compose up -d --build    # build image app, chạy PostgreSQL và app
 ```
 
-App chạy ở `http://localhost:8080` (đổi bằng `APP_PORT`). Flyway tự tạo bảng và tài khoản mẫu `uet@gmail.com` / `uet123456` ở lần chạy đầu. Container app có healthcheck gọi `/api/v1/health`.
+App chạy ở `http://localhost:8080` khi đặt `APP_PORT=8080` (mặc định mở dải `8080-8089` để nhân bản bằng `docker compose up -d --scale app=2`). Flyway tự tạo bảng và tài khoản mẫu `uet@gmail.com` / `uet123456` ở lần chạy đầu. Container app có healthcheck gọi `/actuator/health/readiness` và hỗ trợ graceful shutdown (`SHUTDOWN_TIMEOUT=30s`).
 
 Chạy app từ IDE khi đang phát triển: chạy riêng CSDL bằng `docker compose up -d postgres`, rồi chạy `DiagramioApplication` (hoặc `./mvnw spring-boot:run`). App tự đọc file `.env`, nên `SPRING_DATASOURCE_URL` phải trỏ đúng cổng `POSTGRES_PORT`. Hai cách chạy dùng chung cổng 8080, không chạy cùng lúc.
 
 | Biến trong `.env` | Ý nghĩa |
 |---|---|
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Tài khoản và tên CSDL; mật khẩu chỉ có tác dụng ở lần đầu tạo volume |
-| `POSTGRES_PORT`, `APP_PORT` | Cổng mở ra máy cho CSDL và app |
+| `POSTGRES_PORT`, `APP_PORT` | Cổng mở ra máy cho CSDL và app (`8080` hoặc dải `8080-8089` khi `--scale app=N`) |
+| `SHUTDOWN_TIMEOUT`, `HIKARI_*`, `JAVA_OPTS` | Timeout graceful shutdown (`30s`), kích thước pool HikariCP (mặc định max `15`/replica: `3 * 15 = 45 < 100`), và cờ JVM container |
 | `SPRING_DATASOURCE_*` | Kết nối CSDL khi chạy app từ IDE |
 | `JWT_SECRET` | Khóa ký JWT, ít nhất 32 ký tự; bắt buộc đổi khi triển khai thật |
 
