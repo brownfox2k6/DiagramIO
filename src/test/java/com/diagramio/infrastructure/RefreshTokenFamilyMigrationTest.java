@@ -6,13 +6,17 @@ import com.diagramio.DiagramioApplication;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.sql.DriverManager;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.web.context.WebServerApplicationContext;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -20,12 +24,14 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers(disabledWithoutDocker = true)
+@ExtendWith(OutputCaptureExtension.class)
 class RefreshTokenFamilyMigrationTest {
     @Container
-    static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15-alpine");
+    static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15-alpine")
+            .withPassword(UUID.randomUUID().toString());
 
     @Test
-    void upgradedTokensKeepTheirStatusAndCanRotateWithinTheirBackfilledFamily() throws Exception {
+    void upgradedTokensKeepTheirStatusAndCanRotateWithinTheirBackfilledFamily(CapturedOutput output) throws Exception {
         var config = Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
         config.target("5").load().migrate();
         String legacyToken = UUID.randomUUID().toString();
@@ -66,13 +72,20 @@ class RefreshTokenFamilyMigrationTest {
             }
         }
 
+        byte[] signingKey = new byte[32];
+        new SecureRandom().nextBytes(signingKey);
+        String jwtSecret = HexFormat.of().formatHex(signingKey);
         try (var app = new SpringApplicationBuilder(DiagramioApplication.class).run(
+                "--spring.profiles.active=prod",
+                "--jwt.secret=" + jwtSecret,
                 "--server.address=127.0.0.1",
                 "--server.port=0",
                 "--spring.datasource.url=" + postgres.getJdbcUrl(),
                 "--spring.datasource.username=" + postgres.getUsername(),
                 "--spring.datasource.password=" + postgres.getPassword(),
                 "--spring.jpa.hibernate.ddl-auto=validate")) {
+            assertThat(output.getAll().contains(jwtSecret) || output.getAll().contains(postgres.getPassword()))
+                    .as("production startup logs do not disclose credentials").isFalse();
             int port = ((WebServerApplicationContext) app).getWebServer().getPort();
             var client = new TestRestTemplate();
             String url = "http://127.0.0.1:" + port + "/api/v1/auth/refresh-token";

@@ -155,7 +155,7 @@ Chạy app từ IDE khi đang phát triển: mở riêng cổng DB/Redis bằng 
 | `APP_PORT` | Cổng ngoài của Nginx API Gateway (mặc định `8080`) |
 | `SHUTDOWN_TIMEOUT`, `HIKARI_*`, `JAVA_OPTS` | Timeout graceful shutdown (`30s`), kích thước pool HikariCP (mặc định max `15`/replica: `3 * 15 = 45 < 100`), và cờ JVM container |
 | `SPRING_DATASOURCE_*` | Kết nối CSDL khi chạy app từ IDE |
-| `JWT_SECRET` | Khóa ký JWT, ít nhất 32 ký tự; bắt buộc đổi khi triển khai thật |
+| `JWT_SECRET` | Khóa ký JWT, dài ít nhất 32 byte UTF-8. Production yêu cầu khóa riêng |
 | `CORS_ALLOWED_ORIGINS` | Danh sách origin của frontend, cách nhau bằng dấu phẩy; mặc định `http://localhost:3000,http://localhost:5173` |
 | `DIAGRAMIO_MAX_REQUEST_BODY_BYTES` | Trần kích thước toàn bộ HTTP request body JSON, tính bằng byte. Spring property `diagramio.security.max-request-body-bytes` mặc định `3145728` byte (3 MiB). |
 | `FEATURE_BCRYPT_BULKHEAD` | Bật giới hạn đồng thời cho BCrypt. Mặc định `false` để đo baseline C0 |
@@ -165,13 +165,17 @@ Khi bật BCrypt bulkhead, theo dõi số phép băm đang chạy (`diagramio_bc
 
 Khi triển khai, đặt `CORS_ALLOWED_ORIGINS` thành danh sách origin thực tế của frontend, gồm giao thức, tên miền và cổng nếu có (ví dụ `https://app.example.com,https://admin.example.com`). Danh sách tường minh giới hạn các trang có thể gọi API từ trình duyệt, nhưng cần cập nhật cấu hình và khởi động lại app khi origin thay đổi. Cấu hình có ký tự `*` khiến app từ chối khởi động. Trình duyệt có thể lưu kết quả preflight tối đa 3.600 giây. Quy tắc xác thực và phân quyền vẫn áp dụng, kể cả với client gửi yêu cầu không có header `Origin`.
 
+### Giới hạn kích thước request body
+
 Để ghi đè trần HTTP, đặt `DIAGRAMIO_MAX_REQUEST_BODY_BYTES` thành số nguyên dương trong `.env` hoặc môi trường chạy Compose, rồi tạo lại container `app`. Khi chạy ứng dụng trực tiếp, đặt biến này trong môi trường của tiến trình Java và khởi động lại app.
 
 Trần HTTP tính cả các trường bao quanh `data`, khoảng trắng và ký tự escape. Domain kiểm tra riêng trường `data` của sơ đồ ở 2 MiB (`2097152` byte UTF-8). Body vượt trần HTTP nhận `413` khi tới bộ lọc. Với body trong trần HTTP, `data` vượt 2 MiB hoặc JSON sai cú pháp hay quá sâu nhận `400`. Endpoint yêu cầu xác thực có thể trả `401` trước khi bộ lọc kích thước chạy.
 
 Chọn trần phù hợp với ngân sách bộ nhớ của mỗi replica. Trần cao làm tăng lượng dữ liệu có thể được giữ trong bộ nhớ cho mỗi request, nhất là khi nhiều client upload đồng thời. [ADR-0020](docs/adr/0020-http-request-body-limits.md)
 
-Thử nhanh bằng `curl`:
+### Thử nhanh ở local
+
+Gọi API bằng `curl`:
 
 ```bash
 TOKEN=$(curl -s -X POST localhost:8080/api/v1/auth/login -H "Content-Type: application/json" \
@@ -180,7 +184,20 @@ curl -s -X POST localhost:8080/api/v1/diagrams -H "Authorization: Bearer $TOKEN"
   -H "Content-Type: application/json" -d '{"title":"Shop ERD","diagramType":"ERD"}'
 ```
 
-Một số việc thường làm khác:
+### Cấu hình production
+
+Khai báo `POSTGRES_USER`, `POSTGRES_PASSWORD` và `JWT_SECRET` trong môi trường triển khai hoặc file riêng `.env.prod.local` đã được Git bỏ qua. Dùng khóa JWT ngẫu nhiên dài ít nhất 32 byte UTF-8 và mật khẩu PostgreSQL riêng. Hai giá trị JWT mẫu và mật khẩu DB mẫu bị từ chối.
+
+```bash
+docker compose --env-file .env.prod.local -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+docker compose --env-file .env.prod.local -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+Override bật Spring profile `prod` và truyền cùng thông tin PostgreSQL cho DB và app. Nếu chạy app trực tiếp, đặt `SPRING_PROFILES_ACTIVE=prod` và cung cấp `JWT_SECRET`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` cùng URL kết nối. Spring từ chối cấu hình sai trước khi khởi tạo kết nối CSDL. [ADR-0021](docs/adr/0021-production-profiles-and-secret-validation.md)
+
+Với cơ sở dữ liệu mới, đổi mật khẩu tài khoản do Flyway V2 tạo bằng `PATCH /api/v1/users/me/password` trước khi mở truy cập công khai.
+
+### Công việc phát triển thường gặp
 
 - Chạy test: `./mvnw test` (cần Docker đang chạy). Có ba nhóm test:
   - Unit test và test controller (MockMvc): chạy được ở mọi máy.
