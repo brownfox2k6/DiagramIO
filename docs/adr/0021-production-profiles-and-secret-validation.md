@@ -1,4 +1,4 @@
-# ADR-0020 — Spring Profiles và kiểm tra bí mật khi khởi động production
+# ADR-0021 — Spring Profiles và kiểm tra bí mật khi khởi động production
 
 - **Trạng thái:** Proposed
 - **Ngày:** 2026-12-08

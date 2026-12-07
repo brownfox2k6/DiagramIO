@@ -1,7 +1,9 @@
 package com.diagramio.domain.diagram;
 
 import com.diagramio.domain.exception.InvalidInputException;
+import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.StreamReadConstraints;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
@@ -22,12 +24,23 @@ public final class DiagramData {
     public static final int MAX_BYTES = 2 * 1024 * 1024;
     public static final DiagramData EMPTY = new DiagramData("{\"nodes\": [], \"edges\": []}");
 
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final int MAX_NESTING_DEPTH = 200;
+    private static final ObjectMapper VALIDATION_MAPPER = createValidationMapper();
 
     private final String json;
 
     private DiagramData(String json) {
         this.json = json;
+    }
+
+    private static ObjectMapper createValidationMapper() {
+        JsonFactory factory = new JsonFactory();
+        StreamReadConstraints current = factory.streamReadConstraints();
+        factory.setStreamReadConstraints(current.rebuild()
+                .maxNestingDepth(Math.min(current.getMaxNestingDepth(), MAX_NESTING_DEPTH))
+                .maxStringLength(Math.min(current.getMaxStringLength(), MAX_BYTES))
+                .build());
+        return new ObjectMapper(factory);
     }
 
     /** Dữ liệu từ người dùng: kiểm tra cấu trúc và dung lượng, sai thì InvalidInputException (400). */
@@ -40,7 +53,7 @@ public final class DiagramData {
         }
         JsonNode root;
         try {
-            root = OBJECT_MAPPER.readTree(json);
+            root = VALIDATION_MAPPER.readTree(json);
         } catch (JsonProcessingException e) {
             throw new InvalidInputException("data must be valid JSON");
         }
