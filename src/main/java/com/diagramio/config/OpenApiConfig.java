@@ -1,17 +1,25 @@
 package com.diagramio.config;
 
 import com.diagramio.api.CurrentUser;
+import com.diagramio.api.dto.ErrorResponse;
 import com.diagramio.domain.access.Caller;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.parameters.RequestBody;
+import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import java.util.List;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
 
 /**
  * Tài liệu OpenAPI. Mặc định mọi endpoint nhận JWT (bearerAuth) hoặc token chia sẻ (shareToken);
@@ -22,6 +30,8 @@ public class OpenApiConfig {
 
     public static final String BEARER_AUTH = "bearerAuth";
     public static final String SHARE_TOKEN = "shareToken";
+
+    private static final MediaType JSON_SUFFIX = new MediaType("application", "*+json");
 
     static {
         // Caller và @CurrentUser do CallerArgumentResolver cấp từ token, không phải tham số client gửi
@@ -55,5 +65,39 @@ public class OpenApiConfig {
                 // Hai mục riêng = một trong hai là đủ
                 .addSecurityItem(new SecurityRequirement().addList(BEARER_AUTH))
                 .addSecurityItem(new SecurityRequirement().addList(SHARE_TOKEN));
+    }
+
+    @Bean
+    OpenApiCustomizer requestBodyLimitResponses() {
+        return api -> {
+            if (api.getPaths() == null) {
+                return;
+            }
+            api.getPaths().forEach((path, pathItem) -> {
+                if (path.startsWith("/api/v1/")) {
+                    pathItem.readOperationsMap().forEach((method, operation) -> {
+                        if (method != PathItem.HttpMethod.OPTIONS && acceptsJson(operation.getRequestBody())) {
+                            operation.getResponses().computeIfAbsent("413", code -> payloadTooLarge());
+                        }
+                    });
+                }
+            });
+        };
+    }
+
+    private static boolean acceptsJson(RequestBody requestBody) {
+        return requestBody != null && requestBody.getContent() != null
+                && requestBody.getContent().keySet().stream()
+                        .map(MediaType::parseMediaType)
+                        .anyMatch(type -> MediaType.APPLICATION_JSON.includes(type) || JSON_SUFFIX.includes(type));
+    }
+
+    private static ApiResponse payloadTooLarge() {
+        Schema<?> schema = new Schema<>().$ref("#/components/schemas/" + ErrorResponse.class.getSimpleName());
+        return new ApiResponse()
+                .description("Payload Too Large. Kích thước toàn bộ HTTP request body vượt giới hạn cấu hình "
+                        + "`diagramio.security.max-request-body-bytes` (mặc định 3 MiB, tương đương 3145728 byte).")
+                .content(new Content().addMediaType(MediaType.APPLICATION_JSON_VALUE,
+                        new io.swagger.v3.oas.models.media.MediaType().schema(schema)));
     }
 }
