@@ -1,20 +1,26 @@
 package com.diagramio.infrastructure.diagram;
 
 import com.diagramio.domain.diagram.Diagram;
+import com.diagramio.domain.diagram.DiagramData;
 import com.diagramio.domain.diagram.DiagramMetadata;
 import com.diagramio.domain.diagram.DiagramRepository;
 import com.diagramio.domain.diagram.DiagramSummary;
 import com.diagramio.domain.diagram.DiagramSummaryPage;
 import com.diagramio.domain.diagram.DiagramType;
+import com.diagramio.domain.diagram.DiagramWriteMetadata;
 import com.diagramio.domain.exception.OptimisticLockConflictException;
+import jakarta.persistence.EntityManager;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.hibernate.query.NativeQuery;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class DiagramRepositoryAdapter implements DiagramRepository {
@@ -23,10 +29,13 @@ public class DiagramRepositoryAdapter implements DiagramRepository {
 
     private final DiagramJpaRepository repository;
     private final DiagramMapper mapper;
+    private final EntityManager entityManager;
 
-    public DiagramRepositoryAdapter(DiagramJpaRepository repository, DiagramMapper mapper) {
+    public DiagramRepositoryAdapter(
+            DiagramJpaRepository repository, DiagramMapper mapper, EntityManager entityManager) {
         this.repository = repository;
         this.mapper = mapper;
+        this.entityManager = entityManager;
     }
 
     /**
@@ -51,6 +60,47 @@ public class DiagramRepositoryAdapter implements DiagramRepository {
     @Override
     public Optional<DiagramMetadata> findMetadataById(UUID id) {
         return repository.findMetadataById(id);
+    }
+
+    @Override
+    public Optional<DiagramWriteMetadata> findWriteMetadataById(UUID id) {
+        return repository.findWriteMetadataById(id);
+    }
+
+    @Override
+    @Transactional
+    public int updateIfVersionMatches(
+            UUID id,
+            String title,
+            DiagramType diagramType,
+            DiagramData data,
+            boolean isPublic,
+            UUID updatedBy,
+            Instant updatedAt,
+            int expectedVersion) {
+        NativeQuery<?> query = entityManager.createNativeQuery("""
+                update diagrams
+                set title = :title,
+                    diagram_type = :diagramType,
+                    data = cast(:data as jsonb),
+                    is_public = :isPublic,
+                    updated_by = :updatedBy,
+                    updated_at = :updatedAt,
+                    version = version + 1
+                where id = :id and version = :expectedVersion
+                """)
+                .unwrap(NativeQuery.class);
+        query.setParameter("title", title, String.class);
+        query.setParameter("diagramType", diagramType.name(), String.class);
+        query.setParameter("data", data.json(), String.class);
+        query.setParameter("isPublic", isPublic, Boolean.class);
+        query.setParameter("updatedBy", updatedBy, UUID.class);
+        query.setParameter("updatedAt", updatedAt, Instant.class);
+        query.setParameter("id", id, UUID.class);
+        query.setParameter("expectedVersion", expectedVersion, Integer.class);
+        int updatedRows = query.executeUpdate();
+        entityManager.clear();
+        return updatedRows;
     }
 
     @Override

@@ -11,11 +11,12 @@ public record FeatureFlags(
         boolean etag,
         boolean gzip,
         boolean rateLimiting,
-        boolean bcryptBulkhead) {
+        boolean bcryptBulkhead,
+        boolean writeOptimization) {
 
     /** Trả về cấu hình mặc định tắt toàn bộ cờ Phase 2 để tái hiện mốc baseline C0. */
     public static FeatureFlags allDisabled() {
-        return new FeatureFlags(false, false, false, false, false, false, false);
+        return new FeatureFlags(false, false, false, false, false, false, false, false);
     }
 
     /** Trả về true nếu có ít nhất một tính năng dùng Redis đang bật. */

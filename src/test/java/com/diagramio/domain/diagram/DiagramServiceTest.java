@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -147,7 +150,7 @@ class DiagramServiceTest {
         when(repository.findSummaryPageByOwnerId(ownerId, null, "", 1, 5))
                 .thenReturn(new DiagramSummaryPage(List.of(summary), 7));
         DiagramService projectedService = new DiagramService(
-                repository, new FeatureFlags(true, false, false, false, false, false, false));
+                repository, new FeatureFlags(true, false, false, false, false, false, false, false));
 
         DiagramSummaryPage page = projectedService.getMyDiagramSummaryPage(ownerId, null, null, 1, 5);
 
@@ -179,7 +182,7 @@ class DiagramServiceTest {
         DiagramSummary summary = summary(UUID.randomUUID(), "Public");
         when(repository.findPublicSummaryPage(2, 5)).thenReturn(new DiagramSummaryPage(List.of(summary), 12));
         DiagramService projectedService = new DiagramService(
-                repository, new FeatureFlags(true, false, false, false, false, false, false));
+                repository, new FeatureFlags(true, false, false, false, false, false, false, false));
 
         DiagramSummaryPage page = projectedService.getPublicDiagramSummaryPage(2, 5);
 
@@ -422,12 +425,108 @@ class DiagramServiceTest {
         verifyNoInteractions(disabledCache);
     }
 
+    // ---- writeOptimization ----
+
+    @Test
+    void updateDiagram_withWriteOptimization_usesConditionalUpdateWithoutLoadingData() {
+        UUID id = UUID.randomUUID();
+        UUID ownerId = UUID.randomUUID();
+        Instant createdAt = Instant.parse("2026-01-01T00:00:00Z");
+        DiagramWriteMetadata metadata = new DiagramWriteMetadata(id, ownerId, false, 3, createdAt);
+        DiagramData newData = DiagramData.of("{\"nodes\": [{\"id\": \"n1\"}], \"edges\": []}");
+        DiagramCache diagramCache = mock(DiagramCache.class);
+        when(repository.findWriteMetadataById(id)).thenReturn(Optional.of(metadata));
+        when(repository.updateIfVersionMatches(
+                eq(id), eq("New Title"), eq(DiagramType.UML), eq(newData), eq(true),
+                eq(ownerId), any(Instant.class), eq(3))).thenReturn(1);
+
+        DiagramService optimizedService = new DiagramService(
+                repository, writeOptAndReadCacheFlags(), diagramCache, Duration.ofMinutes(5));
+
+        Diagram updated = optimizedService.updateDiagram(
+                id, "New Title", DiagramType.UML, newData, true, Caller.user(ownerId), 3);
+
+        assertEquals(id, updated.getId());
+        assertEquals("New Title", updated.getTitle());
+        assertEquals(DiagramType.UML, updated.getDiagramType());
+        assertEquals(newData, updated.getData());
+        assertEquals(4, updated.getVersion());
+        assertTrue(updated.isPublic());
+        assertEquals(ownerId, updated.getOwnerId());
+        assertEquals(ownerId, updated.getUpdatedBy());
+        assertEquals(createdAt, updated.getCreatedAt());
+        verify(repository, never()).findById(any());
+        verify(repository, never()).save(any());
+        verify(diagramCache).evict(id);
+    }
+
+    @Test
+    void updateDiagram_withWriteOptimization_preservesVisibilityForEditShareToken() {
+        UUID id = UUID.randomUUID();
+        UUID ownerId = UUID.randomUUID();
+        DiagramWriteMetadata metadata = new DiagramWriteMetadata(id, ownerId, false, 2, Instant.now());
+        when(repository.findWriteMetadataById(id)).thenReturn(Optional.of(metadata));
+        when(repository.updateIfVersionMatches(
+                eq(id), eq("Edited"), eq(DiagramType.ERD), eq(DiagramData.EMPTY), eq(false),
+                eq(null), any(Instant.class), eq(2))).thenReturn(1);
+
+        DiagramService optimizedService = new DiagramService(repository, writeOptFlags());
+        Diagram updated = optimizedService.updateDiagram(
+                id, "Edited", DiagramType.ERD, DiagramData.EMPTY, true,
+                Caller.shareToken(id, ShareRole.EDIT), 2);
+
+        assertFalse(updated.isPublic());
+        assertNull(updated.getUpdatedBy());
+        assertEquals(3, updated.getVersion());
+        verify(repository, never()).findById(any());
+    }
+
+    @Test
+    void updateDiagram_withWriteOptimization_rejectsStalePreCheckAndConcurrentConflict() {
+        UUID id = UUID.randomUUID();
+        UUID ownerId = UUID.randomUUID();
+        DiagramCache diagramCache = mock(DiagramCache.class);
+        DiagramService optimizedService = new DiagramService(
+                repository, writeOptAndReadCacheFlags(), diagramCache, Duration.ofMinutes(5));
+
+        when(repository.findWriteMetadataById(id)).thenReturn(Optional.of(
+                new DiagramWriteMetadata(id, ownerId, false, 3, Instant.now())));
+
+        assertThrows(OptimisticLockConflictException.class, () -> optimizedService.updateDiagram(
+                id, "Stale", DiagramType.UML, DiagramData.EMPTY, false, Caller.user(ownerId), 2));
+        verify(repository, never()).updateIfVersionMatches(
+                any(), any(), any(), any(), anyBoolean(), any(), any(), anyInt());
+        verify(diagramCache, never()).evict(any());
+
+        // Simulate concurrent writer advancing version from 3 -> 4 between metadata read and UPDATE
+        when(repository.findWriteMetadataById(id))
+                .thenReturn(Optional.of(new DiagramWriteMetadata(id, ownerId, false, 3, Instant.now())))
+                .thenReturn(Optional.of(new DiagramWriteMetadata(id, ownerId, false, 4, Instant.now())));
+        when(repository.updateIfVersionMatches(
+                eq(id), any(), any(), any(), anyBoolean(), any(), any(), eq(3))).thenReturn(0);
+
+        OptimisticLockConflictException conflict = assertThrows(OptimisticLockConflictException.class,
+                () -> optimizedService.updateDiagram(
+                        id, "Race", DiagramType.UML, DiagramData.EMPTY, false, Caller.user(ownerId), 3));
+        assertEquals(3, conflict.getRequestedVersion());
+        assertEquals(4, conflict.getCurrentVersion());
+        verify(diagramCache, never()).evict(any());
+    }
+
     private static FeatureFlags readCacheEnabledFlags() {
-        return new FeatureFlags(false, true, false, false, false, false, false);
+        return new FeatureFlags(false, true, false, false, false, false, false, false);
     }
 
     private static FeatureFlags shareTokenCacheEnabledFlags() {
-        return new FeatureFlags(false, false, true, false, false, false, false);
+        return new FeatureFlags(false, false, true, false, false, false, false, false);
+    }
+
+    private static FeatureFlags writeOptFlags() {
+        return new FeatureFlags(false, false, false, false, false, false, false, true);
+    }
+
+    private static FeatureFlags writeOptAndReadCacheFlags() {
+        return new FeatureFlags(false, true, false, false, false, false, false, true);
     }
 
     private Diagram diagram(UUID id, int version) {

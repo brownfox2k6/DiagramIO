@@ -112,13 +112,14 @@ class FeatureConfigTest {
                             "diagramio.features.etag=true",
                             "diagramio.features.gzip=true",
                             "diagramio.features.rate-limiting=true",
-                            "diagramio.features.bcrypt-bulkhead=true")
+                            "diagramio.features.bcrypt-bulkhead=true",
+                            "diagramio.features.write-optimization=true")
                     .withInitializer(context -> context.getEnvironment().getPropertySources().addFirst(
                             new SystemEnvironmentPropertySource("testEnv", Map.of(envVarName, "false"))))
                     .run(context -> {
                         FeatureFlags flags = context.getBean(FeatureFlags.class);
                         assertThat(getter.apply(flags)).isFalse();
-                        assertThat(countEnabledFlags(flags)).isEqualTo(6);
+                        assertThat(countEnabledFlags(flags)).isEqualTo(7);
                     });
         } else {
             contextRunner
@@ -131,7 +132,8 @@ class FeatureConfigTest {
                                         "FEATURE_ETAG", "true",
                                         "FEATURE_GZIP", "true",
                                         "FEATURE_RATE_LIMITING", "true",
-                                        "FEATURE_BCRYPT_BULKHEAD", "true")));
+                                        "FEATURE_BCRYPT_BULKHEAD", "true",
+                                        "FEATURE_WRITE_OPTIMIZATION", "true")));
                         context.getEnvironment().getPropertySources().addFirst(
                                 new SystemEnvironmentPropertySource("testEnv", Map.of(envVarName, "false")));
                         new ConfigDataApplicationContextInitializer().initialize(context);
@@ -139,7 +141,7 @@ class FeatureConfigTest {
                     .run(context -> {
                         FeatureFlags flags = context.getBean(FeatureFlags.class);
                         assertThat(getter.apply(flags)).isFalse();
-                        assertThat(countEnabledFlags(flags)).isEqualTo(6);
+                        assertThat(countEnabledFlags(flags)).isEqualTo(7);
                     });
         }
     }
@@ -153,13 +155,15 @@ class FeatureConfigTest {
                 Arguments.of("DIAGRAMIO_FEATURES_GZIP", (Function<FeatureFlags, Boolean>) FeatureFlags::gzip),
                 Arguments.of("DIAGRAMIO_FEATURES_RATE_LIMITING", (Function<FeatureFlags, Boolean>) FeatureFlags::rateLimiting),
                 Arguments.of("DIAGRAMIO_FEATURES_BCRYPT_BULKHEAD", (Function<FeatureFlags, Boolean>) FeatureFlags::bcryptBulkhead),
+                Arguments.of("DIAGRAMIO_FEATURES_WRITE_OPTIMIZATION", (Function<FeatureFlags, Boolean>) FeatureFlags::writeOptimization),
                 Arguments.of("FEATURE_LIST_PROJECTION", (Function<FeatureFlags, Boolean>) FeatureFlags::listProjection),
                 Arguments.of("FEATURE_READ_CACHE", (Function<FeatureFlags, Boolean>) FeatureFlags::readCache),
                 Arguments.of("FEATURE_SHARE_TOKEN_CACHE", (Function<FeatureFlags, Boolean>) FeatureFlags::shareTokenCache),
                 Arguments.of("FEATURE_ETAG", (Function<FeatureFlags, Boolean>) FeatureFlags::etag),
                 Arguments.of("FEATURE_GZIP", (Function<FeatureFlags, Boolean>) FeatureFlags::gzip),
                 Arguments.of("FEATURE_RATE_LIMITING", (Function<FeatureFlags, Boolean>) FeatureFlags::rateLimiting),
-                Arguments.of("FEATURE_BCRYPT_BULKHEAD", (Function<FeatureFlags, Boolean>) FeatureFlags::bcryptBulkhead)
+                Arguments.of("FEATURE_BCRYPT_BULKHEAD", (Function<FeatureFlags, Boolean>) FeatureFlags::bcryptBulkhead),
+                Arguments.of("FEATURE_WRITE_OPTIMIZATION", (Function<FeatureFlags, Boolean>) FeatureFlags::writeOptimization)
         );
     }
 
@@ -172,6 +176,7 @@ class FeatureConfigTest {
         if (flags.gzip()) count++;
         if (flags.rateLimiting()) count++;
         if (flags.bcryptBulkhead()) count++;
+        if (flags.writeOptimization()) count++;
         return count;
     }
 

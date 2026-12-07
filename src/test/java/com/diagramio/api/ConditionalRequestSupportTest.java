@@ -124,6 +124,6 @@ class ConditionalRequestSupportTest {
     }
 
     private static FeatureFlags etagEnabledFlags() {
-        return new FeatureFlags(false, false, false, true, false, false, false);
+        return new FeatureFlags(false, false, false, true, false, false, false, false);
     }
 }

@@ -4,6 +4,7 @@ import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.diagram.Diagram;
 import com.diagramio.domain.diagram.DiagramMetadata;
 import com.diagramio.domain.diagram.DiagramRepository;
+import com.diagramio.domain.diagram.DiagramWriteMetadata;
 import com.diagramio.domain.exception.DiagramNotFoundException;
 import com.diagramio.domain.exception.ForbiddenException;
 import com.diagramio.domain.exception.UnauthorizedException;
@@ -47,9 +48,22 @@ public class DiagramAccess {
         check(metadata, caller, permission);
     }
 
+    /** Kiểm tra quyền và đọc metadata phục vụ đường ghi mà không kéo JSONB data. */
+    public DiagramWriteMetadata requireWriteMetadata(UUID diagramId, Caller caller, Permission permission) {
+        DiagramWriteMetadata metadata = diagramRepository.findWriteMetadataById(requireId(diagramId))
+                .orElseThrow(() -> new DiagramNotFoundException("Diagram not found: " + diagramId));
+        check(metadata.toMetadata(), caller, permission);
+        return metadata;
+    }
+
     /** Kiểm tra quyền tùy chọn trên sơ đồ đã nạp, ví dụ quyền đổi trạng thái công khai. */
     public boolean permits(Diagram diagram, Caller caller, Permission permission) {
         return permission.isGrantedTo(caller, DiagramMetadata.from(diagram));
+    }
+
+    /** Kiểm tra quyền tùy chọn trên metadata đã nạp ở đường ghi. */
+    public boolean permits(DiagramWriteMetadata metadata, Caller caller, Permission permission) {
+        return permission.isGrantedTo(caller, metadata.toMetadata());
     }
 
     /** Kiểm tra quyền trên sơ đồ đã nạp từ cache hoặc nguồn khác. */

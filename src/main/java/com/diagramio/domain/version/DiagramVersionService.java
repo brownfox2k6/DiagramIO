@@ -10,11 +10,13 @@ import com.diagramio.domain.access.Permission;
 import com.diagramio.domain.cache.DiagramCache;
 import com.diagramio.domain.diagram.Diagram;
 import com.diagramio.domain.diagram.DiagramRepository;
+import com.diagramio.domain.diagram.DiagramWriteMetadata;
 import com.diagramio.domain.exception.InvalidInputException;
 import com.diagramio.domain.exception.NotFoundException;
 import com.diagramio.domain.exception.OptimisticLockConflictException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -101,10 +103,15 @@ public class DiagramVersionService {
         }
         return transactionRunner.inTransaction(() -> {
             versionRepository.lockDiagram(diagramId);
-            Diagram diagram = access.require(diagramId, caller, Permission.EDIT);
-            if (expectedVersion != null && !expectedVersion.equals(diagram.getVersion())) {
-                throw new OptimisticLockConflictException(diagramId, expectedVersion, diagram.getVersion());
+            if (featureFlags.writeOptimization()) {
+                DiagramWriteMetadata diagram = access.requireWriteMetadata(diagramId, caller, Permission.EDIT);
+                checkExpectedVersion(diagramId, expectedVersion, diagram.version());
+                return versionRepository.copySnapshotFromDiagram(
+                        UUID.randomUUID(), diagramId, nextVersionNumber(diagramId),
+                        note, caller.userId(), nowMicros());
             }
+            Diagram diagram = access.require(diagramId, caller, Permission.EDIT);
+            checkExpectedVersion(diagramId, expectedVersion, diagram.getVersion());
             return snapshot(diagram, note, caller);
         });
     }
@@ -117,15 +124,26 @@ public class DiagramVersionService {
     public RestoreResult restore(UUID diagramId, UUID versionId, Caller caller) {
         RestoreResult result = transactionRunner.inTransaction(() -> {
             versionRepository.lockDiagram(diagramId);
+            if (featureFlags.writeOptimization()) {
+                access.requireWriteMetadata(diagramId, caller, Permission.EDIT);
+                DiagramVersionSummary target = versionRepository.findSummaryByIdAndDiagramId(versionId, diagramId)
+                        .orElseThrow(() -> new NotFoundException("Version not found: " + versionId));
+                Instant now = nowMicros();
+                DiagramVersionSummary backup = versionRepository.copyBackupFromDiagram(
+                        UUID.randomUUID(), diagramId, nextVersionNumber(diagramId),
+                        backupNote(target.versionNumber()), caller.userId(), now);
+                Diagram restored = versionRepository.restoreDiagramFromVersion(
+                        diagramId, versionId, caller.userId(), now);
+                return new RestoreResult(restored, backup);
+            }
             Diagram diagram = access.require(diagramId, caller, Permission.EDIT);
             DiagramVersion target = findVersion(diagramId, versionId);
 
-            DiagramVersion backup = snapshot(diagram,
-                    "Auto backup before restoring version " + target.versionNumber(), caller);
+            DiagramVersion backup = snapshot(diagram, backupNote(target.versionNumber()), caller);
 
             diagram.replaceContent(target.data(), caller.userId(), Instant.now(clock));
             Diagram restored = diagramRepository.save(diagram);
-            return new RestoreResult(restored, backup);
+            return new RestoreResult(restored, DiagramVersionSummary.from(backup));
         });
         if (featureFlags.readCache()) {
             diagramCache.evict(diagramId);
@@ -134,10 +152,27 @@ public class DiagramVersionService {
     }
 
     private DiagramVersion snapshot(Diagram diagram, String note, Caller caller) {
-        int nextNumber = versionRepository.maxVersionNumber(diagram.getId()) + 1;
-        DiagramVersion version = new DiagramVersion(UUID.randomUUID(), diagram.getId(), nextNumber,
-                diagram.getData(), note, caller.userId(), Instant.now(clock));
+        DiagramVersion version = new DiagramVersion(UUID.randomUUID(), diagram.getId(),
+                nextVersionNumber(diagram.getId()), diagram.getData(), note, caller.userId(), Instant.now(clock));
         return versionRepository.save(version);
+    }
+
+    private void checkExpectedVersion(UUID diagramId, Integer expectedVersion, Integer currentVersion) {
+        if (expectedVersion != null && !expectedVersion.equals(currentVersion)) {
+            throw new OptimisticLockConflictException(diagramId, expectedVersion, currentVersion);
+        }
+    }
+
+    private int nextVersionNumber(UUID diagramId) {
+        return versionRepository.maxVersionNumber(diagramId) + 1;
+    }
+
+    private Instant nowMicros() {
+        return Instant.now(clock).truncatedTo(ChronoUnit.MICROS);
+    }
+
+    private static String backupNote(int versionNumber) {
+        return "Auto backup before restoring version " + versionNumber;
     }
 
     private DiagramVersion findVersion(UUID diagramId, UUID versionId) {
