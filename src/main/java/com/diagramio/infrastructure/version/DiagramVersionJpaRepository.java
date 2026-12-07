@@ -31,6 +31,15 @@ public interface DiagramVersionJpaRepository extends JpaRepository<DiagramVersio
 
     Optional<DiagramVersionEntity> findByIdAndDiagramId(UUID id, UUID diagramId);
 
+    @Query("""
+            select new com.diagramio.domain.version.DiagramVersionSummary(
+                v.id, v.diagramId, v.versionNumber, v.note, v.createdBy, v.createdAt)
+            from DiagramVersionEntity v
+            where v.id = :id and v.diagramId = :diagramId
+            """)
+    Optional<DiagramVersionSummary> findSummaryByIdAndDiagramId(
+            @Param("id") UUID id, @Param("diagramId") UUID diagramId);
+
     @Query("select coalesce(max(v.versionNumber), 0) from DiagramVersionEntity v where v.diagramId = :diagramId")
     int maxVersionNumber(@Param("diagramId") UUID diagramId);
 

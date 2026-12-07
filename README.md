@@ -128,6 +128,7 @@ Mọi lỗi dùng cùng schema JSON `ErrorResponse`. Ví dụ dưới đây minh
 | 409 | Lệch `version` khi cập nhật hoặc lưu phiên bản; email hay username đã tồn tại |
 | 413 | Toàn bộ request body JSON thuộc phạm vi bộ lọc `/api/v1/**` vượt trần HTTP đã cấu hình, mặc định 3 MiB. Bộ lọc kiểm tra trước khi Jackson parse JSON. |
 | 415 | Sai `Content-Type` (API nhận `application/json`) |
+| 429 | Vượt ngưỡng tần suất trên các endpoint xác thực công khai (`/auth/login`, `/register`, `/refresh-token`) khi bật `FEATURE_RATE_LIMITING=true` (kèm header `Retry-After`) |
 | 503 | `/health` khi mất kết nối CSDL |
 
 ## 5. Cách chạy
@@ -138,17 +139,18 @@ Chạy toàn bộ bằng Docker:
 
 ```bash
 cp .env.example .env            # đổi mật khẩu, JWT_SECRET, cổng nếu cần
-docker compose up -d --build    # build image app, chạy PostgreSQL và app
+docker compose up -d --build    # build image app, chạy PostgreSQL, Redis, 2 app replicas và Nginx Gateway
 ```
 
-App chạy ở `http://localhost:8080` khi đặt `APP_PORT=8080` (mặc định mở dải `8080-8089` để nhân bản bằng `docker compose up -d --scale app=2`). Flyway tự tạo bảng và tài khoản mẫu `uet@gmail.com` / `uet123456` ở lần chạy đầu. Container app có healthcheck gọi `/actuator/health/readiness` và hỗ trợ graceful shutdown (`SHUTDOWN_TIMEOUT=30s`).
+Nginx API Gateway nhận toàn bộ lưu lượng tại `http://localhost:8080` (đổi bằng `APP_PORT`) và cân bằng tải sang 2 bản `app` (hoặc tùy chỉnh bằng `--scale app=N`). Trong cấu hình chuẩn, PostgreSQL, Redis và các bản `app` chỉ giao tiếp trong mạng Docker nội bộ (Gatekeeper) — không mở cổng ra host ngoài. Flyway tự tạo bảng và tài khoản mẫu `uet@gmail.com` / `uet123456` ở lần chạy đầu.
 
-Chạy app từ IDE khi đang phát triển: chạy riêng CSDL bằng `docker compose up -d postgres`, rồi chạy `DiagramioApplication` (hoặc `./mvnw spring-boot:run`). App tự đọc file `.env`, nên `SPRING_DATASOURCE_URL` phải trỏ đúng cổng `POSTGRES_PORT`. Hai cách chạy dùng chung cổng 8080, không chạy cùng lúc.
+Chạy app từ IDE khi đang phát triển: mở riêng cổng DB/Redis bằng override dev `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres redis`, rồi chạy `DiagramioApplication` (hoặc `./mvnw spring-boot:run`). App tự đọc file `.env`, nên `SPRING_DATASOURCE_URL` phải trỏ đúng cổng `POSTGRES_PORT`. Hai cách chạy dùng chung cổng 8080, không chạy cùng lúc.
 
 | Biến trong `.env` | Ý nghĩa |
 |---|---|
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Tài khoản và tên CSDL; mật khẩu chỉ có tác dụng ở lần đầu tạo volume |
-| `POSTGRES_PORT`, `APP_PORT` | Cổng mở ra máy cho CSDL và app (`8080` hoặc dải `8080-8089` khi `--scale app=N`) |
+| `POSTGRES_PORT`, `REDIS_PORT` | Cổng mở ra máy cho DB/Redis khi dùng `docker-compose.dev.yml` để chạy app từ IDE |
+| `APP_PORT` | Cổng ngoài của Nginx API Gateway (mặc định `8080`) |
 | `SHUTDOWN_TIMEOUT`, `HIKARI_*`, `JAVA_OPTS` | Timeout graceful shutdown (`30s`), kích thước pool HikariCP (mặc định max `15`/replica: `3 * 15 = 45 < 100`), và cờ JVM container |
 | `SPRING_DATASOURCE_*` | Kết nối CSDL khi chạy app từ IDE |
 | `JWT_SECRET` | Khóa ký JWT, ít nhất 32 ký tự; bắt buộc đổi khi triển khai thật |
@@ -161,7 +163,7 @@ Khi triển khai, đặt `CORS_ALLOWED_ORIGINS` thành danh sách origin thực 
 
 Trần HTTP tính cả các trường bao quanh `data`, khoảng trắng và ký tự escape. Domain kiểm tra riêng trường `data` của sơ đồ ở 2 MiB (`2097152` byte UTF-8). Body vượt trần HTTP nhận `413` khi tới bộ lọc. Với body trong trần HTTP, `data` vượt 2 MiB hoặc JSON sai cú pháp hay quá sâu nhận `400`. Endpoint yêu cầu xác thực có thể trả `401` trước khi bộ lọc kích thước chạy.
 
-Chọn trần phù hợp với ngân sách bộ nhớ của mỗi replica. Trần cao làm tăng lượng dữ liệu có thể được giữ trong bộ nhớ cho mỗi request, nhất là khi nhiều client upload đồng thời. [ADR-0015](docs/adr/0015-http-request-body-limits.md)
+Chọn trần phù hợp với ngân sách bộ nhớ của mỗi replica. Trần cao làm tăng lượng dữ liệu có thể được giữ trong bộ nhớ cho mỗi request, nhất là khi nhiều client upload đồng thời. [ADR-0018](docs/adr/0018-http-request-body-limits.md)
 
 Thử nhanh bằng `curl`:
 

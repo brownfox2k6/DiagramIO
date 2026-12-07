@@ -3,6 +3,8 @@ package com.diagramio.domain.version;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -19,6 +21,7 @@ import com.diagramio.domain.diagram.Diagram;
 import com.diagramio.domain.diagram.DiagramData;
 import com.diagramio.domain.diagram.DiagramRepository;
 import com.diagramio.domain.diagram.DiagramType;
+import com.diagramio.domain.diagram.DiagramWriteMetadata;
 import com.diagramio.domain.exception.ForbiddenException;
 import com.diagramio.domain.exception.InvalidInputException;
 import com.diagramio.domain.exception.NotFoundException;
@@ -227,7 +230,7 @@ class DiagramVersionServiceTest {
         assertThat(result.diagram().getVersion()).isEqualTo(5);
         assertThat(result.diagram().getUpdatedAt()).isEqualTo(NOW);
         assertThat(result.diagram().getUpdatedBy()).isEqualTo(ownerId);
-        assertThat(result.backup()).isEqualTo(backup.getValue());
+        assertThat(result.backup()).isEqualTo(DiagramVersionSummary.from(backup.getValue()));
     }
 
     @Test
@@ -272,7 +275,7 @@ class DiagramVersionServiceTest {
             java.util.function.Supplier<?> supplier = inv.getArgument(0);
             return supplier.get();
         });
-        FeatureFlags readCacheFlags = new FeatureFlags(false, true, false, false, false, false, false);
+        FeatureFlags readCacheFlags = new FeatureFlags(false, true, false, false, false, false, false, false);
         DiagramVersionService cachedService = new DiagramVersionService(
                 diagramRepository, versionRepository, spyTx,
                 Clock.fixed(NOW, ZoneOffset.UTC), readCacheFlags, diagramCache);
@@ -292,6 +295,93 @@ class DiagramVersionServiceTest {
         InOrder order = inOrder(spyTx, diagramCache);
         order.verify(spyTx).inTransaction(any());
         order.verify(diagramCache).evict(diagramId);
+    }
+
+    // ---------- writeOptimization ----------
+
+    @Test
+    void createVersion_withWriteOptimization_copiesInDbWithoutReadingDiagramData() {
+        DiagramWriteMetadata metadata = DiagramWriteMetadata.from(diagram);
+        when(diagramRepository.findWriteMetadataById(diagramId)).thenReturn(Optional.of(metadata));
+        when(versionRepository.maxVersionNumber(diagramId)).thenReturn(4);
+        when(versionRepository.copySnapshotFromDiagram(any(), eq(diagramId), eq(5), eq("v5"), eq(ownerId), eq(NOW)))
+                .thenAnswer(inv -> new DiagramVersion(
+                        inv.getArgument(0), diagramId, 5, CURRENT_DATA, "v5", ownerId, NOW));
+
+        DiagramVersionService optService = new DiagramVersionService(
+                diagramRepository, versionRepository, inlineTransaction,
+                Clock.fixed(NOW, ZoneOffset.UTC),
+                new FeatureFlags(false, false, false, false, false, false, false, true));
+
+        DiagramVersion created = optService.createVersion(diagramId, "v5", 5, Caller.user(ownerId));
+
+        assertThat(created.versionNumber()).isEqualTo(5);
+        assertThat(created.data()).isEqualTo(CURRENT_DATA);
+        InOrder order = inOrder(versionRepository, diagramRepository);
+        order.verify(versionRepository).lockDiagram(diagramId);
+        order.verify(diagramRepository).findWriteMetadataById(diagramId);
+        order.verify(versionRepository).maxVersionNumber(diagramId);
+        order.verify(versionRepository).copySnapshotFromDiagram(any(), eq(diagramId), eq(5), eq("v5"), eq(ownerId), eq(NOW));
+        verify(diagramRepository, never()).findById(any());
+        verify(versionRepository, never()).save(any());
+
+        assertThatThrownBy(() -> optService.createVersion(diagramId, "stale", 4, Caller.user(ownerId)))
+                .isInstanceOf(OptimisticLockConflictException.class);
+    }
+
+    @Test
+    void restore_withWriteOptimization_copiesBackupAndRestoresInDbAndEvictsCacheAfterCommit() {
+        UUID versionId = UUID.randomUUID();
+        DiagramWriteMetadata metadata = DiagramWriteMetadata.from(diagram);
+        DiagramVersionSummary target = new DiagramVersionSummary(
+                versionId, diagramId, 2, "old", ownerId, NOW.minusSeconds(600));
+        Diagram restoredDiagram = new Diagram(
+                diagramId, "Shop ERD", DiagramType.ERD, OLD_DATA, 6, false, ownerId, ownerId,
+                NOW.minusSeconds(3600), NOW);
+        DiagramCache diagramCache = mock(DiagramCache.class);
+        when(diagramRepository.findWriteMetadataById(diagramId)).thenReturn(Optional.of(metadata));
+        when(versionRepository.findSummaryByIdAndDiagramId(versionId, diagramId)).thenReturn(Optional.of(target));
+        when(versionRepository.maxVersionNumber(diagramId)).thenReturn(7);
+        when(versionRepository.copyBackupFromDiagram(
+                any(), eq(diagramId), eq(8), eq("Auto backup before restoring version 2"), eq(ownerId), eq(NOW)))
+                .thenAnswer(inv -> new DiagramVersionSummary(
+                        inv.getArgument(0), diagramId, 8, "Auto backup before restoring version 2", ownerId, NOW));
+        when(versionRepository.restoreDiagramFromVersion(diagramId, versionId, ownerId, NOW))
+                .thenReturn(restoredDiagram);
+
+        DiagramVersionService optService = new DiagramVersionService(
+                diagramRepository, versionRepository, inlineTransaction,
+                Clock.fixed(NOW, ZoneOffset.UTC),
+                new FeatureFlags(false, true, false, false, false, false, false, true),
+                diagramCache);
+
+        RestoreResult result = optService.restore(diagramId, versionId, Caller.user(ownerId));
+
+        assertThat(result.diagram()).isEqualTo(restoredDiagram);
+        assertThat(result.backup().versionNumber()).isEqualTo(8);
+        assertThat(result.backup().note()).isEqualTo("Auto backup before restoring version 2");
+
+        InOrder order = inOrder(versionRepository, diagramRepository, diagramCache);
+        order.verify(versionRepository).lockDiagram(diagramId);
+        order.verify(diagramRepository).findWriteMetadataById(diagramId);
+        order.verify(versionRepository).findSummaryByIdAndDiagramId(versionId, diagramId);
+        order.verify(versionRepository).maxVersionNumber(diagramId);
+        order.verify(versionRepository).copyBackupFromDiagram(
+                any(), eq(diagramId), eq(8), eq("Auto backup before restoring version 2"), eq(ownerId), eq(NOW));
+        order.verify(versionRepository).restoreDiagramFromVersion(diagramId, versionId, ownerId, NOW);
+        order.verify(diagramCache).evict(diagramId);
+
+        verify(diagramRepository, never()).findById(any());
+        verify(versionRepository, never()).findByIdAndDiagramId(any(), any());
+        verify(versionRepository, never()).save(any());
+        verify(diagramRepository, never()).save(any());
+
+        UUID missingVersionId = UUID.randomUUID();
+        when(versionRepository.findSummaryByIdAndDiagramId(missingVersionId, diagramId)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> optService.restore(diagramId, missingVersionId, Caller.user(ownerId)))
+                .isInstanceOf(NotFoundException.class);
+        verify(versionRepository, never()).copyBackupFromDiagram(
+                any(), any(), anyInt(), eq("Auto backup before restoring version 0"), any(), any());
     }
 
     private DiagramVersion version(UUID id, int number, DiagramData data) {

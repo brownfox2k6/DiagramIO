@@ -1,4 +1,4 @@
-# ADR-0015: Giới hạn HTTP request body và cấu trúc JSON
+# ADR-0018: Giới hạn HTTP request body và cấu trúc JSON
 
 - **Trạng thái:** Proposed
 - **Ngày:** 2026-12-08
@@ -57,9 +57,10 @@ Baseline `C0` không ghi nhận `413` trong 12 lượt S1–S4. Kết quả đó
 - **Unit và kiến trúc.** `BoundedRequestBodyReaderTest`, `ReplayableRequestBodyWrapperTest`, `RequestSizeLimitFilterTest`, `JacksonReadConstraintsConfigTest`, `DiagramDataTest` và `ArchitectureTest` kiểm tra đọc theo byte, replay, nhận diện JSON, giới hạn mapper, invariant Domain và ranh giới tầng.
 - **HTTP E2E.** `RequestBodyLimitE2eTest` và `RequestBodyLimitCrossCuttingE2eTest` chạy trên Embedded Tomcat với PostgreSQL Testcontainers. Các ca bao phủ fixed-length, chunked, biên 2 MiB và 3 MiB, override 256 KiB, JSON sâu hoặc sai cú pháp, `ErrorResponse`, CORS, Security và Gzip.
 - **Các lần kiểm thử trước.** Full regression trước hai thay đổi cuối đạt 829/829. Lần chạy sau thay đổi filter đạt 62/62. Lần chạy sau thay đổi Jackson đạt 32/32. Cả ba lần có 0 failures, 0 errors và 0 skipped. `CrossCuttingE2eTest` đạt 23/23 trong lần kiểm chứng riêng. Các lần chạy có ca trùng nhau nên số lượt được ghi riêng.
-- **Full regression cuối.** `.\mvnw.cmd test` đạt 838/838, với 0 failures, 0 errors và 0 skipped. Maven báo `BUILD SUCCESS` sau 02:52, kết thúc lúc `2026-12-08T01:51:20+07:00`.
+- **Full regression trước tích hợp main.** `.\mvnw.cmd test` đạt 838/838, với 0 failures, 0 errors và 0 skipped. Maven báo `BUILD SUCCESS` sau 02:52, kết thúc lúc `2026-12-08T01:51:20+07:00`.
+- **Full regression sau tích hợp main.** 872 test, 0 failures, 0 errors và 0 skipped. Maven báo `BUILD SUCCESS` sau 04:03 phút, kết thúc lúc `2026-12-08T02:36:43+07:00`.
 - **Docker Compose.** `docker compose config --quiet` thành công. Cấu hình truyền `3145728` byte theo mặc định và `262144` byte khi ghi đè. Ứng dụng khởi động thành công qua Compose, và app, PostgreSQL, Redis đều báo `healthy`.
-- **OpenAPI.** Xuất thành công từ app chạy qua Compose. Bản xuất có đúng 10 response HTTP `413` dùng schema `ErrorResponse`. Bản xuất cũng đồng bộ `DiagramVersionResponse` với DTO hiện tại, sửa sai lệch tài liệu đã tồn tại từ merge `5083cf4`, trước Issue #22. [OpenAPI](../openapi.yaml)
+- **OpenAPI.** Lần kiểm chứng trước tích hợp xuất thành công tài liệu từ app chạy qua Compose và xác nhận 10 response HTTP `413` dùng schema `ErrorResponse`. [OpenAPI](../openapi.yaml)
 - **Kiểm chứng tải còn mở.** Chưa có kết quả benchmark tải cho guardrail này hoặc số đo heap và servlet thread dưới tải đồng thời gần trần hay upload chậm.
 
 ### Các quyết định đang mở

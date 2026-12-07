@@ -9,10 +9,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-root}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secretpassword}
       POSTGRES_DB: ${POSTGRES_DB:-diagram_app}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    expose:
+      - "5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-root} -d ${POSTGRES_DB:-diagram_app}"]
       interval: 10s
@@ -26,8 +26,8 @@ services:
     container_name: diagramio_redis
     restart: unless-stopped
     command: ["redis-server", "--maxmemory", "${REDIS_MAXMEMORY:-128mb}", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
+    expose:
+      - "6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -41,6 +41,8 @@ services:
     image: diagramio-app
     restart: unless-stopped
     stop_grace_period: 35s
+    deploy:
+      replicas: 2
     depends_on:
       postgres:
         condition: service_healthy
@@ -56,6 +58,8 @@ services:
       REDIS_TIMEOUT: ${REDIS_TIMEOUT:-150ms}
       DIAGRAMIO_CACHE_DIAGRAM_TTL_SECONDS: ${DIAGRAMIO_CACHE_DIAGRAM_TTL_SECONDS:-300}
       DIAGRAMIO_CACHE_SHARE_TOKEN_TTL_SECONDS: ${DIAGRAMIO_CACHE_SHARE_TOKEN_TTL_SECONDS:-300}
+      RATE_LIMIT_AUTH_CAPACITY: ${RATE_LIMIT_AUTH_CAPACITY:-20}
+      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-please-change-it-32chars}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS-http://localhost:3000,http://localhost:5173}
       DIAGRAMIO_MAX_REQUEST_BODY_BYTES: ${DIAGRAMIO_MAX_REQUEST_BODY_BYTES:-3145728}
@@ -68,6 +72,7 @@ services:
       GZIP_MIN_RESPONSE_SIZE: ${GZIP_MIN_RESPONSE_SIZE:-2048B}
       DIAGRAMIO_FEATURES_RATE_LIMITING: ${DIAGRAMIO_FEATURES_RATE_LIMITING:-${FEATURE_RATE_LIMITING:-false}}
       DIAGRAMIO_FEATURES_BCRYPT_BULKHEAD: ${DIAGRAMIO_FEATURES_BCRYPT_BULKHEAD:-${FEATURE_BCRYPT_BULKHEAD:-false}}
+      DIAGRAMIO_FEATURES_WRITE_OPTIMIZATION: ${DIAGRAMIO_FEATURES_WRITE_OPTIMIZATION:-${FEATURE_WRITE_OPTIMIZATION:-false}}
       SHUTDOWN_TIMEOUT: ${SHUTDOWN_TIMEOUT:-30s}
       HIKARI_MAX_POOL_SIZE: ${HIKARI_MAX_POOL_SIZE:-15}
       HIKARI_MIN_IDLE: ${HIKARI_MIN_IDLE:-5}
@@ -77,15 +82,32 @@ services:
       JAVA_OPTS: ${JAVA_OPTS:-}
     expose:
       - "8080"
-    ports:
-      # Dải cổng mặc định cho phép chạy --scale app=N; dev 1 bản sao có thể đặt APP_PORT=8080
-      - "${APP_PORT:-8080-8089}:8080"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
+    networks:
+      - diagramio
+
+  gateway:
+    image: nginx:1.27-alpine
+    container_name: diagramio_gateway
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/api/v1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     networks:
       - diagramio
 

@@ -15,6 +15,7 @@ import com.diagramio.domain.diagram.DiagramData;
 import com.diagramio.domain.diagram.DiagramMetadata;
 import com.diagramio.domain.diagram.DiagramRepository;
 import com.diagramio.domain.diagram.DiagramType;
+import com.diagramio.domain.diagram.DiagramWriteMetadata;
 import com.diagramio.domain.exception.DiagramNotFoundException;
 import com.diagramio.domain.exception.ForbiddenException;
 import com.diagramio.domain.exception.UnauthorizedException;
@@ -29,7 +30,7 @@ class DiagramAccessTest {
     private final DiagramAccess access = new DiagramAccess(repository, FeatureFlags.allDisabled());
     private final DiagramRepository metadataRepository = mock(DiagramRepository.class);
     private final DiagramAccess projectedAccess = new DiagramAccess(metadataRepository,
-            new FeatureFlags(true, false, false, false, false, false, false));
+            new FeatureFlags(true, false, false, false, false, false, false, false));
 
     private final UUID ownerId = UUID.randomUUID();
     private final UUID diagramId = UUID.randomUUID();
@@ -131,6 +132,23 @@ class DiagramAccessTest {
                 .hasMessage(Permission.EDIT.deniedMessage());
         assertThatThrownBy(() -> projectedAccess.requireAccess(diagramId, viewLink, Permission.EDIT))
                 .hasMessage(Permission.EDIT.deniedMessage());
+    }
+
+    @Test
+    void requireWriteMetadataEvaluatesPermissionsWithoutLoadingFullDiagram() {
+        DiagramWriteMetadata metadata = DiagramWriteMetadata.from(diagram);
+        when(metadataRepository.findWriteMetadataById(diagramId)).thenReturn(Optional.of(metadata));
+
+        assertThat(projectedAccess.requireWriteMetadata(diagramId, owner, Permission.EDIT)).isEqualTo(metadata);
+        assertThat(projectedAccess.permits(metadata, owner, Permission.MANAGE)).isTrue();
+        assertThat(projectedAccess.permits(metadata, editLink, Permission.MANAGE)).isFalse();
+        assertThatThrownBy(() -> projectedAccess.requireWriteMetadata(diagramId, viewLink, Permission.EDIT))
+                .isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> projectedAccess.requireWriteMetadata(diagramId, anonymous, Permission.EDIT))
+                .isInstanceOf(UnauthorizedException.class);
+        assertThatThrownBy(() -> projectedAccess.requireWriteMetadata(UUID.randomUUID(), owner, Permission.EDIT))
+                .isInstanceOf(DiagramNotFoundException.class);
+        verify(metadataRepository, never()).findById(any());
     }
 
     private void assertGranted(Caller caller, Permission... permissions) {

@@ -67,6 +67,20 @@ paths:
           description: "Payload Too Large. Kích thước toàn bộ HTTP request body vư\
             ợt giới hạn cấu hình `diagramio.security.max-request-body-bytes` (mặc\
             \ định 3 MiB, tương đương 3145728 byte)."
+        "429":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)
+          headers:
+            Retry-After:
+              description: Số giây tối thiểu cần chờ trước khi thử lại
+              schema:
+                format: int64
+                minimum: 1
+                type: integer
+              style: simple
       security: []
       summary: "Đăng nhập bằng email/mật khẩu, cấp access token và refresh token"
       tags:
@@ -144,6 +158,20 @@ paths:
           description: "Payload Too Large. Kích thước toàn bộ HTTP request body vư\
             ợt giới hạn cấu hình `diagramio.security.max-request-body-bytes` (mặc\
             \ định 3 MiB, tương đương 3145728 byte)."
+        "429":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)
+          headers:
+            Retry-After:
+              description: Số giây tối thiểu cần chờ trước khi thử lại
+              schema:
+                format: int64
+                minimum: 1
+                type: integer
+              style: simple
       security: []
       summary: Đổi refresh token lấy cặp token mới (token cũ bị thu hồi)
       tags:
@@ -185,6 +213,20 @@ paths:
           description: "Payload Too Large. Kích thước toàn bộ HTTP request body vư\
             ợt giới hạn cấu hình `diagramio.security.max-request-body-bytes` (mặc\
             \ định 3 MiB, tương đương 3145728 byte)."
+        "429":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)
+          headers:
+            Retry-After:
+              description: Số giây tối thiểu cần chờ trước khi thử lại
+              schema:
+                format: int64
+                minimum: 1
+                type: integer
+              style: simple
       security: []
       summary: Đăng ký tài khoản mới
       tags:
@@ -1220,8 +1262,9 @@ components:
             edges: []
         diagramId:
           type: string
-          format: uuid
-        id:
+          maxLength: 255
+          minLength: 1
+        diagramType:
           type: string
           format: uuid
         note:

@@ -228,7 +228,7 @@ class ShareServiceTest {
 
         DiagramCache diagramCache = mock(DiagramCache.class);
         Duration ttl = Duration.ofMinutes(5);
-        FeatureFlags readCacheFlags = new FeatureFlags(false, true, false, false, false, false, false);
+        FeatureFlags readCacheFlags = new FeatureFlags(false, true, false, false, false, false, false, false);
         ShareService cachedShareService = new ShareService(
                 shareRepository, diagramRepository, readCacheFlags, diagramCache, ttl);
 
@@ -372,6 +372,6 @@ class ShareServiceTest {
     }
 
     private static FeatureFlags shareTokenCacheEnabledFlags() {
-        return new FeatureFlags(false, false, true, false, false, false, false);
+        return new FeatureFlags(false, false, true, false, false, false, false, false);
     }
 }

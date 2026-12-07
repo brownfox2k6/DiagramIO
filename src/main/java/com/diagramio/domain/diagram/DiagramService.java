@@ -10,6 +10,7 @@ import com.diagramio.domain.exception.InvalidInputException;
 import com.diagramio.domain.exception.OptimisticLockConflictException;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -78,12 +79,11 @@ public class DiagramService {
         if (id == null) {
             throw new InvalidInputException("Diagram id is required");
         }
-        Diagram current = access.require(id, caller, Permission.EDIT);
-        checkVersion(id, requestVersion, current.getVersion());
-        requireType(diagramType);
-        if (data == null) {
-            throw new InvalidInputException("data must be valid JSON");
+        if (featureFlags.writeOptimization()) {
+            return updateDiagramOptimized(id, title, diagramType, data, isPublic, caller, requestVersion);
         }
+        Diagram current = access.require(id, caller, Permission.EDIT);
+        validateUpdateInputs(id, requestVersion, current.getVersion(), diagramType, data);
 
         Instant now = Instant.now();
         current.updateMetadata(title, diagramType, caller.userId(), now);
@@ -93,10 +93,60 @@ public class DiagramService {
             current.setPublic(isPublic);
         }
         Diagram saved = repository.save(current);
+        evictReadCache(id);
+        return saved;
+    }
+
+    private Diagram updateDiagramOptimized(
+            UUID id,
+            String title,
+            DiagramType diagramType,
+            DiagramData data,
+            boolean isPublic,
+            Caller caller,
+            Integer requestVersion) {
+        DiagramWriteMetadata current = access.requireWriteMetadata(id, caller, Permission.EDIT);
+        validateUpdateInputs(id, requestVersion, current.version(), diagramType, data);
+
+        boolean effectivePublic = access.permits(current, caller, Permission.MANAGE)
+                ? isPublic
+                : current.isPublic();
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        int updatedRows = repository.updateIfVersionMatches(
+                id, title, diagramType, data, effectivePublic, caller.userId(), now, requestVersion);
+        if (updatedRows == 0) {
+            Integer latestVersion = repository.findWriteMetadataById(id)
+                    .map(DiagramWriteMetadata::version)
+                    .orElse(null);
+            throw new OptimisticLockConflictException(id, requestVersion, latestVersion);
+        }
+        evictReadCache(id);
+        return new Diagram(
+                id,
+                title,
+                diagramType,
+                data,
+                requestVersion + 1,
+                effectivePublic,
+                current.ownerId(),
+                caller.userId(),
+                current.createdAt(),
+                now);
+    }
+
+    private void validateUpdateInputs(
+            UUID id, Integer requestVersion, Integer currentVersion, DiagramType diagramType, DiagramData data) {
+        checkVersion(id, requestVersion, currentVersion);
+        requireType(diagramType);
+        if (data == null) {
+            throw new InvalidInputException("data must be valid JSON");
+        }
+    }
+
+    private void evictReadCache(UUID id) {
         if (featureFlags.readCache()) {
             diagramCache.evict(id);
         }
-        return saved;
     }
 
     public void deleteDiagram(UUID id, Caller caller) {

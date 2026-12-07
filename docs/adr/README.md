@@ -41,13 +41,16 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 | [ADR-0012](0012-http-etag-conditional-requests.md) | Hỗ trợ HTTP Conditional Request (`ETag` / `If-None-Match` -> `304 Not Modified`) | Proposed | `#15` (`QAS-PERF-03`, `ASR-03`) |
 | [ADR-0013](0013-http-gzip-compression.md) | Nén phản hồi HTTP JSON bằng Gzip | Proposed | `#16` (`QAS-PERF-03`, `ASR-03`) |
 | [ADR-0014](0014-bcrypt-password-utf8-byte-limit.md) | Giới hạn mật khẩu BCrypt theo byte UTF-8 | Proposed | `#25` (`QAS-SEC-02`, `ASR-04`) |
-| [ADR-0015](0015-http-request-body-limits.md) | Giới hạn HTTP request body và cấu trúc JSON | Proposed | `#22` (`QAS-SEC-02`, `ASR-04`) |
+| [ADR-0015](0015-nginx-api-gateway-routing-offloading-gatekeeper.md) | Triển khai API Gateway Nginx (Routing, Offloading, Gatekeeper) & Failover | Proposed | `#18` (`QAS-AVAIL-01`, `QAS-SCALE-01`, `ASR-05`) |
+| [ADR-0016](0016-postgresql-write-path-optimization.md) | Tối ưu đường ghi PUT, Snapshot & Restore bằng Conditional UPDATE và chép JSONB nội bộ PostgreSQL | Proposed | `#29` (`QAS-PERF-01`, `ASR-01`) |
+| [ADR-0017](0017-redis-distributed-auth-rate-limiting.md) | Giới hạn tần suất phân tán trên Redis cho các endpoint xác thực công khai | Proposed | `#19` (`QAS-SEC-01`, `ASR-04`) |
+| [ADR-0018](0018-http-request-body-limits.md) | Giới hạn HTTP request body và cấu trúc JSON | Proposed | `#22` (`QAS-SEC-02`, `ASR-04`) |
 
 ---
 
 ## 3. Quy hoạch ADR dự kiến cho các Track Phase 2
 
-Các thành viên tiếp tục đánh số tăng dần từ `ADR-0015` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
+Các thành viên tiếp tục đánh số tăng dần từ `ADR-0019` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
 
 | Nhóm / Track | Chủ đề ADR dự kiến | Ticket liên quan |
 |---|---|---|

@@ -92,6 +92,9 @@ diagramio:
   security:
     # Giới hạn toàn bộ HTTP request body, riêng với giới hạn data 2 MiB của Domain.
     max-request-body-bytes: ${DIAGRAMIO_MAX_REQUEST_BODY_BYTES:3145728}
+    rate-limit:
+      auth-capacity: ${RATE_LIMIT_AUTH_CAPACITY:20}
+      window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
   # Cờ bật/tắt từng chiến thuật Phase 2 (mặc định tắt để tái hiện baseline C0 khi đo ablation)
   # Ghi đè bằng DIAGRAMIO_FEATURES_<FLAG>=true hoặc FEATURE_<FLAG>=true
   features:
@@ -102,3 +105,4 @@ diagramio:
     gzip: ${FEATURE_GZIP:false}
     rate-limiting: ${FEATURE_RATE_LIMITING:false}
     bcrypt-bulkhead: ${FEATURE_BCRYPT_BULKHEAD:false}
+    write-optimization: ${FEATURE_WRITE_OPTIMIZATION:false}

@@ -12,7 +12,8 @@ public record FeatureProperties(
         boolean etag,
         boolean gzip,
         boolean rateLimiting,
-        boolean bcryptBulkhead) {
+        boolean bcryptBulkhead,
+        boolean writeOptimization) {
 
     /** Chuyển cấu hình Spring sang đối tượng thuần Java của tầng domain. */
     public FeatureFlags toDomain() {
@@ -23,6 +24,7 @@ public record FeatureProperties(
                 etag,
                 gzip,
                 rateLimiting,
-                bcryptBulkhead);
+                bcryptBulkhead,
+                writeOptimization);
     }
 }
