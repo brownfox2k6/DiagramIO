@@ -41,7 +41,8 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Đăng ký tài khoản mới")
     @ApiResponse(responseCode = "201", description = "Đã tạo tài khoản")
-    @ApiResponse(responseCode = "400", description = "Thiếu trường, email sai định dạng, mật khẩu ngoài 8-72 ký tự",
+    @ApiResponse(responseCode = "400", description = "Dữ liệu đăng ký không hợp lệ, gồm mật khẩu vượt 72 byte UTF-8. "
+            + "Thông báo lỗi giới hạn byte là `password: must be at most 72 UTF-8 bytes`.",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "409", description = "Email hoặc username đã tồn tại",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
@@ -53,9 +54,10 @@ public class AuthController {
     @SecurityRequirements
     @Operation(summary = "Đăng nhập bằng email/mật khẩu, cấp access token và refresh token")
     @ApiResponse(responseCode = "200", description = "Cặp access token và refresh token")
-    @ApiResponse(responseCode = "400", description = "Thiếu email hoặc mật khẩu",
+    @ApiResponse(responseCode = "400", description = "Dữ liệu đăng nhập không hợp lệ, gồm mật khẩu vượt 72 byte UTF-8. "
+            + "Thông báo lỗi giới hạn byte là `password: must be at most 72 UTF-8 bytes`.",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "401", description = "Sai email hoặc mật khẩu",
+    @ApiResponse(responseCode = "401", description = "Sai email hoặc mật khẩu sau khi dữ liệu yêu cầu đã qua kiểm tra",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public TokenResponse login(@Valid @RequestBody LoginRequest request) {
         return TokenResponse.from(authService.login(request.email(), request.password()));

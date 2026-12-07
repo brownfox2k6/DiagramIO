@@ -1,8 +1,11 @@
 package com.diagramio.api.auth;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -19,10 +22,17 @@ import com.diagramio.domain.exception.UnauthorizedException;
 import com.diagramio.domain.user.User;
 import com.diagramio.domain.share.ShareService;
 import com.diagramio.infrastructure.security.JwtTokenProvider;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -30,6 +40,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
@@ -43,6 +54,9 @@ class AuthControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @MockitoBean
     private AuthService authService;
@@ -88,6 +102,61 @@ class AuthControllerTest {
     }
 
     @Test
+    void registerKeepsMinimumOfEightUtf16Units() throws Exception {
+        String path = "/api/v1/auth/register";
+        // Each emoji occupies two UTF-16 units. These values have seven and eight units.
+        String tooShort = "\uD83D\uDE00".repeat(3) + "a";
+        String minimum = "\uD83D\uDE00".repeat(4);
+        assertThat(tooShort.length()).isEqualTo(7);
+        assertThat(minimum.length()).isEqualTo(8);
+
+        mockMvc.perform(authRequest(path, authBody(path).put("password", tooShort)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("password: ")));
+        verifyNoInteractions(authService);
+
+        when(authService.register(USER.username(), USER.email(), minimum)).thenReturn(USER);
+        mockMvc.perform(authRequest(path, authBody(path).put("password", minimum)))
+                .andExpect(status().isCreated());
+        verify(authService).register(USER.username(), USER.email(), minimum);
+    }
+
+    @ParameterizedTest(name = "{0}, {1}")
+    @MethodSource("absentOrBlankPasswords")
+    void registerAndLoginRejectAbsentOrBlankPassword(String path, String scenario, String jsonValue) throws Exception {
+        ObjectNode body = authBody(path);
+        if (jsonValue != null) {
+            body.set("password", objectMapper.readTree(jsonValue));
+        }
+
+        mockMvc.perform(authRequest(path, body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("password: must not be blank")));
+        verifyNoInteractions(authService);
+    }
+
+    @ParameterizedTest(name = "{0}, {2} UTF-8 bytes ({index})")
+    @MethodSource("oversizedPasswords")
+    void registerAndLoginRejectOversizedPasswordBeforeService(String path, String password, int byteLength)
+            throws Exception {
+        assertThat(password.getBytes(StandardCharsets.UTF_8)).hasSize(byteLength);
+
+        ResultActions response = mockMvc.perform(authRequest(path, authBody(path).put("password", password)));
+
+        response.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.path").value(path))
+                .andExpect(jsonPath("$.message").value("password: must be at most 72 UTF-8 bytes"))
+                .andExpect(result -> {
+                    var error = objectMapper.readTree(result.getResponse().getContentAsByteArray());
+                    assertThat(error.size()).isEqualTo(5);
+                    Instant.parse(error.path("timestamp").asText());
+                });
+        verifyNoInteractions(authService);
+    }
+
+    @Test
     void registerRejectsMissingFields() throws Exception {
         mockMvc.perform(json(post("/api/v1/auth/register"), "{}"))
                 .andExpect(status().isBadRequest());
@@ -129,6 +198,7 @@ class AuthControllerTest {
         mockMvc.perform(json(post("/api/v1/auth/login"), "{\"email\":\"uet@gmail.com\",\"password\":\"wrong\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Invalid email or password"));
+        verify(authService).login("uet@gmail.com", "wrong");
     }
 
     @Test
@@ -187,6 +257,33 @@ class AuthControllerTest {
                 .andExpect(status().isUnauthorized());
 
         verify(authService, never()).logout(any(), any());
+    }
+
+    private static Stream<Arguments> absentOrBlankPasswords() {
+        return Stream.of("/api/v1/auth/register", "/api/v1/auth/login").flatMap(path -> Stream.of(
+                Arguments.of(path, "missing", null),
+                Arguments.of(path, "null", "null"),
+                Arguments.of(path, "empty", "\"\""),
+                Arguments.of(path, "blank", "\"   \"")));
+    }
+
+    private static Stream<Arguments> oversizedPasswords() {
+        return Stream.of("/api/v1/auth/register", "/api/v1/auth/login").flatMap(path -> Stream.of(
+                Arguments.of(path, "a".repeat(73), 73),
+                Arguments.of(path, "\u1EC7".repeat(24) + "a", 73),
+                Arguments.of(path, "\uD83D\uDE00".repeat(19), 76)));
+    }
+
+    private ObjectNode authBody(String path) {
+        ObjectNode body = objectMapper.createObjectNode().put("email", USER.email());
+        if (path.endsWith("/register")) {
+            body.put("username", USER.username());
+        }
+        return body;
+    }
+
+    private MockHttpServletRequestBuilder authRequest(String path, ObjectNode body) throws Exception {
+        return json(post(path), objectMapper.writeValueAsString(body));
     }
 
     private static MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder request, String body) {
