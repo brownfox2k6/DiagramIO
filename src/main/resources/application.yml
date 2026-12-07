@@ -22,6 +22,10 @@ spring:
 server:
   # Sau proxy/load balancer: dùng X-Forwarded-Host/Proto để ghép đúng địa chỉ bên ngoài (vd. shareUrl)
   forward-headers-strategy: framework
+  compression:
+    enabled: ${diagramio.features.gzip}
+    min-response-size: ${GZIP_MIN_RESPONSE_SIZE:2048B}
+    mime-types: application/json,application/problem+json
 
 management:
   prometheus:
