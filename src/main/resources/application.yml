@@ -84,6 +84,8 @@ jwt:
   refresh-token-days: 7
 
 diagramio:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
   cache:
     diagram-ttl-seconds: ${DIAGRAMIO_CACHE_DIAGRAM_TTL_SECONDS:300}
     share-token-ttl-seconds: ${DIAGRAMIO_CACHE_SHARE_TOKEN_TTL_SECONDS:300}
