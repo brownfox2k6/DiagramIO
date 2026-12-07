@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.diagramio.api.GlobalExceptionHandler;
+import com.diagramio.config.FeatureConfig;
 import com.diagramio.config.SecurityConfig;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.ShareRole;
@@ -47,7 +48,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(DiagramController.class)
-@Import({SecurityConfig.class, GlobalExceptionHandler.class})
+@Import({SecurityConfig.class, GlobalExceptionHandler.class, FeatureConfig.class})
 class DiagramControllerTest {
 
     private static final UUID USER_ID = UUID.randomUUID();
@@ -198,7 +199,7 @@ class DiagramControllerTest {
                 .andExpect(jsonPath("$.data.edges").isArray());
     }
 
-    @ParameterizedTest
+        @ParameterizedTest
     @ValueSource(strings = {"http://localhost:3000", "http://localhost:5173"})
     void defaultOriginPreflightSucceedsWithoutAuthentication(String origin) throws Exception {
         mockMvc.perform(options("/api/v1/diagrams")
@@ -217,6 +218,16 @@ class DiagramControllerTest {
                 .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
     }
 
+    @Test
+    void getByIdOmitsEtagAndReturns200WhenEtagFlagDisabledEvenWithIfNoneMatch() throws Exception {
+        when(diagramService.getDiagramById(DIAGRAM_ID, Caller.anonymous())).thenReturn(diagram());
+
+        mockMvc.perform(get("/api/v1/diagrams/{id}", DIAGRAM_ID)
+                        .header("If-None-Match", "*"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("ETag"))
+                .andExpect(jsonPath("$.id").value(DIAGRAM_ID.toString()));
+    }
     private Diagram diagram() {
         return new Diagram(DIAGRAM_ID, "Orders", DiagramType.ERD, DiagramData.EMPTY, 1,
                 false, USER_ID, USER_ID, null, null);

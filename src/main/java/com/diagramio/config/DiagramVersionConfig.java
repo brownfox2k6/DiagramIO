@@ -2,6 +2,7 @@ package com.diagramio.config;
 
 import com.diagramio.domain.FeatureFlags;
 import com.diagramio.domain.TransactionRunner;
+import com.diagramio.domain.cache.DiagramCache;
 import com.diagramio.domain.diagram.DiagramRepository;
 import com.diagramio.domain.version.DiagramVersionRepository;
 import com.diagramio.domain.version.DiagramVersionService;
@@ -17,7 +18,9 @@ public class DiagramVersionConfig {
                                                        DiagramVersionRepository versionRepository,
                                                        TransactionRunner transactionRunner,
                                                        Clock clock,
-                                                       FeatureFlags featureFlags) {
-        return new DiagramVersionService(diagramRepository, versionRepository, transactionRunner, clock, featureFlags);
+                                                       FeatureFlags featureFlags,
+                                                       DiagramCache diagramCache) {
+        return new DiagramVersionService(diagramRepository, versionRepository, transactionRunner,
+                clock, featureFlags, diagramCache);
     }
 }

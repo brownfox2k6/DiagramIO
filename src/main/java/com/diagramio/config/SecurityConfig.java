@@ -99,6 +99,7 @@ public class SecurityConfig {
             response.setStatus(status.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+            GzipResponseLengthFilter.prepareJsonWrite(response);
             objectMapper.writeValue(response.getOutputStream(), new ErrorResponse(Instant.now(), status.value(),
                     status.getReasonPhrase(), "Authentication required", request.getRequestURI()));
         };

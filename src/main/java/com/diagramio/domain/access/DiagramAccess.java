@@ -52,6 +52,11 @@ public class DiagramAccess {
         return permission.isGrantedTo(caller, DiagramMetadata.from(diagram));
     }
 
+    /** Kiểm tra quyền trên sơ đồ đã nạp từ cache hoặc nguồn khác. */
+    public void check(Diagram diagram, Caller caller, Permission permission) {
+        check(DiagramMetadata.from(diagram), caller, permission);
+    }
+
     private static UUID requireId(UUID diagramId) {
         if (diagramId == null) {
             throw new DiagramNotFoundException("Diagram not found");

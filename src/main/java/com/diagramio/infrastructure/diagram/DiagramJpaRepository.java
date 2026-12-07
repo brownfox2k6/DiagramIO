@@ -31,11 +31,22 @@ public interface DiagramJpaRepository extends JpaRepository<DiagramEntity, UUID>
     Page<DiagramEntity> findByOwnerIdAndDiagramType(
             UUID ownerId, String diagramType, Pageable pageable);
 
+    @Query("""
+            select d from DiagramEntity d
+            where d.ownerId = :ownerId
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
+            """)
     Page<DiagramEntity> findByOwnerIdAndTitleContainingIgnoreCase(
-            UUID ownerId, String title, Pageable pageable);
+            @Param("ownerId") UUID ownerId, @Param("title") String title, Pageable pageable);
 
+    @Query("""
+            select d from DiagramEntity d
+            where d.ownerId = :ownerId
+              and d.diagramType = :diagramType
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
+            """)
     Page<DiagramEntity> findByOwnerIdAndDiagramTypeAndTitleContainingIgnoreCase(
-            UUID ownerId, String diagramType, String title,
+            @Param("ownerId") UUID ownerId, @Param("diagramType") String diagramType, @Param("title") String title,
             Pageable pageable);
 
     Page<DiagramEntity> findByIsPublicTrue(Pageable pageable);
@@ -46,11 +57,69 @@ public interface DiagramJpaRepository extends JpaRepository<DiagramEntity, UUID>
                    d.updatedBy as updatedBy, d.createdAt as createdAt, d.updatedAt as updatedAt
             from DiagramEntity d
             where d.ownerId = :ownerId
-              and (:diagramType is null or d.diagramType = :diagramType)
-              and (:title = '' or lower(d.title) like lower(concat('%', :title, '%')) escape '!')
             order by d.updatedAt desc, d.id desc
             """)
     List<DiagramSummaryProjection> findSummaryPageByOwnerId(
+            @Param("ownerId") UUID ownerId,
+            Pageable pageable);
+
+    @Query("select count(d) from DiagramEntity d where d.ownerId = :ownerId")
+    long countSummariesByOwnerId(@Param("ownerId") UUID ownerId);
+
+    @Query("""
+            select d.id as id, d.title as title, d.diagramType as diagramType,
+                   d.version as version, d.isPublic as isPublic, d.ownerId as ownerId,
+                   d.updatedBy as updatedBy, d.createdAt as createdAt, d.updatedAt as updatedAt
+            from DiagramEntity d
+            where d.ownerId = :ownerId
+              and d.diagramType = :diagramType
+            order by d.updatedAt desc, d.id desc
+            """)
+    List<DiagramSummaryProjection> findSummaryPageByOwnerIdAndDiagramType(
+            @Param("ownerId") UUID ownerId,
+            @Param("diagramType") String diagramType,
+            Pageable pageable);
+
+    @Query("select count(d) from DiagramEntity d where d.ownerId = :ownerId and d.diagramType = :diagramType")
+    long countSummariesByOwnerIdAndDiagramType(
+            @Param("ownerId") UUID ownerId,
+            @Param("diagramType") String diagramType);
+
+    @Query("""
+            select d.id as id, d.title as title, d.diagramType as diagramType,
+                   d.version as version, d.isPublic as isPublic, d.ownerId as ownerId,
+                   d.updatedBy as updatedBy, d.createdAt as createdAt, d.updatedAt as updatedAt
+            from DiagramEntity d
+            where d.ownerId = :ownerId
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
+            order by d.updatedAt desc, d.id desc
+            """)
+    List<DiagramSummaryProjection> findSummaryPageByOwnerIdAndTitle(
+            @Param("ownerId") UUID ownerId,
+            @Param("title") String title,
+            Pageable pageable);
+
+    @Query("""
+            select count(d)
+            from DiagramEntity d
+            where d.ownerId = :ownerId
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
+            """)
+    long countSummariesByOwnerIdAndTitle(
+            @Param("ownerId") UUID ownerId,
+            @Param("title") String title);
+
+    @Query("""
+            select d.id as id, d.title as title, d.diagramType as diagramType,
+                   d.version as version, d.isPublic as isPublic, d.ownerId as ownerId,
+                   d.updatedBy as updatedBy, d.createdAt as createdAt, d.updatedAt as updatedAt
+            from DiagramEntity d
+            where d.ownerId = :ownerId
+              and d.diagramType = :diagramType
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
+            order by d.updatedAt desc, d.id desc
+            """)
+    List<DiagramSummaryProjection> findSummaryPageByOwnerIdAndDiagramTypeAndTitle(
             @Param("ownerId") UUID ownerId,
             @Param("diagramType") String diagramType,
             @Param("title") String title,
@@ -60,10 +129,10 @@ public interface DiagramJpaRepository extends JpaRepository<DiagramEntity, UUID>
             select count(d)
             from DiagramEntity d
             where d.ownerId = :ownerId
-              and (:diagramType is null or d.diagramType = :diagramType)
-              and (:title = '' or lower(d.title) like lower(concat('%', :title, '%')) escape '!')
+              and d.diagramType = :diagramType
+              and lower(d.title) like lower(concat('%', :title, '%')) escape '\\'
             """)
-    long countSummariesByOwnerId(
+    long countSummariesByOwnerIdAndDiagramTypeAndTitle(
             @Param("ownerId") UUID ownerId,
             @Param("diagramType") String diagramType,
             @Param("title") String title);

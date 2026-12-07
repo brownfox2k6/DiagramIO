@@ -7,6 +7,7 @@ import com.diagramio.domain.TransactionRunner;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.access.DiagramAccess;
 import com.diagramio.domain.access.Permission;
+import com.diagramio.domain.cache.DiagramCache;
 import com.diagramio.domain.diagram.Diagram;
 import com.diagramio.domain.diagram.DiagramRepository;
 import com.diagramio.domain.exception.InvalidInputException;
@@ -15,6 +16,7 @@ import com.diagramio.domain.exception.OptimisticLockConflictException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -32,18 +34,29 @@ public class DiagramVersionService {
     private final TransactionRunner transactionRunner;
     private final Clock clock;
     private final FeatureFlags featureFlags;
+    private final DiagramCache diagramCache;
 
     public DiagramVersionService(DiagramRepository diagramRepository,
                                  DiagramVersionRepository versionRepository,
                                  TransactionRunner transactionRunner,
                                  Clock clock,
                                  FeatureFlags featureFlags) {
+        this(diagramRepository, versionRepository, transactionRunner, clock, featureFlags, DiagramCache.NO_OP);
+    }
+
+    public DiagramVersionService(DiagramRepository diagramRepository,
+                                 DiagramVersionRepository versionRepository,
+                                 TransactionRunner transactionRunner,
+                                 Clock clock,
+                                 FeatureFlags featureFlags,
+                                 DiagramCache diagramCache) {
         this.diagramRepository = diagramRepository;
         this.access = new DiagramAccess(diagramRepository, featureFlags);
         this.versionRepository = versionRepository;
         this.transactionRunner = transactionRunner;
         this.clock = clock;
         this.featureFlags = featureFlags;
+        this.diagramCache = Objects.requireNonNull(diagramCache, "diagramCache must not be null");
     }
 
     public List<DiagramVersionSummary> listVersions(UUID diagramId, Caller caller) {
@@ -102,7 +115,7 @@ public class DiagramVersionService {
      * persistence (@Version) kiểm tra và tăng lên 1, giống luồng cập nhật sơ đồ.
      */
     public RestoreResult restore(UUID diagramId, UUID versionId, Caller caller) {
-        return transactionRunner.inTransaction(() -> {
+        RestoreResult result = transactionRunner.inTransaction(() -> {
             versionRepository.lockDiagram(diagramId);
             Diagram diagram = access.require(diagramId, caller, Permission.EDIT);
             DiagramVersion target = findVersion(diagramId, versionId);
@@ -114,6 +127,10 @@ public class DiagramVersionService {
             Diagram restored = diagramRepository.save(diagram);
             return new RestoreResult(restored, backup);
         });
+        if (featureFlags.readCache()) {
+            diagramCache.evict(diagramId);
+        }
+        return result;
     }
 
     private DiagramVersion snapshot(Diagram diagram, String note, Caller caller) {

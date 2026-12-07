@@ -22,7 +22,9 @@ class ArchitectureTest {
                         "jakarta.persistence..",
                         "jakarta.servlet..",
                         "org.hibernate..",
-                        "io.micrometer..")
+                        "io.micrometer..",
+                        "io.lettuce..",
+                        "io.github.resilience4j..")
                 .because("tầng nghiệp vụ chỉ được dùng Java thuần")
                 .check(classes);
     }
