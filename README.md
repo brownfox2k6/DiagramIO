@@ -137,17 +137,18 @@ Chạy toàn bộ bằng Docker:
 
 ```bash
 cp .env.example .env            # đổi mật khẩu, JWT_SECRET, cổng nếu cần
-docker compose up -d --build    # build image app, chạy PostgreSQL và app
+docker compose up -d --build    # build image app, chạy PostgreSQL, Redis, 2 app replicas và Nginx Gateway
 ```
 
-App chạy ở `http://localhost:8080` khi đặt `APP_PORT=8080` (mặc định mở dải `8080-8089` để nhân bản bằng `docker compose up -d --scale app=2`). Flyway tự tạo bảng và tài khoản mẫu `uet@gmail.com` / `uet123456` ở lần chạy đầu. Container app có healthcheck gọi `/actuator/health/readiness` và hỗ trợ graceful shutdown (`SHUTDOWN_TIMEOUT=30s`).
+Nginx API Gateway nhận toàn bộ lưu lượng tại `http://localhost:8080` (đổi bằng `APP_PORT`) và cân bằng tải sang 2 bản `app` (hoặc tùy chỉnh bằng `--scale app=N`). Trong cấu hình chuẩn, PostgreSQL, Redis và các bản `app` chỉ giao tiếp trong mạng Docker nội bộ (Gatekeeper) — không mở cổng ra host ngoài. Flyway tự tạo bảng và tài khoản mẫu `uet@gmail.com` / `uet123456` ở lần chạy đầu.
 
-Chạy app từ IDE khi đang phát triển: chạy riêng CSDL bằng `docker compose up -d postgres`, rồi chạy `DiagramioApplication` (hoặc `./mvnw spring-boot:run`). App tự đọc file `.env`, nên `SPRING_DATASOURCE_URL` phải trỏ đúng cổng `POSTGRES_PORT`. Hai cách chạy dùng chung cổng 8080, không chạy cùng lúc.
+Chạy app từ IDE khi đang phát triển: mở riêng cổng DB/Redis bằng override dev `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres redis`, rồi chạy `DiagramioApplication` (hoặc `./mvnw spring-boot:run`). App tự đọc file `.env`, nên `SPRING_DATASOURCE_URL` phải trỏ đúng cổng `POSTGRES_PORT`. Hai cách chạy dùng chung cổng 8080, không chạy cùng lúc.
 
 | Biến trong `.env` | Ý nghĩa |
 |---|---|
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Tài khoản và tên CSDL; mật khẩu chỉ có tác dụng ở lần đầu tạo volume |
-| `POSTGRES_PORT`, `APP_PORT` | Cổng mở ra máy cho CSDL và app (`8080` hoặc dải `8080-8089` khi `--scale app=N`) |
+| `POSTGRES_PORT`, `REDIS_PORT` | Cổng mở ra máy cho DB/Redis khi dùng `docker-compose.dev.yml` để chạy app từ IDE |
+| `APP_PORT` | Cổng ngoài của Nginx API Gateway (mặc định `8080`) |
 | `SHUTDOWN_TIMEOUT`, `HIKARI_*`, `JAVA_OPTS` | Timeout graceful shutdown (`30s`), kích thước pool HikariCP (mặc định max `15`/replica: `3 * 15 = 45 < 100`), và cờ JVM container |
 | `SPRING_DATASOURCE_*` | Kết nối CSDL khi chạy app từ IDE |
 | `JWT_SECRET` | Khóa ký JWT, ít nhất 32 ký tự; bắt buộc đổi khi triển khai thật |
