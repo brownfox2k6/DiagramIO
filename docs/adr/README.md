@@ -46,12 +46,13 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 | [ADR-0017](0017-redis-distributed-auth-rate-limiting.md) | Giới hạn tần suất phân tán trên Redis cho các endpoint xác thực công khai | Proposed | `#19` (`QAS-SEC-01`, `ASR-04`) |
 | [ADR-0018](0018-bcrypt-bulkhead-load-shedding.md) | Giới hạn số phép BCrypt đồng thời và từ chối khi hết thời gian chờ | Proposed | `#20` (`QAS-SEC-01`, `ASR-04`) |
 | [ADR-0019](0019-refresh-token-family-revocation.md) | Phát hiện dùng lại refresh token và thu hồi chuỗi phiên | Proposed | `#21` (`QAS-SEC-02`, `ASR-04`) |
+| [ADR-0020](0020-production-profiles-and-secret-validation.md) | Spring Profiles và kiểm tra bí mật khi khởi động production | Proposed | `#23` (`QAS-SEC-02`, `ASR-04`) |
 
 ---
 
 ## 3. Quy hoạch ADR dự kiến cho các Track Phase 2
 
-Các thành viên tiếp tục đánh số tăng dần từ `ADR-0020` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
+Các thành viên tiếp tục đánh số tăng dần từ `ADR-0021` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
 
 | Nhóm / Track | Chủ đề ADR dự kiến | Ticket liên quan |
 |---|---|---|

@@ -1,13 +1,12 @@
 spring:
   application:
     name: diagramio
+  config:
+    import: classpath:application-dev.yml
   lifecycle:
     timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
   datasource:
-    # Mặc định khớp docker-compose.yml; ghi đè bằng biến môi trường SPRING_DATASOURCE_*
     url: jdbc:postgresql://localhost:5432/diagram_app
-    username: root
-    password: secretpassword
     hikari:
       # An toàn cho chạy đa bản sao (QAS-SCALE-01 / ASR-05):
       # 3 replicas * 15 max = 45 connections (+ overhead quản trị) << max_connections=100 mặc định của PostgreSQL.
@@ -79,7 +78,6 @@ springdoc:
     path: /swagger-ui.html
 
 jwt:
-  secret: ${JWT_SECRET:dev-only-secret-please-change-it-32chars}
   access-token-minutes: 15
   refresh-token-days: 7
 

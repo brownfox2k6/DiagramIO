@@ -24,7 +24,9 @@ import org.testcontainers.containers.GenericContainer;
                 "diagramio.features.rate-limiting=true",
                 "diagramio.security.rate-limit.auth-capacity=3",
                 "diagramio.security.rate-limit.window-seconds=2",
-                "spring.data.redis.timeout=150ms"
+                // Allow for Testcontainers scheduling delays when testing a healthy Redis connection.
+                "spring.data.redis.connect-timeout=1s",
+                "spring.data.redis.timeout=1s"
         })
 class AuthRateLimitEnabledE2eTest extends E2eTestBase {
 
