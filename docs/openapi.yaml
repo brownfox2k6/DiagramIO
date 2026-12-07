@@ -73,6 +73,20 @@ paths:
                 minimum: 1
                 type: integer
               style: simple
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Xử lý mật khẩu đang quá tải, hãy thử lại"
+          headers:
+            Retry-After:
+              description: Số giây tối thiểu cần chờ trước khi thử lại
+              schema:
+                format: int64
+                minimum: 1
+                type: integer
+              style: simple
       security: []
       summary: "Đăng nhập bằng email/mật khẩu, cấp access token và refresh token"
       tags:
@@ -187,6 +201,20 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)
+          headers:
+            Retry-After:
+              description: Số giây tối thiểu cần chờ trước khi thử lại
+              schema:
+                format: int64
+                minimum: 1
+                type: integer
+              style: simple
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Xử lý mật khẩu đang quá tải, hãy thử lại"
           headers:
             Retry-After:
               description: Số giây tối thiểu cần chờ trước khi thử lại
@@ -1047,6 +1075,20 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
           description: Chưa đăng nhập (chỉ cầm token chia sẻ là chưa đủ)
+        "503":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Xử lý mật khẩu đang quá tải, hãy thử lại"
+          headers:
+            Retry-After:
+              description: Số giây tối thiểu cần chờ trước khi thử lại
+              schema:
+                format: int64
+                minimum: 1
+                type: integer
+              style: simple
       security:
       - bearerAuth: []
       summary: Đổi mật khẩu (yêu cầu mật khẩu cũ)

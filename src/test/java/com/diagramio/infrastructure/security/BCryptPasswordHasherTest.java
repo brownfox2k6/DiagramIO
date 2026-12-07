@@ -2,11 +2,14 @@ package com.diagramio.infrastructure.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.diagramio.config.AuthConfig;
+import com.diagramio.domain.FeatureFlags;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 
 class BCryptPasswordHasherTest {
 
-    private final BCryptPasswordHasher hasher = new BCryptPasswordHasher();
+    private final BCryptPasswordHasher hasher = new BCryptPasswordHasher(new AuthConfig().bcryptPasswordEncoder());
 
     @Test
     void hashIsNotThePlainPasswordAndMatches() {
@@ -29,5 +32,17 @@ class BCryptPasswordHasherTest {
         String seededHash = "$2a$10$jqmc./tQysLyXTNGg8M4CeIlAO5GffLskOQWPRLjPYfLidU3fVWEO";
 
         assertThat(hasher.matches("uet123456", seededHash)).isTrue();
+    }
+
+    @Test
+    void disabledFlagKeepsDirectBcryptWithoutBulkheadMetrics() {
+        AuthConfig config = new AuthConfig();
+        var metrics = new SimpleMeterRegistry();
+        var direct = config.passwordHasher(config.bcryptPasswordEncoder(),
+                FeatureFlags.allDisabled(), metrics, 1, 0);
+        String hash = direct.hash("secret123");
+        assertThat(hash).startsWith("$2a$10$");
+        assertThat(direct.matches("secret123", hash)).isTrue();
+        assertThat(metrics.getMeters()).isEmpty();
     }
 }

@@ -82,7 +82,7 @@ class AuthServiceTest {
         tokenIssuer = mock(TokenIssuer.class);
         when(tokenIssuer.issueAccessToken(any())).thenAnswer(inv -> "access-for-" + inv.<User>getArgument(0).username());
         authService = new AuthService(userRepository, refreshTokenRepository, passwordHasher, tokenIssuer,
-                recordingTransaction, Duration.ofDays(7), Clock.fixed(NOW, ZoneOffset.UTC));
+                recordingTransaction, Duration.ofDays(7), Clock.fixed(NOW, ZoneOffset.UTC), Optional.empty());
 
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(refreshTokenRepository.save(any())).thenAnswer(inv -> {

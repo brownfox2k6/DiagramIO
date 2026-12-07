@@ -90,6 +90,9 @@ diagramio:
     diagram-ttl-seconds: ${DIAGRAMIO_CACHE_DIAGRAM_TTL_SECONDS:300}
     share-token-ttl-seconds: ${DIAGRAMIO_CACHE_SHARE_TOKEN_TTL_SECONDS:300}
   security:
+    bcrypt:
+      max-concurrent: ${BCRYPT_MAX_CONCURRENT:3}
+      max-wait-ms: ${BCRYPT_MAX_WAIT_MS:200}
     rate-limit:
       auth-capacity: ${RATE_LIMIT_AUTH_CAPACITY:20}
       window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}

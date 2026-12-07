@@ -128,7 +128,7 @@ Mọi lỗi dùng cùng schema JSON `ErrorResponse`. Ví dụ dưới đây minh
 | 409 | Lệch `version` khi cập nhật hoặc lưu phiên bản; email hay username đã tồn tại |
 | 415 | Sai `Content-Type` (API nhận `application/json`) |
 | 429 | Vượt ngưỡng tần suất trên các endpoint xác thực công khai (`/auth/login`, `/register`, `/refresh-token`) khi bật `FEATURE_RATE_LIMITING=true` (kèm header `Retry-After`) |
-| 503 | `/health` khi mất kết nối CSDL |
+| 503 | `/health` khi mất kết nối CSDL. Khi bật BCrypt bulkhead, đăng ký, đăng nhập và đổi mật khẩu có thể trả `503` kèm `Retry-After: 1` nếu hết thời gian chờ permit |
 
 ## 5. Cách chạy
 
@@ -154,6 +154,10 @@ Chạy app từ IDE khi đang phát triển: mở riêng cổng DB/Redis bằng 
 | `SPRING_DATASOURCE_*` | Kết nối CSDL khi chạy app từ IDE |
 | `JWT_SECRET` | Khóa ký JWT, ít nhất 32 ký tự; bắt buộc đổi khi triển khai thật |
 | `CORS_ALLOWED_ORIGINS` | Danh sách origin của frontend, cách nhau bằng dấu phẩy; mặc định `http://localhost:3000,http://localhost:5173` |
+| `FEATURE_BCRYPT_BULKHEAD` | Bật giới hạn đồng thời cho BCrypt. Mặc định `false` để đo baseline C0 |
+| `BCRYPT_MAX_CONCURRENT`, `BCRYPT_MAX_WAIT_MS` | Tối đa 3 phép BCrypt đồng thời mỗi replica và chờ permit tối đa 200 ms theo mặc định. Giá trị chờ `0` từ chối ngay khi hết permit |
+
+Khi bật BCrypt bulkhead, theo dõi số phép băm đang chạy (`diagramio_bcrypt_active`) và tổng lượt bị từ chối (`diagramio_bcrypt_shedded_total`) qua `/actuator/prometheus` của app trong mạng nội bộ. Tính tổng số permit của các replica chạy chung host khi điều chỉnh giới hạn. [ADR-0018](docs/adr/0018-bcrypt-bulkhead-load-shedding.md)
 
 Khi triển khai, đặt `CORS_ALLOWED_ORIGINS` thành danh sách origin thực tế của frontend, gồm giao thức, tên miền và cổng nếu có (ví dụ `https://app.example.com,https://admin.example.com`). Danh sách tường minh giới hạn các trang có thể gọi API từ trình duyệt, nhưng cần cập nhật cấu hình và khởi động lại app khi origin thay đổi. Cấu hình có ký tự `*` khiến app từ chối khởi động. Trình duyệt có thể lưu kết quả preflight tối đa 3.600 giây. Quy tắc xác thực và phân quyền vẫn áp dụng, kể cả với client gửi yêu cầu không có header `Origin`.
 
