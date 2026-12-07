@@ -42,6 +42,7 @@ public abstract class E2eTestBase {
     protected static final String API = "/api/v1";
     protected static final String PASSWORD = "Passw0rd!123";
     protected static final ObjectMapper JSON = new ObjectMapper();
+    private static final String EXTERNAL_BASE_URL = resolveExternalBaseUrl();
 
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_1_1)
@@ -50,6 +51,18 @@ public abstract class E2eTestBase {
 
     @LocalServerPort
     protected int port;
+
+    private static String resolveExternalBaseUrl() {
+        String raw = System.getProperty("e2e.baseUrl");
+        if (raw == null || raw.isBlank()) {
+            raw = System.getenv("E2E_BASE_URL");
+        }
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        return trimmed.endsWith("/") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
+    }
 
     // ------------------------------------------------------------------ HTTP layer
 
@@ -147,7 +160,8 @@ public abstract class E2eTestBase {
         }
 
         private <T> HttpResponse<T> send(HttpResponse.BodyHandler<T> bodyHandler) {
-            String url = path.startsWith("http") ? path : "http://localhost:" + port + path;
+            String base = EXTERNAL_BASE_URL != null ? EXTERNAL_BASE_URL : "http://localhost:" + port;
+            String url = path.startsWith("http") ? path : base + path;
             HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(url))
                     .timeout(Duration.ofSeconds(60));
             headers.forEach(b::header);
