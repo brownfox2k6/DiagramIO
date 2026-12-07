@@ -87,7 +87,8 @@ public class AuthController {
 
     @PostMapping("/refresh-token")
     @SecurityRequirements
-    @Operation(summary = "Đổi refresh token lấy cặp token mới (token cũ bị thu hồi)")
+    @Operation(summary = "Đổi refresh token lấy cặp token mới",
+            description = "Dùng lại refresh token đã thu hồi sẽ vô hiệu hóa phiên đăng nhập tương ứng.")
     @ApiResponse(responseCode = "200", description = "Cặp token mới")
     @ApiResponse(responseCode = "400", description = "Thiếu refresh token",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
@@ -104,8 +105,8 @@ public class AuthController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Thu hồi refresh token hiện tại")
-    @ApiResponse(responseCode = "204", description = "Đã thu hồi refresh token")
+    @Operation(summary = "Đăng xuất phiên tương ứng với refresh token")
+    @ApiResponse(responseCode = "204", description = "Đã xử lý yêu cầu đăng xuất")
     @ApiResponse(responseCode = "400", description = "Thiếu refresh token",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "401", description = "Chưa đăng nhập (chỉ cầm token chia sẻ là chưa đủ)",

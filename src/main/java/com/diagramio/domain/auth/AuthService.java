@@ -22,6 +22,7 @@ import java.util.UUID;
 public class AuthService {
 
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final String INVALID_REFRESH_TOKEN = "Invalid or expired refresh token";
 
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
@@ -73,41 +74,53 @@ public class AuthService {
         }
         User user = account.filter(u -> passwordHasher.matches(rawPassword, u.passwordHash()))
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
-        return issueTokens(user);
+        UUID familyId = UUID.randomUUID();
+        return issueTokens(user, familyId, familyId);
     }
 
     /**
-     * Đổi refresh token lấy cặp token mới; token cũ bị thu hồi ngay (rotation).
-     * Thu hồi token cũ và lưu token mới nằm trong một transaction: lỗi giữa chừng thì không mất cả hai.
+     * Xoay token trong cùng phiên. Trả lỗi sau khi transaction thu hồi do tái sử dụng đã commit.
      */
     public AuthTokens refresh(String rawRefreshToken) {
-        return transactionRunner.inTransaction(() -> {
-            RefreshToken current = refreshTokenRepository.findByTokenHash(hash(rawRefreshToken))
-                    .filter(t -> t.isUsable(clock.instant()))
-                    .orElseThrow(() -> new UnauthorizedException("Invalid or expired refresh token"));
-            refreshTokenRepository.save(current.revoke());
-            User user = userRepository.findById(current.userId())
-                    .orElseThrow(() -> new UnauthorizedException("Invalid or expired refresh token"));
-            return issueTokens(user);
+        String tokenHash = hash(rawRefreshToken);
+        Optional<AuthTokens> rotated = transactionRunner.inTransaction(() ->
+                refreshTokenRepository.findByTokenHashForFamilyUpdate(tokenHash).flatMap(this::rotateLocked));
+        return rotated.orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH_TOKEN));
+    }
+
+    private Optional<AuthTokens> rotateLocked(RefreshToken current) {
+        if (current.revoked()) {
+            refreshTokenRepository.revokeAllByFamilyId(current.familyId());
+            return Optional.empty();
+        }
+        if (!current.isUsable(clock.instant())) {
+            return Optional.empty();
+        }
+        if (!refreshTokenRepository.revokeIfActive(current.id())) {
+            refreshTokenRepository.revokeAllByFamilyId(current.familyId());
+            return Optional.empty();
+        }
+        User user = userRepository.findById(current.userId())
+                .orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH_TOKEN));
+        return Optional.of(issueTokens(user, UUID.randomUUID(), current.familyId()));
+    }
+
+    /** Thu hồi phiên của token nếu phiên thuộc người đang đăng nhập. */
+    public void logout(UUID userId, String rawRefreshToken) {
+        String tokenHash = hash(rawRefreshToken);
+        transactionRunner.inTransaction(() -> {
+            refreshTokenRepository.findByTokenHashForFamilyUpdate(tokenHash)
+                    .filter(t -> t.userId().equals(userId))
+                    .ifPresent(t -> refreshTokenRepository.revokeAllByFamilyId(t.familyId()));
+            return null;
         });
     }
 
-    /**
-     * Thu hồi refresh token được gửi lên, chỉ khi nó thuộc người đang đăng nhập.
-     * Token không tồn tại, đã thu hồi hoặc của người khác thì bỏ qua.
-     */
-    public void logout(UUID userId, String rawRefreshToken) {
-        refreshTokenRepository.findByTokenHash(hash(rawRefreshToken))
-                .filter(t -> t.userId().equals(userId))
-                .filter(t -> !t.revoked())
-                .ifPresent(t -> refreshTokenRepository.save(t.revoke()));
-    }
-
-    private AuthTokens issueTokens(User user) {
+    private AuthTokens issueTokens(User user, UUID tokenId, UUID familyId) {
         String rawRefreshToken = generateRefreshToken();
         Instant expiresAt = clock.instant().plus(refreshTokenTtl);
         refreshTokenRepository.save(
-                new RefreshToken(UUID.randomUUID(), user.id(), hash(rawRefreshToken), expiresAt, false));
+                new RefreshToken(tokenId, user.id(), familyId, hash(rawRefreshToken), expiresAt, false));
         return new AuthTokens(tokenIssuer.issueAccessToken(user), rawRefreshToken);
     }
 

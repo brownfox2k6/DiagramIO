@@ -77,7 +77,7 @@ Mọi endpoint có tiền tố `/api/v1`. Đặc tả đầy đủ (request, res
 | Xác thực | POST | `/auth/register` | Đăng ký tài khoản | Công khai |
 | | POST | `/auth/login` | Đăng nhập, nhận access token và refresh token | Công khai |
 | | POST | `/auth/refresh-token` | Đổi refresh token lấy cặp token mới | Công khai |
-| | POST | `/auth/logout` | Thu hồi refresh token | Đăng nhập |
+| | POST | `/auth/logout` | Đăng xuất phiên tương ứng với refresh token | Đăng nhập |
 | | GET | `/users/me` | Thông tin cá nhân | Đăng nhập |
 | | PATCH | `/users/me/password` | Đổi mật khẩu, cần mật khẩu cũ | Đăng nhập |
 | Sơ đồ | GET | `/diagrams` | Sơ đồ của tôi: lọc theo loại, tìm theo tên, phân trang | Đăng nhập |
@@ -129,6 +129,8 @@ Mọi lỗi dùng cùng schema JSON `ErrorResponse`. Ví dụ dưới đây minh
 | 415 | Sai `Content-Type` (API nhận `application/json`) |
 | 429 | Vượt ngưỡng tần suất trên các endpoint xác thực công khai (`/auth/login`, `/register`, `/refresh-token`) khi bật `FEATURE_RATE_LIMITING=true` (kèm header `Retry-After`) |
 | 503 | `/health` khi mất kết nối CSDL. Khi bật BCrypt bulkhead, đăng ký, đăng nhập và đổi mật khẩu có thể trả `503` kèm `Retry-After: 1` nếu hết thời gian chờ permit |
+
+Mỗi lần đăng nhập tạo một phiên refresh riêng. Sau khi refresh thành công, client lưu token mới nhất và gửi tối đa một yêu cầu refresh cùng lúc cho phiên đó. Nếu gửi lại token đã thu hồi, API trả `401` và phiên đó cần đăng nhập lại. [ADR-0019](docs/adr/0019-refresh-token-family-revocation.md)
 
 ## 5. Cách chạy
 

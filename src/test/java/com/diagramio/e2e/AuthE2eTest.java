@@ -14,6 +14,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -352,16 +353,50 @@ class AuthE2eTest extends E2eTestBase {
     }
 
     @Test
-    void refreshRotatedOldTokenReturns401() {
+    void reusingARotatedTokenRevokesTheLatestTokenButPreservesOtherSessions() {
         Actor a = registerAndLogin();
-        Res first = post(API + "/auth/refresh-token").json(obj("refreshToken", a.refreshToken())).send();
-        assertStatus(first, 200);
-        Res reuse = post(API + "/auth/refresh-token").json(obj("refreshToken", a.refreshToken())).send();
-        assertError(reuse, 401);
-        // the newly issued refresh token still works
-        Res next = post(API + "/auth/refresh-token")
-                .json(obj("refreshToken", first.json().path("refreshToken").asText())).send();
-        assertStatus(next, 200);
+        var otherSession = login(a.email(), PASSWORD);
+        assertStatus(otherSession, 200);
+        String latest = rotatedRefreshToken(rotatedRefreshToken(a.refreshToken()));
+
+        assertError(refresh(a.refreshToken()), 401);
+        assertError(refresh(latest), 401);
+        assertStatus(refresh(otherSession.json().path("refreshToken").asText()), 200);
+    }
+
+    @Test
+    void concurrentRefreshOfOneTokenIssuesExactlyOnePairAndRevokesItsFamily() throws Exception {
+        Actor a = registerAndLogin();
+        List<Res> outcomes = concurrently(2, () -> refresh(a.refreshToken()));
+
+        assertThat(outcomes).extracting(Res::status).containsExactlyInAnyOrder(200, 401);
+        Res issued = outcomes.stream().filter(response -> response.status() == 200).findFirst().orElseThrow();
+        Res denied = outcomes.stream().filter(response -> response.status() == 401).findFirst().orElseThrow();
+        assertError(denied, 401);
+        assertError(refresh(issued.json().path("refreshToken").asText()), 401);
+    }
+
+    @Test
+    void concurrentFamilyRevocationCannotLeaveANewlyRotatedTokenUsable() throws Exception {
+        Actor a = registerAndLogin();
+        String latest = rotatedRefreshToken(a.refreshToken());
+        var position = new AtomicInteger();
+        List<Res> outcomes = concurrently(2, () -> {
+            String token = position.getAndIncrement() == 0 ? a.refreshToken() : latest;
+            Res response = refresh(token);
+            if (token.equals(a.refreshToken())) {
+                assertError(response, 401);
+            }
+            return response;
+        });
+
+        assertThat(outcomes).allSatisfy(response -> assertThat(response.status()).isIn(200, 401));
+        for (Res response : outcomes) {
+            if (response.status() == 200) {
+                assertError(refresh(response.json().path("refreshToken").asText()), 401);
+            }
+        }
+        assertError(refresh(latest), 401);
     }
 
     @Test
@@ -439,8 +474,22 @@ class AuthE2eTest extends E2eTestBase {
         Actor a = registerAndLogin();
         Res second = login(a.email(), PASSWORD);
         String otherRefresh = second.json().path("refreshToken").asText();
-        assertStatus(post(API + "/auth/logout").bearer(a.accessToken()).json(obj("refreshToken", a.refreshToken())).send(), 204);
-        // "revoke the current refresh token" - other sessions are untouched
-        assertStatus(post(API + "/auth/refresh-token").json(obj("refreshToken", otherRefresh)).send(), 200);
+        String latest = rotatedRefreshToken(a.refreshToken());
+        assertStatus(post(API + "/auth/logout").bearer(a.accessToken())
+                .json(obj("refreshToken", a.refreshToken())).send(), 204);
+        assertError(refresh(latest), 401);
+        assertStatus(refresh(otherRefresh), 200);
+    }
+
+    private Res refresh(String rawToken) {
+        return post(API + "/auth/refresh-token").json(obj("refreshToken", rawToken)).send();
+    }
+
+    private String rotatedRefreshToken(String rawToken) {
+        Res response = refresh(rawToken);
+        assertStatus(response, 200);
+        String next = response.json().path("refreshToken").asText();
+        assertThat(next).isNotBlank().isNotEqualTo(rawToken);
+        return next;
     }
 }

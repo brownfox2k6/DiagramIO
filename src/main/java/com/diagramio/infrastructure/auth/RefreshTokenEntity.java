@@ -19,6 +19,9 @@ public class RefreshTokenEntity {
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 
+    @Column(name = "family_id", nullable = false)
+    private UUID familyId;
+
     @Column(name = "token_hash", nullable = false, unique = true, length = 64)
     private String tokenHash;
 
@@ -36,6 +39,7 @@ public class RefreshTokenEntity {
         RefreshTokenEntity entity = new RefreshTokenEntity();
         entity.id = token.id();
         entity.userId = token.userId();
+        entity.familyId = token.familyId();
         entity.tokenHash = token.tokenHash();
         entity.expiresAt = token.expiresAt();
         entity.revoked = token.revoked();
@@ -43,6 +47,6 @@ public class RefreshTokenEntity {
     }
 
     RefreshToken toDomain() {
-        return new RefreshToken(id, userId, tokenHash, expiresAt, revoked);
+        return new RefreshToken(id, userId, familyId, tokenHash, expiresAt, revoked);
     }
 }
