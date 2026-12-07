@@ -41,6 +41,7 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 | [ADR-0012](0012-http-etag-conditional-requests.md) | Hỗ trợ HTTP Conditional Request (`ETag` / `If-None-Match` -> `304 Not Modified`) | Proposed | `#15` (`QAS-PERF-03`, `ASR-03`) |
 | [ADR-0013](0013-http-gzip-compression.md) | Nén phản hồi HTTP JSON bằng Gzip | Proposed | `#16` (`QAS-PERF-03`, `ASR-03`) |
 | [ADR-0014](0014-bcrypt-password-utf8-byte-limit.md) | Giới hạn mật khẩu BCrypt theo byte UTF-8 | Proposed | `#25` (`QAS-SEC-02`, `ASR-04`) |
+| [ADR-0015](0015-http-request-body-limits.md) | Giới hạn HTTP request body và cấu trúc JSON | Proposed | `#22` (`QAS-SEC-02`, `ASR-04`) |
 
 ---
 

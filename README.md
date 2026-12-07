@@ -120,12 +120,13 @@ Mọi lỗi dùng cùng schema JSON `ErrorResponse`. Ví dụ dưới đây minh
 
 | Mã | Khi nào |
 |---|---|
-| 400 | Thiếu trường, sai định dạng, bất kỳ trường mật khẩu nào ở ba endpoint trên vượt 72 byte UTF-8, mật khẩu hiện tại sai khi đổi mật khẩu, `title` dài hơn 255 ký tự, `data` sai cấu trúc hoặc quá 2 MB, `size` lớn hơn 100 |
+| 400 | Thiếu trường, sai định dạng, JSON sai cú pháp hoặc quá sâu, bất kỳ trường mật khẩu nào ở ba endpoint trên vượt 72 byte UTF-8, mật khẩu hiện tại sai khi đổi mật khẩu, `title` dài hơn 255 ký tự, `data` sai cấu trúc hoặc vượt 2 MiB UTF-8 khi body còn trong trần HTTP, `size` lớn hơn 100 |
 | 401 | Chưa xác thực, token sai hoặc hết hạn, hoặc sai email hay mật khẩu với yêu cầu đăng nhập đã qua validation. Mã này cũng áp dụng khi chỉ có `X-Share-Token` mà gọi endpoint cần tài khoản (`/users/me`, đăng xuất, sơ đồ của tôi, quản lý link), hoặc khi bị từ chối trên một sơ đồ vì thiếu cả tài khoản lẫn link của sơ đồ đó. |
 | 403 | Đã biết người gọi (có tài khoản, hoặc có link của chính sơ đồ đó) nhưng không đủ quyền với sơ đồ |
 | 404 | Không tìm thấy sơ đồ, phiên bản, link, đường dẫn; token chia sẻ đã bị thu hồi |
 | 405 | Sai method HTTP (header `Allow` liệt kê method hợp lệ) |
 | 409 | Lệch `version` khi cập nhật hoặc lưu phiên bản; email hay username đã tồn tại |
+| 413 | Toàn bộ request body JSON thuộc phạm vi bộ lọc `/api/v1/**` vượt trần HTTP đã cấu hình, mặc định 3 MiB. Bộ lọc kiểm tra trước khi Jackson parse JSON. |
 | 415 | Sai `Content-Type` (API nhận `application/json`) |
 | 503 | `/health` khi mất kết nối CSDL |
 
@@ -152,8 +153,15 @@ Chạy app từ IDE khi đang phát triển: chạy riêng CSDL bằng `docker c
 | `SPRING_DATASOURCE_*` | Kết nối CSDL khi chạy app từ IDE |
 | `JWT_SECRET` | Khóa ký JWT, ít nhất 32 ký tự; bắt buộc đổi khi triển khai thật |
 | `CORS_ALLOWED_ORIGINS` | Danh sách origin của frontend, cách nhau bằng dấu phẩy; mặc định `http://localhost:3000,http://localhost:5173` |
+| `DIAGRAMIO_MAX_REQUEST_BODY_BYTES` | Trần kích thước toàn bộ HTTP request body JSON, tính bằng byte. Spring property `diagramio.security.max-request-body-bytes` mặc định `3145728` byte (3 MiB). |
 
 Khi triển khai, đặt `CORS_ALLOWED_ORIGINS` thành danh sách origin thực tế của frontend, gồm giao thức, tên miền và cổng nếu có (ví dụ `https://app.example.com,https://admin.example.com`). Danh sách tường minh giới hạn các trang có thể gọi API từ trình duyệt, nhưng cần cập nhật cấu hình và khởi động lại app khi origin thay đổi. Cấu hình có ký tự `*` khiến app từ chối khởi động. Trình duyệt có thể lưu kết quả preflight tối đa 3.600 giây. Quy tắc xác thực và phân quyền vẫn áp dụng, kể cả với client gửi yêu cầu không có header `Origin`.
+
+Để ghi đè trần HTTP, đặt `DIAGRAMIO_MAX_REQUEST_BODY_BYTES` thành số nguyên dương trong `.env` hoặc môi trường chạy Compose, rồi tạo lại container `app`. Khi chạy ứng dụng trực tiếp, đặt biến này trong môi trường của tiến trình Java và khởi động lại app.
+
+Trần HTTP tính cả các trường bao quanh `data`, khoảng trắng và ký tự escape. Domain kiểm tra riêng trường `data` của sơ đồ ở 2 MiB (`2097152` byte UTF-8). Body vượt trần HTTP nhận `413` khi tới bộ lọc. Với body trong trần HTTP, `data` vượt 2 MiB hoặc JSON sai cú pháp hay quá sâu nhận `400`. Endpoint yêu cầu xác thực có thể trả `401` trước khi bộ lọc kích thước chạy.
+
+Chọn trần phù hợp với ngân sách bộ nhớ của mỗi replica. Trần cao làm tăng lượng dữ liệu có thể được giữ trong bộ nhớ cho mỗi request, nhất là khi nhiều client upload đồng thời. [ADR-0015](docs/adr/0015-http-request-body-limits.md)
 
 Thử nhanh bằng `curl`:
 

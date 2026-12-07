@@ -89,6 +89,9 @@ diagramio:
   cache:
     diagram-ttl-seconds: ${DIAGRAMIO_CACHE_DIAGRAM_TTL_SECONDS:300}
     share-token-ttl-seconds: ${DIAGRAMIO_CACHE_SHARE_TOKEN_TTL_SECONDS:300}
+  security:
+    # Giới hạn toàn bộ HTTP request body, riêng với giới hạn data 2 MiB của Domain.
+    max-request-body-bytes: ${DIAGRAMIO_MAX_REQUEST_BODY_BYTES:3145728}
   # Cờ bật/tắt từng chiến thuật Phase 2 (mặc định tắt để tái hiện baseline C0 khi đo ablation)
   # Ghi đè bằng DIAGRAMIO_FEATURES_<FLAG>=true hoặc FEATURE_<FLAG>=true
   features:
