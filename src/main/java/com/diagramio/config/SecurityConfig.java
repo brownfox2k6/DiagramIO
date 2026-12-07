@@ -1,17 +1,24 @@
 package com.diagramio.config;
 
 import com.diagramio.api.dto.ErrorResponse;
+import com.diagramio.domain.security.AuthRateLimiter;
 import com.diagramio.domain.share.ShareService;
+import com.diagramio.infrastructure.security.AuthRateLimitFilter;
 import com.diagramio.infrastructure.security.JwtAuthenticationFilter;
 import com.diagramio.infrastructure.security.JwtTokenProvider;
+import com.diagramio.infrastructure.security.RateLimitRejectionHandler;
 import com.diagramio.infrastructure.security.ShareTokenAuthenticationFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -58,7 +65,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    JwtTokenProvider jwtTokenProvider,
                                                    ShareService shareService,
-                                                   ObjectMapper objectMapper)
+                                                   ObjectMapper objectMapper,
+                                                   ObjectProvider<AuthRateLimiter> authRateLimiterProvider)
             throws Exception {
         http
                 .cors(Customizer.withDefaults())
@@ -74,6 +82,12 @@ public class SecurityConfig {
                 .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider),
                         UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(new ShareTokenAuthenticationFilter(shareService), JwtAuthenticationFilter.class);
+        AuthRateLimiter rateLimiter = authRateLimiterProvider.getIfAvailable();
+        if (rateLimiter != null) {
+            http.addFilterBefore(
+                    new AuthRateLimitFilter(rateLimiter, jsonRateLimitRejectionHandler(objectMapper)),
+                    JwtAuthenticationFilter.class);
+        }
         return http.build();
     }
 
@@ -94,14 +108,30 @@ public class SecurityConfig {
 
     /** Trả 401 cùng khung JSON với GlobalExceptionHandler. */
     private static AuthenticationEntryPoint jsonUnauthorizedEntryPoint(ObjectMapper objectMapper) {
-        return (request, response, exception) -> {
-            HttpStatus status = HttpStatus.UNAUTHORIZED;
-            response.setStatus(status.value());
-            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            GzipResponseLengthFilter.prepareJsonWrite(response);
-            objectMapper.writeValue(response.getOutputStream(), new ErrorResponse(Instant.now(), status.value(),
-                    status.getReasonPhrase(), "Authentication required", request.getRequestURI()));
+        return (request, response, exception) -> writeJsonError(
+                response, objectMapper, HttpStatus.UNAUTHORIZED, "Authentication required", request.getRequestURI());
+    }
+
+    /** Trả 429 kèm Retry-After và khung JSON ErrorResponse chuẩn. */
+    private static RateLimitRejectionHandler jsonRateLimitRejectionHandler(ObjectMapper objectMapper) {
+        return (request, response, retryAfterSeconds) -> {
+            response.setHeader(HttpHeaders.RETRY_AFTER, String.valueOf(retryAfterSeconds));
+            writeJsonError(response, objectMapper, HttpStatus.TOO_MANY_REQUESTS,
+                    "Too many authentication requests, please retry later", request.getRequestURI());
         };
+    }
+
+    private static void writeJsonError(
+            HttpServletResponse response,
+            ObjectMapper objectMapper,
+            HttpStatus status,
+            String message,
+            String path) throws IOException {
+        response.setStatus(status.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        GzipResponseLengthFilter.prepareJsonWrite(response);
+        objectMapper.writeValue(response.getOutputStream(), new ErrorResponse(
+                Instant.now(), status.value(), status.getReasonPhrase(), message, path));
     }
 }

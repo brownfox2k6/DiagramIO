@@ -19,6 +19,8 @@ import com.diagramio.domain.auth.AuthService;
 import com.diagramio.domain.auth.AuthTokens;
 import com.diagramio.domain.exception.ConflictException;
 import com.diagramio.domain.exception.UnauthorizedException;
+import com.diagramio.domain.security.AuthRateLimiter;
+import com.diagramio.domain.security.RateLimitDecision;
 import com.diagramio.domain.user.User;
 import com.diagramio.domain.share.ShareService;
 import com.diagramio.infrastructure.security.JwtTokenProvider;
@@ -29,6 +31,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -36,6 +39,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -66,6 +70,14 @@ class AuthControllerTest {
 
     @MockitoBean
     private ShareService shareService; // filter X-Share-Token cần; mặc định coi mọi token là không hợp lệ
+
+    @MockitoBean
+    private AuthRateLimiter authRateLimiter;
+
+    @BeforeEach
+    void allowAuthRateLimitByDefault() {
+        when(authRateLimiter.check(any(), any())).thenReturn(RateLimitDecision.allow());
+    }
 
     // ---- register ----
 
@@ -257,6 +269,25 @@ class AuthControllerTest {
                 .andExpect(status().isUnauthorized());
 
         verify(authService, never()).logout(any(), any());
+    }
+
+    @Test
+    void rateLimitedLoginReturns429ErrorResponseWithRetryAfterAndSkipsAuthService() throws Exception {
+        when(authRateLimiter.check(org.mockito.ArgumentMatchers.eq("login"), any()))
+                .thenReturn(RateLimitDecision.reject(37));
+
+        mockMvc.perform(json(post("/api/v1/auth/login"),
+                        "{\"email\":\"minh@gmail.com\",\"password\":\"secret123\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string(HttpHeaders.RETRY_AFTER, "37"))
+                .andExpect(jsonPath("$.timestamp").isString())
+                .andExpect(jsonPath("$.status").value(429))
+                .andExpect(jsonPath("$.error").value("Too Many Requests"))
+                .andExpect(jsonPath("$.message").isString())
+                .andExpect(jsonPath("$.path").value("/api/v1/auth/login"));
+
+        verifyNoInteractions(authService);
     }
 
     private static Stream<Arguments> absentOrBlankPasswords() {

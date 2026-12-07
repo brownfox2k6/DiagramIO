@@ -10,6 +10,7 @@ import com.diagramio.api.user.dto.UserResponse;
 import com.diagramio.config.OpenApiConfig;
 import com.diagramio.domain.auth.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -18,6 +19,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -46,6 +48,11 @@ public class AuthController {
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "409", description = "Email hoặc username đã tồn tại",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "429", description = "Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)",
+            headers = @Header(name = HttpHeaders.RETRY_AFTER,
+                    description = "Số giây tối thiểu cần chờ trước khi thử lại",
+                    schema = @Schema(type = "integer", format = "int64", minimum = "1")),
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public UserResponse register(@Valid @RequestBody RegisterRequest request) {
         return UserResponse.from(authService.register(request.username(), request.email(), request.password()));
     }
@@ -59,6 +66,11 @@ public class AuthController {
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "401", description = "Sai email hoặc mật khẩu sau khi dữ liệu yêu cầu đã qua kiểm tra",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "429", description = "Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)",
+            headers = @Header(name = HttpHeaders.RETRY_AFTER,
+                    description = "Số giây tối thiểu cần chờ trước khi thử lại",
+                    schema = @Schema(type = "integer", format = "int64", minimum = "1")),
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public TokenResponse login(@Valid @RequestBody LoginRequest request) {
         return TokenResponse.from(authService.login(request.email(), request.password()));
     }
@@ -70,6 +82,11 @@ public class AuthController {
     @ApiResponse(responseCode = "400", description = "Thiếu refresh token",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "401", description = "Refresh token sai, hết hạn hoặc đã dùng",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "429", description = "Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)",
+            headers = @Header(name = HttpHeaders.RETRY_AFTER,
+                    description = "Số giây tối thiểu cần chờ trước khi thử lại",
+                    schema = @Schema(type = "integer", format = "int64", minimum = "1")),
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public TokenResponse refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
         return TokenResponse.from(authService.refresh(request.refreshToken()));
