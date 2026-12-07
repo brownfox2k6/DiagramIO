@@ -231,7 +231,7 @@ class DiagramVersionControllerTest {
         UUID backupId = UUID.randomUUID();
         Diagram restored = new Diagram(diagramId, "Shop ERD", DiagramType.ERD, DATA, 6, false, ownerId, ownerId, NOW, NOW);
         when(versionService.restore(diagramId, versionId, Caller.user(ownerId)))
-                .thenReturn(new RestoreResult(restored, version(backupId, 8)));
+                .thenReturn(new RestoreResult(restored, DiagramVersionSummary.from(version(backupId, 8))));
 
         mockMvc.perform(post(base + "/" + versionId + "/restore").with(user(ownerId.toString())))
                 .andExpect(status().isOk())

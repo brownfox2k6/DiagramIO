@@ -99,3 +99,4 @@ diagramio:
     gzip: ${FEATURE_GZIP:false}
     rate-limiting: ${FEATURE_RATE_LIMITING:false}
     bcrypt-bulkhead: ${FEATURE_BCRYPT_BULKHEAD:false}
+    write-optimization: ${FEATURE_WRITE_OPTIMIZATION:false}

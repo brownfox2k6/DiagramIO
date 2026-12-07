@@ -1,6 +1,7 @@
 package com.diagramio.infrastructure.diagram;
 
 import com.diagramio.domain.diagram.DiagramMetadata;
+import com.diagramio.domain.diagram.DiagramWriteMetadata;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,6 +21,14 @@ public interface DiagramJpaRepository extends JpaRepository<DiagramEntity, UUID>
             where d.id = :id
             """)
     Optional<DiagramMetadata> findMetadataById(@Param("id") UUID id);
+
+    @Query("""
+            select new com.diagramio.domain.diagram.DiagramWriteMetadata(
+                d.id, d.ownerId, d.isPublic, d.version, d.createdAt)
+            from DiagramEntity d
+            where d.id = :id
+            """)
+    Optional<DiagramWriteMetadata> findWriteMetadataById(@Param("id") UUID id);
 
     @Transactional
     @Modifying
