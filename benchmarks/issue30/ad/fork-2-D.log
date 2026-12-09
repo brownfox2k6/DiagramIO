@@ -1,0 +1,7 @@
+seed_like 2097152 bytes: 1456 non-ASCII UTF-8 bytes (0.0694%)
+seed_like 524288 bytes: 364 non-ASCII UTF-8 bytes (0.0694%)
+seed_like 1048576 bytes: 728 non-ASCII UTF-8 bytes (0.0694%)
+JDK 21.0.13.1+2-LTS | OS Windows 11 10.0 (amd64) | processors=16
+[-Xms256m, -Xmx256m, -XX:+UseG1GC]
+Variant D: Chunked UTF-8
+warmup=3 measurement=5 batch operations: large=96 small=12000

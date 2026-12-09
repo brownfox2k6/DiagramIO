@@ -1,0 +1,5 @@
+﻿CPU=11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz
+NUMBER_OF_PROCESSORS=16
+block=8192 bytes; input window=4096 UTF-16 code units
+seed_like=Vietnamese and emoji in one label per 32 ordinary nodes; ratio is non-ASCII UTF-8 bytes / data bytes
+build=58da677 plus test-only prototypes

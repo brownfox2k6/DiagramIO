@@ -1,0 +1,4 @@
+JDK 21.0.13.1+2-LTS | OS Windows 11 10.0 (amd64) | processors=16
+[-Xms256m, -Xmx256m, -XX:+UseG1GC]
+Variant B: SerializedString
+warmup=3 measurement=5 batch operations: large=96 small=12000
