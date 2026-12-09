@@ -48,12 +48,13 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 | [ADR-0019](0019-refresh-token-family-revocation.md) | Phát hiện dùng lại refresh token và thu hồi chuỗi phiên | Proposed | `#21` (`QAS-SEC-02`, `ASR-04`) |
 | [ADR-0020](0020-http-request-body-limits.md) | Giới hạn HTTP request body và cấu trúc JSON | Proposed | `#22` (`QAS-SEC-02`, `ASR-04`) |
 | [ADR-0021](0021-production-profiles-and-secret-validation.md) | Spring Profiles và kiểm tra bí mật khi khởi động production | Proposed | `#23` (`QAS-SEC-02`, `ASR-04`) |
+| [ADR-0022](0022-retain-raw-json-serialization.md) | Giữ đường ghi raw JSON hiện tại cho phản hồi sơ đồ | Proposed | `#30` (`QAS-PERF-01`, `QAS-PERF-03`, `ASR-01`) |
 
 ---
 
 ## 3. Quy hoạch ADR dự kiến cho các Track Phase 2
 
-Các thành viên tiếp tục đánh số tăng dần từ `ADR-0022` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
+Các thành viên tiếp tục đánh số tăng dần từ `ADR-0023` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
 
 | Nhóm / Track | Chủ đề ADR dự kiến | Ticket liên quan |
 |---|---|---|

@@ -1,0 +1,3 @@
+﻿CPU=11th Gen Intel(R) Core(TM) i7-11850H @ 2.50GHz
+PROCESSOR_IDENTIFIER=Intel64 Family 6 Model 141 Stepping 1, GenuineIntel
+NUMBER_OF_PROCESSORS=16
