@@ -1,0 +1,6 @@
+{
+  "runner_exit": 0,
+  "http_500": 0,
+  "transport_or_gateway_errors": 0,
+  "failover_trial": true
+}

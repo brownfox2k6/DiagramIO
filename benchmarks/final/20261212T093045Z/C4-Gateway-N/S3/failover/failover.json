@@ -1,0 +1,158 @@
+{
+  "method": "native SIGTERM",
+  "probes": [
+    {
+      "after_sigterm_seconds": 0.0,
+      "readiness": "UP",
+      "stopped_replica_exit": null
+    },
+    {
+      "after_sigterm_seconds": 1.012,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 2.022,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 3.031,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 4.04,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 5.049,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 6.058,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 7.075,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 8.085,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 9.094,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 10.104,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 11.113,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 12.121,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 13.141,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 14.149,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 15.157,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 16.167,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 17.174,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 18.184,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 19.193,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 20.203,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 21.214,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 22.222,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 23.233,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 24.242,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 25.251,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 26.262,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 27.271,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 28.281,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    },
+    {
+      "after_sigterm_seconds": 29.293,
+      "readiness": "UP",
+      "stopped_replica_exit": 143
+    }
+  ],
+  "first_up_after_replica_exit_seconds": 1.012,
+  "failed_readiness_probes": 0,
+  "probes_total": 30
+}

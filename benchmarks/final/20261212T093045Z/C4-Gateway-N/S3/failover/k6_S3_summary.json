@@ -1,0 +1,33 @@
+{
+  "scenario": "S3_hot_read_open",
+  "baseUrl": "http://127.0.0.1:8080",
+  "config": {
+    "sendEtag": true,
+    "acceptGzip": true,
+    "rate": "25",
+    "vus": "4",
+    "duration": "60s"
+  },
+  "throughput": {
+    "totalRequests": 1500,
+    "rps": 25
+  },
+  "latencyMs": {
+    "avg": 20.61,
+    "p50": 20.74,
+    "p95": 44.54,
+    "p99": 67.36,
+    "max": 130.3
+  },
+  "statusCodes": {
+    "304": 1198,
+    "409": 0,
+    "413": 0,
+    "429": 0,
+    "500": 0,
+    "503": 0,
+    "2xx": 302,
+    "other": 0
+  },
+  "droppedIterations": 0
+}

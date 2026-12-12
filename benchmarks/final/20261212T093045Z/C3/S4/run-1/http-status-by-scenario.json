@@ -1,0 +1,35 @@
+{
+  "statuses": [
+    {
+      "scenario": "S4",
+      "traffic_group": "auth_flood",
+      "status": "201",
+      "requests": 20
+    },
+    {
+      "scenario": "S4",
+      "traffic_group": "auth_flood",
+      "status": "401",
+      "requests": 39
+    },
+    {
+      "scenario": "S4",
+      "traffic_group": "auth_flood",
+      "status": "429",
+      "requests": 1021
+    },
+    {
+      "scenario": "S4",
+      "traffic_group": "legit",
+      "status": "200",
+      "requests": 721
+    },
+    {
+      "scenario": "unlabeled",
+      "traffic_group": "",
+      "status": "200",
+      "requests": 6
+    }
+  ],
+  "legit_p95_ms": 32.939551
+}

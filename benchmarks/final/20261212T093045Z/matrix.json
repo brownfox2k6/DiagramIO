@@ -1,0 +1,72 @@
+{
+  "C0": {
+    "LIST_PROJECTION": false,
+    "WRITE_OPTIMIZATION": false,
+    "READ_CACHE": false,
+    "SHARE_TOKEN_CACHE": false,
+    "ETAG": false,
+    "GZIP": false,
+    "RATE_LIMITING": false,
+    "BCRYPT_BULKHEAD": false
+  },
+  "C1": {
+    "LIST_PROJECTION": true,
+    "WRITE_OPTIMIZATION": true,
+    "READ_CACHE": false,
+    "SHARE_TOKEN_CACHE": false,
+    "ETAG": false,
+    "GZIP": false,
+    "RATE_LIMITING": false,
+    "BCRYPT_BULKHEAD": false
+  },
+  "C2": {
+    "LIST_PROJECTION": true,
+    "WRITE_OPTIMIZATION": true,
+    "READ_CACHE": true,
+    "SHARE_TOKEN_CACHE": true,
+    "ETAG": true,
+    "GZIP": true,
+    "RATE_LIMITING": false,
+    "BCRYPT_BULKHEAD": false
+  },
+  "C3": {
+    "LIST_PROJECTION": true,
+    "WRITE_OPTIMIZATION": true,
+    "READ_CACHE": true,
+    "SHARE_TOKEN_CACHE": true,
+    "ETAG": true,
+    "GZIP": true,
+    "RATE_LIMITING": true,
+    "BCRYPT_BULKHEAD": true
+  },
+  "C4-Direct": {
+    "LIST_PROJECTION": true,
+    "WRITE_OPTIMIZATION": true,
+    "READ_CACHE": true,
+    "SHARE_TOKEN_CACHE": true,
+    "ETAG": true,
+    "GZIP": true,
+    "RATE_LIMITING": true,
+    "BCRYPT_BULKHEAD": true
+  },
+  "C4-Gateway-1": {
+    "LIST_PROJECTION": true,
+    "WRITE_OPTIMIZATION": true,
+    "READ_CACHE": true,
+    "SHARE_TOKEN_CACHE": true,
+    "ETAG": true,
+    "GZIP": false,
+    "RATE_LIMITING": true,
+    "BCRYPT_BULKHEAD": true
+  },
+  "C4-Gateway-N": {
+    "LIST_PROJECTION": true,
+    "WRITE_OPTIMIZATION": true,
+    "READ_CACHE": true,
+    "SHARE_TOKEN_CACHE": true,
+    "ETAG": true,
+    "GZIP": false,
+    "RATE_LIMITING": true,
+    "BCRYPT_BULKHEAD": true
+  }
+}
