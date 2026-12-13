@@ -158,6 +158,15 @@ public class ShareService {
                 .map(share -> Caller.shareToken(share.getDiagramId(), share.getRole()));
     }
 
+    /** Resolves permissions for an export without trusting a cached token after revocation. */
+    public Optional<Caller> resolveShareTokenFresh(String token) {
+        if (token == null || token.isBlank()) {
+            return Optional.empty();
+        }
+        return shareRepository.findByShareToken(token.trim())
+                .map(share -> Caller.shareToken(share.getDiagramId(), share.getRole()));
+    }
+
     private Optional<DiagramShare> findShareByToken(String trimmedToken) {
         if (!featureFlags.shareTokenCache()) {
             return shareRepository.findByShareToken(trimmedToken);

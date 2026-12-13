@@ -1,0 +1,11 @@
+{
+  "mode": "baseline",
+  "duration": "60s",
+  "coreRate": 8,
+  "exportBatchesPer10Seconds": 0,
+  "readP95": 9.76157,
+  "writeP95": 22.372434,
+  "dropCount": 0,
+  "coreSuccessRate": 1,
+  "exportsAttempted": 0
+}

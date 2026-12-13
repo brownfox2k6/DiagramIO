@@ -1,0 +1,14 @@
+{
+  "mode": "mixed",
+  "duration": "60s",
+  "coreRate": 8,
+  "exportBatchesPer10Seconds": 2,
+  "readP95": 7.123988,
+  "writeP95": 19.178482,
+  "dropCount": 0,
+  "coreSuccessRate": 1,
+  "exportSuccessRate": 1,
+  "exportsAttempted": 39,
+  "readP95ChangePercent": -27.020059273252162,
+  "writeP95ChangePercent": -14.276283036526106
+}

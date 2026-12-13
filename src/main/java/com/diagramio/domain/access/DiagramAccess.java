@@ -43,9 +43,15 @@ public class DiagramAccess {
             require(diagramId, caller, permission);
             return;
         }
+        requireMetadata(diagramId, caller, permission);
+    }
+
+    /** Kiểm tra quyền và đọc metadata mà không kéo JSONB data. */
+    public DiagramMetadata requireMetadata(UUID diagramId, Caller caller, Permission permission) {
         DiagramMetadata metadata = diagramRepository.findMetadataById(requireId(diagramId))
                 .orElseThrow(() -> new DiagramNotFoundException("Diagram not found: " + diagramId));
         check(metadata, caller, permission);
+        return metadata;
     }
 
     /** Kiểm tra quyền và đọc metadata phục vụ đường ghi mà không kéo JSONB data. */
@@ -78,7 +84,7 @@ public class DiagramAccess {
         return diagramId;
     }
 
-    private void check(DiagramMetadata diagram, Caller caller, Permission permission) {
+    public void check(DiagramMetadata diagram, Caller caller, Permission permission) {
         if (permission.isGrantedTo(caller, diagram)) {
             return;
         }
