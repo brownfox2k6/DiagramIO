@@ -13,9 +13,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -29,6 +31,9 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
@@ -39,6 +44,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * từ chối, request chưa xác thực vào endpoint cần đăng nhập sẽ nhận 401 dạng JSON.
  */
 @Configuration
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @EnableConfigurationProperties(CorsProperties.class)
 public class SecurityConfig {
 
@@ -61,6 +67,13 @@ public class SecurityConfig {
             "/actuator/prometheus"
     };
 
+    private static final RequestMatcher EXPORT_ENDPOINTS = new OrRequestMatcher(
+            AntPathRequestMatcher.antMatcher(HttpMethod.POST, "/api/v1/diagrams/*/exports"),
+            AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/v1/diagrams/*/exports/*"),
+            AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/api/v1/diagrams/*/exports/*/download"),
+            AntPathRequestMatcher.antMatcher(HttpMethod.HEAD, "/api/v1/diagrams/*/exports/*"),
+            AntPathRequestMatcher.antMatcher(HttpMethod.HEAD, "/api/v1/diagrams/*/exports/*/download"));
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    JwtTokenProvider jwtTokenProvider,
@@ -78,10 +91,12 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/**").denyAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/diagrams/*").permitAll()
+                        .requestMatchers(EXPORT_ENDPOINTS).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider),
                         UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(new ShareTokenAuthenticationFilter(shareService), JwtAuthenticationFilter.class);
+                .addFilterAfter(new ShareTokenAuthenticationFilter(shareService, EXPORT_ENDPOINTS),
+                        JwtAuthenticationFilter.class);
         AuthRateLimiter rateLimiter = authRateLimiterProvider.getIfAvailable();
         if (rateLimiter != null) {
             http.addFilterBefore(
@@ -98,10 +113,17 @@ public class SecurityConfig {
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Share-Token", "If-None-Match",
                 "Accept", "Origin"));
-        cors.setExposedHeaders(List.of("Location", "ETag", "Retry-After", "X-Total-Count"));
+        List<String> exposedHeaders = List.of("Location", "ETag", "Retry-After", "X-Total-Count");
+        cors.setExposedHeaders(exposedHeaders);
         cors.setMaxAge(3600L);
 
+        CorsConfiguration downloadCors = new CorsConfiguration(cors);
+        List<String> downloadHeaders = new ArrayList<>(exposedHeaders);
+        downloadHeaders.add(HttpHeaders.CONTENT_DISPOSITION);
+        downloadCors.setExposedHeaders(downloadHeaders);
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/v1/diagrams/*/exports/*/download", downloadCors);
         source.registerCorsConfiguration("/**", cors);
         return source;
     }

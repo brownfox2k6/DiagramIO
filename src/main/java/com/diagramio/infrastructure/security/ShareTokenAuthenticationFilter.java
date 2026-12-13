@@ -8,10 +8,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
@@ -27,9 +29,15 @@ public class ShareTokenAuthenticationFilter extends OncePerRequestFilter {
     public static final String HEADER = "X-Share-Token";
 
     private final ShareService shareService;
+    private final RequestMatcher freshSharePaths;
 
     public ShareTokenAuthenticationFilter(ShareService shareService) {
+        this(shareService, request -> false);
+    }
+
+    public ShareTokenAuthenticationFilter(ShareService shareService, RequestMatcher freshSharePaths) {
         this.shareService = shareService;
+        this.freshSharePaths = freshSharePaths;
     }
 
     @Override
@@ -37,7 +45,10 @@ public class ShareTokenAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String token = request.getHeader(HEADER);
         if (token != null && !token.isBlank()) {
-            shareService.resolveShareToken(token).ifPresent(share -> {
+            Optional<Caller> resolved = freshSharePaths.matches(request)
+                    ? shareService.resolveShareTokenFresh(token)
+                    : shareService.resolveShareToken(token);
+            resolved.ifPresent(share -> {
                 Caller caller = new Caller(currentUserId(), share.sharedDiagramId(), share.shareRole());
                 SecurityContextHolder.getContext().setAuthentication(
                         new UsernamePasswordAuthenticationToken(caller, null, List.of()));

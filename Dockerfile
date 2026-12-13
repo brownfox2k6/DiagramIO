@@ -11,7 +11,7 @@ COPY src ./src
 RUN mvn -B -q package -DskipTests
 
 # ---- Giai đoạn 2: image chạy, chỉ có JRE + jar ----
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
 
 # Không chạy app bằng root
@@ -25,3 +25,10 @@ ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOut
 EXPOSE 8080
 # Dùng exec để JVM chạy ở PID 1 và nhận trực tiếp SIGTERM khi Docker dừng container (graceful shutdown)
 ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS:--XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/./urandom} -jar /app/app.jar"]
+
+FROM runtime AS export-worker
+USER root
+RUN apk add --no-cache fontconfig font-dejavu
+USER app
+
+FROM runtime AS api

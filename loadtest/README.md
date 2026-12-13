@@ -61,3 +61,14 @@ Kết quả được lưu tại `loadtest/results/<timestamp>_<label>/` gồm `r
 ```bash
 ./mvnw -Dtest=SqlCountBaselineTest test
 ```
+
+## S5 — Cách ly tải xuất sơ đồ (issue #28)
+
+Khởi động app, PostgreSQL và worker bằng `docker compose up --build`. Chạy hai lượt trên cùng máy, cùng cấu hình worker và API. Dùng DB thử nghiệm vì setup tạo tài khoản và sơ đồ mới. k6 xóa sơ đồ theo fixture sau mỗi lượt, kéo theo tác vụ và kết quả xuất. Sơ đồ tải xuất có khoảng 1,4 MiB. Kịch bản đối chứng đọc rồi cập nhật sơ đồ riêng theo từng VU. Kịch bản hỗn hợp thêm tải xuất JSON/SVG/PNG, poll đến khi hoàn tất và tải kết quả.
+
+```sh
+k6 run -e DURATION=60s -e SUMMARY_PATH=export-baseline.json loadtest/k6/s5_async_export_isolation.js
+k6 run -e DURATION=60s -e EXPORT_LOAD=true -e BASELINE_SUMMARY=../../export-baseline.json -e SUMMARY_PATH=export-mixed.json loadtest/k6/s5_async_export_isolation.js
+```
+
+`BASELINE_SUMMARY` được đọc tương đối từ thư mục script `loadtest/k6` hoặc truyền đường dẫn tuyệt đối. Dùng `CORE_RATE` để chỉnh tải đọc/sửa (mặc định 12 lượt/giây) và `EXPORT_BATCHES_PER_10S` để chỉnh tải xuất (mặc định hai lô mỗi 10 giây, mỗi lô gửi đồng thời ba định dạng). `MAX_P95_INCREASE` mặc định là 0,20. Lượt hỗn hợp sẽ báo lỗi khi có lỗi thao tác, lượt bị bỏ hoặc p95 đọc/sửa vượt ngưỡng. Chạy lặp lại cả cặp để tách dao động giữa các lượt với tác động của tải xuất.

@@ -28,6 +28,107 @@ tags:
 - description: Tài khoản của người đang đăng nhập
   name: Users
 paths:
+  /api/v1/diagrams/{id}/exports:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [Diagrams]
+      operationId: requestDiagramExport
+      summary: Tạo tác vụ xuất sơ đồ
+      description: Kiểm tra quyền xem và xếp hàng snapshot của sơ đồ. Trả kết quả ngay sau khi lưu tác vụ.
+      security: &exportSecurity [{}, { bearerAuth: [] }, { shareToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [format]
+              properties:
+                format: { type: string, enum: [JSON, SVG, PNG] }
+      responses:
+        "202":
+          description: Tác vụ đã được xếp hàng
+          headers:
+            Location:
+              schema: { type: string, format: uri-reference }
+              description: Đường dẫn tra cứu tác vụ
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [jobId, status, statusUrl]
+                properties:
+                  jobId: { type: string, format: uuid }
+                  status: { type: string, const: PENDING }
+                  statusUrl: { type: string, format: uri-reference }
+        "400": { description: Yêu cầu hoặc định dạng không hợp lệ }
+        "401": &export401 { description: Cần đăng nhập hoặc link chia sẻ hợp lệ }
+        "403": &export403 { description: Thiếu quyền xem sơ đồ }
+        "404": &export404 { description: Không tìm thấy sơ đồ hoặc tác vụ xuất }
+        "409": { description: Sơ đồ thay đổi đồng thời hoặc snapshot vượt giới hạn }
+        "413": { description: HTTP request body vượt giới hạn cấu hình }
+        "503": { description: Đã đạt giới hạn tác vụ xuất }
+  /api/v1/diagrams/{id}/exports/{jobId}:
+    parameters: &exportPathParams
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: jobId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Diagrams]
+      operationId: getDiagramExportStatus
+      summary: Tra cứu trạng thái xuất
+      security: *exportSecurity
+      responses:
+        "200":
+          description: Trạng thái tác vụ xuất
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [jobId, status]
+                properties:
+                  jobId: { type: string, format: uuid }
+                  status: { type: string, enum: [PENDING, PROCESSING, COMPLETED, FAILED] }
+                  downloadUrl:
+                    type: string
+                    format: uri-reference
+                    description: Có mặt khi tác vụ hoàn thành
+        "401": *export401
+        "403": *export403
+        "404": *export404
+  /api/v1/diagrams/{id}/exports/{jobId}/download:
+    parameters: *exportPathParams
+    get:
+      tags: [Diagrams]
+      operationId: downloadDiagramExport
+      summary: Tải file xuất đã hoàn thành
+      security: *exportSecurity
+      responses:
+        "200":
+          description: File xuất đính kèm
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { type: object }
+            image/svg+xml:
+              schema: { type: string }
+            image/png:
+              schema: { type: string, format: binary }
+        "401": *export401
+        "403": *export403
+        "404": *export404
+        "409": { description: Tác vụ chưa có kết quả để tải }
   /api/v1/auth/login:
     post:
       operationId: login
