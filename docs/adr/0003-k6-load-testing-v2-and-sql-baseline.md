@@ -1,6 +1,6 @@
 # ADR-0003: Dùng k6 (Open-Model Arrival-Rate) cho kiểm thử tải v2 và StatementInspector cho đếm SQL trong CI
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-11-30
 - **Người đề xuất / Track:** Gate M0 — Load Testing & Benchmarking
 - **QAS / ASR liên quan:** `QAS-PERF-01`, `QAS-PERF-02`, `QAS-PERF-03`, `QAS-SEC-01`, `ASR-06`

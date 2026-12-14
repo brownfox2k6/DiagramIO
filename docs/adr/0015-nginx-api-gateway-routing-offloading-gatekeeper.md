@@ -1,6 +1,6 @@
 # ADR-0015: Triển khai API Gateway Nginx (Routing, Offloading, Gatekeeper) & Failover
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-07
 - **Người đề xuất / Track:** Track 2 — HTTP & Gateway
 - **QAS / ASR liên quan:** `QAS-AVAIL-01`, `QAS-SCALE-01`, `ASR-05`

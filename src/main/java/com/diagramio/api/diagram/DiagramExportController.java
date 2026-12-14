@@ -1,5 +1,6 @@
 package com.diagramio.api.diagram;
 
+import com.diagramio.api.dto.ErrorResponse;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.diagramio.domain.access.Caller;
 import com.diagramio.domain.export.DiagramExportService;
@@ -30,9 +31,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(DiagramExportController.EXPORT_PATH)
-@ApiResponse(responseCode = "401", description = "Authentication required")
-@ApiResponse(responseCode = "403", description = "View permission required")
-@ApiResponse(responseCode = "404", description = "Diagram or export job not found")
+@ApiResponse(responseCode = "401", description = "Authentication required",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)))
+@ApiResponse(responseCode = "403", description = "View permission required",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)))
+@ApiResponse(responseCode = "404", description = "Diagram or export job not found",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)))
 @SecurityRequirements
 public class DiagramExportController {
 
@@ -45,20 +49,41 @@ public class DiagramExportController {
     }
 
     public record ExportRequest(
-            @Schema(allowableValues = {"JSON", "SVG", "PNG"})
+            @Schema(allowableValues = {"JSON", "SVG", "PNG"}, requiredMode = Schema.RequiredMode.REQUIRED)
             @NotBlank @Pattern(regexp = "JSON|SVG|PNG") String format) {}
-    public record ExportAccepted(UUID jobId, ExportJob.Status status, String statusUrl) {}
+
+    @Schema(requiredProperties = {"jobId", "status", "statusUrl"})
+    public record ExportAccepted(
+            UUID jobId,
+            @Schema(implementation = String.class, types = "string", _const = "PENDING") ExportJob.Status status,
+            @Schema(types = "string", format = "uri-reference") String statusUrl) {}
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record ExportStatus(UUID jobId, ExportJob.Status status, String downloadUrl) {}
+    @Schema(requiredProperties = {"jobId", "status"})
+    public record ExportStatus(
+            UUID jobId,
+            ExportJob.Status status,
+            @Schema(description = "Present when the export job is COMPLETED", types = "string",
+                    format = "uri-reference", requiredMode = Schema.RequiredMode.NOT_REQUIRED) String downloadUrl) {}
 
     @PostMapping
-    @Operation(summary = "Request a diagram export",
+    @Operation(operationId = "requestDiagramExport", tags = "Diagrams", summary = "Request a diagram export",
             description = "Requires diagram view permission through public visibility, JWT or X-Share-Token.")
     @ApiResponse(responseCode = "202", description = "Export queued",
-            headers = @Header(name = HttpHeaders.LOCATION, schema = @Schema(type = "string", format = "uri-reference")))
-    @ApiResponse(responseCode = "400", description = "Invalid export format")
-    @ApiResponse(responseCode = "409", description = "Diagram changed or exceeds the export snapshot size limit")
-    @ApiResponse(responseCode = "503", description = "Export capacity exhausted")
+            headers = {
+                @Header(name = HttpHeaders.LOCATION, schema = @Schema(types = "string", format = "uri-reference")),
+                @Header(name = HttpHeaders.CACHE_CONTROL, schema = @Schema(types = "string", _const = "no-store"))
+            },
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ExportAccepted.class)))
+    @ApiResponse(responseCode = "400", description = "Invalid export format",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "409", description = "Diagram changed or exceeds the export snapshot size limit",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "503", description = "Export capacity exhausted",
+            headers = @Header(name = HttpHeaders.RETRY_AFTER,
+                    description = "Minimum number of seconds to wait before retrying",
+                    schema = @Schema(types = "integer", format = "int64", minimum = "1")),
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)))
     public ResponseEntity<ExportAccepted> request(
             @PathVariable UUID id, Caller caller, @Valid @RequestBody ExportRequest request) {
         ExportJob job = exports.request(id, caller, ExportFormat.valueOf(request.format()));
@@ -68,7 +93,14 @@ public class DiagramExportController {
     }
 
     @GetMapping("/{jobId}")
-    @Operation(summary = "Check diagram export status")
+    @Operation(operationId = "getDiagramExportStatus", tags = "Diagrams", summary = "Check diagram export status",
+            description = "Requires VIEW permission on the current diagram. If the diagram is now public but the "
+                    + "export snapshot was created while it was private, the caller also needs VIEW_HISTORY permission. "
+                    + "Anonymous access is allowed only when these checks pass. Calls with a Bearer JWT or "
+                    + "X-Share-Token also require these permissions.")
+    @ApiResponse(responseCode = "200", description = "Export job status",
+            headers = @Header(name = HttpHeaders.CACHE_CONTROL, schema = @Schema(types = "string", _const = "no-store")),
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ExportStatus.class)))
     public ResponseEntity<ExportStatus> status(@PathVariable UUID id, @PathVariable UUID jobId, Caller caller) {
         ExportJob job = exports.status(id, caller, jobId);
         String downloadUrl = job.status() == ExportJob.Status.COMPLETED ? statusPath(id, jobId) + "/download" : null;
@@ -77,15 +109,23 @@ public class DiagramExportController {
     }
 
     @GetMapping("/{jobId}/download")
-    @Operation(summary = "Download a completed diagram export")
+    @Operation(operationId = "downloadDiagramExport", tags = "Diagrams", summary = "Download a completed diagram export",
+            description = "Requires VIEW permission on the current diagram. If the diagram is now public but the "
+                    + "export snapshot was created while it was private, the caller also needs VIEW_HISTORY permission. "
+                    + "Anonymous access is allowed only when these checks pass. Calls with a Bearer JWT or "
+                    + "X-Share-Token also require these permissions.")
     @ApiResponse(responseCode = "200", description = "Export file",
-            headers = @Header(name = HttpHeaders.CONTENT_DISPOSITION, schema = @Schema(type = "string")),
+            headers = {
+                @Header(name = HttpHeaders.CONTENT_DISPOSITION, schema = @Schema(types = "string")),
+                @Header(name = HttpHeaders.CACHE_CONTROL, schema = @Schema(types = "string", _const = "no-store"))
+            },
             content = {
                 @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(type = "object")),
                 @Content(mediaType = "image/svg+xml", schema = @Schema(type = "string")),
                 @Content(mediaType = MediaType.IMAGE_PNG_VALUE, schema = @Schema(type = "string", format = "binary"))
             })
-    @ApiResponse(responseCode = "409", description = "Export result is not available")
+    @ApiResponse(responseCode = "409", description = "Export result is not available",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)))
     public ResponseEntity<byte[]> download(@PathVariable UUID id, @PathVariable UUID jobId, Caller caller) {
         DiagramExportService.Download result = exports.download(id, caller, jobId);
         MediaType type = switch (result.format()) {

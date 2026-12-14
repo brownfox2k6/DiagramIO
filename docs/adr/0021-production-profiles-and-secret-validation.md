@@ -1,6 +1,6 @@
 # ADR-0021 — Spring Profiles và kiểm tra bí mật khi khởi động production
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-08
 - **Người đề xuất / Track:** Nhóm DiagramIO trong issue #23 / Track 3 — Security
 - **QAS / ASR liên quan:** `QAS-SEC-02`, `ASR-04`

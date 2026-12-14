@@ -28,107 +28,6 @@ tags:
 - description: Tài khoản của người đang đăng nhập
   name: Users
 paths:
-  /api/v1/diagrams/{id}/exports:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        schema: { type: string, format: uuid }
-    post:
-      tags: [Diagrams]
-      operationId: requestDiagramExport
-      summary: Tạo tác vụ xuất sơ đồ
-      description: Kiểm tra quyền xem và xếp hàng snapshot của sơ đồ. Trả kết quả ngay sau khi lưu tác vụ.
-      security: &exportSecurity [{}, { bearerAuth: [] }, { shareToken: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [format]
-              properties:
-                format: { type: string, enum: [JSON, SVG, PNG] }
-      responses:
-        "202":
-          description: Tác vụ đã được xếp hàng
-          headers:
-            Location:
-              schema: { type: string, format: uri-reference }
-              description: Đường dẫn tra cứu tác vụ
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [jobId, status, statusUrl]
-                properties:
-                  jobId: { type: string, format: uuid }
-                  status: { type: string, const: PENDING }
-                  statusUrl: { type: string, format: uri-reference }
-        "400": { description: Yêu cầu hoặc định dạng không hợp lệ }
-        "401": &export401 { description: Cần đăng nhập hoặc link chia sẻ hợp lệ }
-        "403": &export403 { description: Thiếu quyền xem sơ đồ }
-        "404": &export404 { description: Không tìm thấy sơ đồ hoặc tác vụ xuất }
-        "409": { description: Sơ đồ thay đổi đồng thời hoặc snapshot vượt giới hạn }
-        "413": { description: HTTP request body vượt giới hạn cấu hình }
-        "503": { description: Đã đạt giới hạn tác vụ xuất }
-  /api/v1/diagrams/{id}/exports/{jobId}:
-    parameters: &exportPathParams
-      - name: id
-        in: path
-        required: true
-        schema: { type: string, format: uuid }
-      - name: jobId
-        in: path
-        required: true
-        schema: { type: string, format: uuid }
-    get:
-      tags: [Diagrams]
-      operationId: getDiagramExportStatus
-      summary: Tra cứu trạng thái xuất
-      security: *exportSecurity
-      responses:
-        "200":
-          description: Trạng thái tác vụ xuất
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [jobId, status]
-                properties:
-                  jobId: { type: string, format: uuid }
-                  status: { type: string, enum: [PENDING, PROCESSING, COMPLETED, FAILED] }
-                  downloadUrl:
-                    type: string
-                    format: uri-reference
-                    description: Có mặt khi tác vụ hoàn thành
-        "401": *export401
-        "403": *export403
-        "404": *export404
-  /api/v1/diagrams/{id}/exports/{jobId}/download:
-    parameters: *exportPathParams
-    get:
-      tags: [Diagrams]
-      operationId: downloadDiagramExport
-      summary: Tải file xuất đã hoàn thành
-      security: *exportSecurity
-      responses:
-        "200":
-          description: File xuất đính kèm
-          headers:
-            Content-Disposition:
-              schema: { type: string }
-          content:
-            application/json:
-              schema: { type: object }
-            image/svg+xml:
-              schema: { type: string }
-            image/png:
-              schema: { type: string, format: binary }
-        "401": *export401
-        "403": *export403
-        "404": *export404
-        "409": { description: Tác vụ chưa có kết quả để tải }
   /api/v1/auth/login:
     post:
       operationId: login
@@ -173,14 +72,15 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)
+          description: Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật
+            FeatureFlags.rateLimiting)
           headers:
             Retry-After:
               description: Số giây tối thiểu cần chờ trước khi thử lại
               schema:
+                type: integer
                 format: int64
                 minimum: 1
-                type: integer
               style: simple
         "503":
           content:
@@ -192,9 +92,9 @@ paths:
             Retry-After:
               description: Số giây tối thiểu cần chờ trước khi thử lại
               schema:
+                type: integer
                 format: int64
                 minimum: 1
-                type: integer
               style: simple
       security: []
       summary: "Đăng nhập bằng email/mật khẩu, cấp access token và refresh token"
@@ -239,7 +139,8 @@ paths:
       - Auth
   /api/v1/auth/refresh-token:
     post:
-      description: Dùng lại refresh token đã thu hồi sẽ vô hiệu hóa phiên đăng nhập tương ứng.
+      description: Dùng lại refresh token đã thu hồi sẽ vô hiệu hóa phiên đăng nhập
+        tương ứng.
       operationId: refreshToken
       requestBody:
         content:
@@ -279,14 +180,15 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)
+          description: Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật
+            FeatureFlags.rateLimiting)
           headers:
             Retry-After:
               description: Số giây tối thiểu cần chờ trước khi thử lại
               schema:
+                type: integer
                 format: int64
                 minimum: 1
-                type: integer
               style: simple
       security: []
       summary: Đổi refresh token lấy cặp token mới
@@ -334,14 +236,15 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-          description: Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)
+          description: Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật
+            FeatureFlags.rateLimiting)
           headers:
             Retry-After:
               description: Số giây tối thiểu cần chờ trước khi thử lại
               schema:
+                type: integer
                 format: int64
                 minimum: 1
-                type: integer
               style: simple
         "503":
           content:
@@ -353,9 +256,9 @@ paths:
             Retry-After:
               description: Số giây tối thiểu cần chờ trước khi thử lại
               schema:
+                type: integer
                 format: int64
                 minimum: 1
-                type: integer
               style: simple
       security: []
       summary: Đăng ký tài khoản mới
@@ -575,6 +478,7 @@ paths:
               description: Entity tag xác định phiên bản và trạng thái hiển thị của
                 sơ đồ (chỉ gắn khi bật FeatureFlags.etag)
               schema:
+                type: string
                 example: d-550e8400-e29b-41d4-a716-446655440000-v1-priv
               style: simple
         "304":
@@ -583,7 +487,8 @@ paths:
           headers:
             ETag:
               description: Entity tag hiện tại của sơ đồ
-              schema: {}
+              schema:
+                type: string
               style: simple
         "400":
           content:
@@ -676,6 +581,236 @@ paths:
             ợt giới hạn cấu hình `diagramio.security.max-request-body-bytes` (mặc\
             \ định 3 MiB, tương đương 3145728 byte)."
       summary: Cập nhật sơ đồ
+      tags:
+      - Diagrams
+  /api/v1/diagrams/{id}/exports:
+    post:
+      description: "Requires diagram view permission through public visibility, JWT\
+        \ or X-Share-Token."
+      operationId: requestDiagramExport
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExportRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportAccepted"
+          description: Export queued
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+              style: simple
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+              style: simple
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Invalid export format
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Authentication required
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: View permission required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Diagram or export job not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Diagram changed or exceeds the export snapshot size limit
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: "Payload Too Large. Kích thước toàn bộ HTTP request body vư\
+            ợt giới hạn cấu hình `diagramio.security.max-request-body-bytes` (mặc\
+            \ định 3 MiB, tương đương 3145728 byte)."
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Export capacity exhausted
+          headers:
+            Retry-After:
+              description: Minimum number of seconds to wait before retrying
+              schema:
+                type: integer
+                format: int64
+                minimum: 1
+              style: simple
+      security:
+      - {}
+      - bearerAuth: []
+      - shareToken: []
+      summary: Request a diagram export
+      tags:
+      - Diagrams
+  /api/v1/diagrams/{id}/exports/{jobId}:
+    get:
+      description: "Requires VIEW permission on the current diagram. If the diagram\
+        \ is now public but the export snapshot was created while it was private,\
+        \ the caller also needs VIEW_HISTORY permission. Anonymous access is allowed\
+        \ only when these checks pass. Calls with a Bearer JWT or X-Share-Token also\
+        \ require these permissions."
+      operationId: getDiagramExportStatus
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: jobId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportStatus"
+          description: Export job status
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+              style: simple
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Authentication required
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: View permission required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Diagram or export job not found
+      security:
+      - {}
+      - bearerAuth: []
+      - shareToken: []
+      summary: Check diagram export status
+      tags:
+      - Diagrams
+  /api/v1/diagrams/{id}/exports/{jobId}/download:
+    get:
+      description: "Requires VIEW permission on the current diagram. If the diagram\
+        \ is now public but the export snapshot was created while it was private,\
+        \ the caller also needs VIEW_HISTORY permission. Anonymous access is allowed\
+        \ only when these checks pass. Calls with a Bearer JWT or X-Share-Token also\
+        \ require these permissions."
+      operationId: downloadDiagramExport
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: jobId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/svg+xml:
+              schema:
+                type: string
+          description: Export file
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                const: no-store
+              style: simple
+            Content-Disposition:
+              schema:
+                type: string
+              style: simple
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Authentication required
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: View permission required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Diagram or export job not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+          description: Export result is not available
+      security:
+      - {}
+      - bearerAuth: []
+      - shareToken: []
+      summary: Download a completed diagram export
       tags:
       - Diagrams
   /api/v1/diagrams/{id}/shares:
@@ -1181,6 +1316,7 @@ paths:
               description: Entity tag xác định phiên bản sơ đồ và quyền của share
                 link (chỉ gắn khi bật FeatureFlags.etag)
               schema:
+                type: string
                 example: s-550e8400-e29b-41d4-a716-446655440000-v1-priv-view
               style: simple
         "304":
@@ -1189,7 +1325,8 @@ paths:
           headers:
             ETag:
               description: Entity tag hiện tại của sơ đồ chia sẻ
-              schema: {}
+              schema:
+                type: string
               style: simple
         "404":
           content:
@@ -1267,9 +1404,9 @@ paths:
             Retry-After:
               description: Số giây tối thiểu cần chờ trước khi thử lại
               schema:
+                type: integer
                 format: int64
                 minimum: 1
-                type: integer
               style: simple
       security:
       - bearerAuth: []
@@ -1406,9 +1543,8 @@ components:
             edges: []
         diagramId:
           type: string
-          maxLength: 255
-          minLength: 1
-        diagramType:
+          format: uuid
+        id:
           type: string
           format: uuid
         note:
@@ -1448,6 +1584,55 @@ components:
         timestamp:
           type: string
           format: date-time
+    ExportAccepted:
+      type: object
+      properties:
+        jobId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          const: PENDING
+        statusUrl:
+          type: string
+          format: uri-reference
+      required:
+      - jobId
+      - status
+      - statusUrl
+    ExportRequest:
+      type: object
+      properties:
+        format:
+          type: string
+          enum:
+          - JSON
+          - SVG
+          - PNG
+          minLength: 1
+          pattern: JSON|SVG|PNG
+      required:
+      - format
+    ExportStatus:
+      type: object
+      properties:
+        downloadUrl:
+          type: string
+          format: uri-reference
+          description: Present when the export job is COMPLETED
+        jobId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - PENDING
+          - PROCESSING
+          - COMPLETED
+          - FAILED
+      required:
+      - jobId
+      - status
     LoginRequest:
       type: object
       properties:

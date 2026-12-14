@@ -1,6 +1,6 @@
 # ADR-0013: Nén phản hồi HTTP JSON bằng Gzip
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-04
 - **Người đề xuất / Track:** Track 2 — HTTP & Gateway
 - **QAS / ASR liên quan:** `QAS-PERF-03`, `ASR-03`

@@ -1,6 +1,6 @@
 # ADR-0014: Giới hạn mật khẩu BCrypt theo byte UTF-8
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-07
 - **Người đề xuất / Track:** Track 3 — Security, Resiliency & Guardrails
 - **QAS / ASR liên quan:** `QAS-SEC-02`, `ASR-04`

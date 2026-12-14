@@ -1,6 +1,6 @@
 # ADR-0017: Giới hạn tần suất phân tán trên Redis cho các endpoint xác thực công khai
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-07
 - **Người đề xuất / Track:** Track 3 — Security
 - **QAS / ASR liên quan:** `QAS-SEC-01`, `ASR-04`

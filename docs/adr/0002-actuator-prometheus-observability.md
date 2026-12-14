@@ -1,6 +1,6 @@
 # ADR-0002: Expose Actuator health probes and Prometheus metrics
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-11-29
 - **Người đề xuất / Track:** Gate M0 — Observability
 - **QAS / ASR liên quan:** `QAS-DEPLOY-01`, `QAS-AVAIL-01`

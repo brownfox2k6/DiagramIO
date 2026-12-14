@@ -5,7 +5,9 @@ import com.diagramio.api.dto.ErrorResponse;
 import com.diagramio.domain.access.Caller;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.Schema;
@@ -65,6 +67,34 @@ public class OpenApiConfig {
                 // Hai mục riêng = một trong hai là đủ
                 .addSecurityItem(new SecurityRequirement().addList(BEARER_AUTH))
                 .addSecurityItem(new SecurityRequirement().addList(SHARE_TOKEN));
+    }
+
+    @Bean
+    OpenApiCustomizer exportSecurityRequirements() {
+        return api -> {
+            Paths paths = api.getPaths();
+            if (paths == null) {
+                return;
+            }
+            String exports = "/api/v1/diagrams/{id}/exports";
+            setExportSecurity(paths.get(exports), PathItem.HttpMethod.POST);
+            setExportSecurity(paths.get(exports + "/{jobId}"), PathItem.HttpMethod.GET);
+            setExportSecurity(paths.get(exports + "/{jobId}/download"), PathItem.HttpMethod.GET);
+        };
+    }
+
+    private static void setExportSecurity(PathItem path, PathItem.HttpMethod method) {
+        if (path == null) {
+            return;
+        }
+        Operation operation = path.readOperationsMap().get(method);
+        if (operation != null) {
+            // Anonymous access is possible for public diagrams and remains subject to the view permission check.
+            operation.setSecurity(List.of(
+                    new SecurityRequirement(),
+                    new SecurityRequirement().addList(BEARER_AUTH),
+                    new SecurityRequirement().addList(SHARE_TOKEN)));
+        }
     }
 
     @Bean

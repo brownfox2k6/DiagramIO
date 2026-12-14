@@ -115,11 +115,11 @@ public class DiagramController {
     @ApiResponse(responseCode = "200", description = "Chi tiết sơ đồ",
             headers = @Header(name = HttpHeaders.ETAG,
                     description = "Entity tag xác định phiên bản và trạng thái hiển thị của sơ đồ (chỉ gắn khi bật FeatureFlags.etag)",
-                    schema = @Schema(type = "string", example = "\"d-550e8400-e29b-41d4-a716-446655440000-v1-priv\"")))
+                    schema = @Schema(types = "string", example = "\"d-550e8400-e29b-41d4-a716-446655440000-v1-priv\"")))
     @ApiResponse(responseCode = "304", description = "Sơ đồ chưa thay đổi so với If-None-Match (body rỗng; chỉ trả khi bật FeatureFlags.etag và người gọi đủ quyền)",
             headers = @Header(name = HttpHeaders.ETAG,
                     description = "Entity tag hiện tại của sơ đồ",
-                    schema = @Schema(type = "string")),
+                    schema = @Schema(types = "string")),
             content = @Content)
     @ApiResponse(responseCode = "403", description = "Không có quyền xem",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))

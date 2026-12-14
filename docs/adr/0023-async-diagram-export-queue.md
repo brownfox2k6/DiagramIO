@@ -1,13 +1,24 @@
-# 0023. Hàng đợi xuất sơ đồ và worker riêng
+# ADR-0023: Hàng đợi xuất sơ đồ và worker riêng
 
-- Trạng thái: Đề xuất
-- Issue: [#28](https://github.com/brownfox2k6/DiagramIO/issues/28)
+- **Trạng thái:** Accepted
+- **Ngày:** Cần xác nhận ngày quyết định.
+- **Người đề xuất / Track:** Cần xác nhận người đề xuất — Stretch & Gate Final.
+- **QAS / ASR liên quan:** Cần xác nhận mã áp dụng cho #28.
+- **Ticket liên quan:** [#28](https://github.com/brownfox2k6/DiagramIO/issues/28)
 
-## Bối cảnh
+---
+
+## 1. Bối cảnh & Vấn đề (Context & Problem Statement)
 
 Xuất sơ đồ nặng trong request HTTP giữ luồng Tomcat và có thể làm tăng p95 của API đọc/sửa. Ứng dụng đã dùng PostgreSQL làm nguồn dữ liệu chính và Redis cho cache/rate limit. Định dạng xuất Phase 2 gồm JSON, SVG và PNG.
 
-## Quyết định
+## 2. Bằng chứng & QAS / ASR liên quan (Evidence & Related QAS / ASR)
+
+Kịch bản S5 của #28 so sánh cùng tải đọc/sửa giữa lượt đối chứng và lượt có thêm tải xuất. Ngưỡng p95 tăng tối đa 20% cho từng luồng thuộc phép đo S5 của #28. Kết quả Windows và Kaggle được trình bày riêng ở mục 6. [Kịch bản S5](../../loadtest/k6/s5_async_export_isolation.js) · [Báo cáo Kaggle #28](../../benchmarks/issue-28/kaggle-j10eblem/report.md)
+
+[Đặc tả Phase 2](../phase2/README.md) xếp #28 vào Stretch & Gate Final và liên hệ chiến thuật **Introduce Concurrency** với **Queue-Based Load Leveling** và **Competing Consumers** cho tải xuất. Mã QAS/ASR áp dụng trực tiếp cho ADR này cần được nhóm xác nhận.
+
+## 3. Phương án được chọn (Decision Outcome / Chosen Option)
 
 Áp dụng **Queue-Based Load Leveling**. API kiểm tra `Permission.VIEW`, lưu snapshot và tác vụ `PENDING` trong một bản ghi, rồi trả `202 Accepted`. Client poll URL trạng thái và tải tệp bằng URL riêng sau khi tác vụ hoàn thành. Quyền xem được kiểm tra lại ở cả hai bước đọc. Export sử dụng truy vấn token chia sẻ trực tiếp, nên token đã thu hồi không thể lấy quyền từ cache. Tác vụ tạo lúc sơ đồ còn riêng tư áp dụng quyền xem lịch sử nếu sơ đồ được công khai sau đó. Kết quả tải xuống chỉ dành cho request hiện tại với `Cache-Control: no-store`.
 
@@ -17,15 +28,18 @@ Giới hạn 64 tác vụ trên toàn hệ thống và 4 MiB mỗi kết quả. 
 
 PNG và SVG hiển thị vị trí node, liên kết và nhãn UML/ERD cơ bản. Bộ kết xuất giới hạn ảnh PNG tối đa 2.048 pixel mỗi cạnh và giới hạn độ phức tạp sau khi đọc dữ liệu. JSON giữ nguyên cấu trúc dữ liệu và thêm định dạng dễ đọc.
 
-## Đánh đổi
+## 4. Các phương án đã cân nhắc nhưng loại (Considered & Rejected Alternatives)
+
+- **Redis Streams:** có consumer groups và cơ chế lấy lại message bị treo. Redis hiện được cấu hình làm cache có thể eviction và không bật persistence. Để dùng như hàng đợi bền vững cần cấu hình riêng và xử lý tính nhất quán khi cập nhật PostgreSQL.
+- **RabbitMQ:** có ack/nack và dead-letter queue. Cần thêm dịch vụ cùng cơ chế đồng bộ enqueue với job status trong PostgreSQL, chẳng hạn transactional outbox.
+
+## 5. Hệ quả & Đánh đổi (Consequences & Trade-offs)
 
 - **PostgreSQL:** insert duy nhất giữ enqueue và trạng thái nhất quán, tận dụng hạ tầng có sẵn. Worker chia sẻ PostgreSQL, nên tải DB và p95 của API chính vẫn cần đo. Giới hạn số tác vụ và CPU của worker giúp kiểm soát tải.
-- **Redis Stream:** có consumer groups và cơ chế lấy lại message bị treo. Redis hiện được cấu hình làm cache có thể eviction và không bật persistence. Để dùng như hàng đợi bền vững cần cấu hình riêng và xử lý tính nhất quán khi cập nhật PostgreSQL.
-- **RabbitMQ:** có ack/nack và dead-letter queue. Cần thêm dịch vụ cùng cơ chế đồng bộ enqueue với job status trong PostgreSQL, chẳng hạn transactional outbox.
 
 Client cần poll, dung lượng tạm có hạn và ảnh export là bản giản lược dành cho backend. Khi cần lưu lâu hoặc tăng tải xuất, có thể thay adapter lưu kết quả và giữ nguyên hợp đồng tra cứu.
 
-## Xác minh
+## 6. Cách kiểm chứng & Tiêu chí nghiệm thu (Verification & Compliance)
 
 Chạy test API và worker từ `./mvnw test`. Chạy k6 hai lượt với cùng cấu hình API và cùng tải đọc/sửa. Lượt thứ hai thêm tác vụ xuất nặng. Ghi riêng p95 đọc, p95 sửa, tỷ lệ thành công và số lượt bị bỏ. Ngưỡng mặc định của bài k6 là p95 mỗi luồng tăng tối đa 20% so với lượt đối chứng. Đây là ngưỡng của phép đo #28, có thể truyền lại qua môi trường để đối chiếu điều kiện chạy.
 

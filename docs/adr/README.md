@@ -28,33 +28,34 @@ Thư mục này lưu giữ các **Architecture Decision Records (ADR)** cho quá
 |---|---|---|---|
 | [ADR-0000](0000-adr-template.md) | Khung mẫu ADR chuẩn cho DiagramIO Phase 2 | Template | `#1` |
 | [ADR-0001](0001-layered-modular-monolith-api-gateway-shared-redis.md) | Giữ kiến trúc Layered Modular Monolith kết hợp Nginx API Gateway và Redis dùng chung cho mở rộng ngang không trạng thái | Accepted | `#1` (`QAS-PERF-01..03`, `QAS-SEC-01..02`, `QAS-AVAIL-01`, `QAS-SCALE-01`, `QAS-DEPLOY-01`) |
-| [ADR-0002](0002-actuator-prometheus-observability.md) | Expose Actuator health probes và Prometheus metrics | Proposed | `#4` (`QAS-DEPLOY-01`, `QAS-AVAIL-01`) |
-| [ADR-0003](0003-k6-load-testing-v2-and-sql-baseline.md) | Dùng k6 (Open-Model Arrival-Rate) cho kiểm thử tải v2 và StatementInspector cho đếm SQL trong CI | Proposed | `#5` (`QAS-PERF-01..03`, `QAS-SEC-01`, `ASR-06`) |
-| [ADR-0004](0004-cqrs-lite-diagram-list-projection.md) | CQRS-lite Projection cho danh sách sơ đồ | Proposed | `#9` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
-| [ADR-0005](0005-version-history-projection-and-pagination.md) | Projection và phân trang lịch sử phiên bản | Proposed | `#10` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
-| [ADR-0006](0006-diagram-access-metadata.md) | Kiểm quyền bằng metadata sơ đồ | Proposed | `#11` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
-| [ADR-0007](0007-btree-indexes-for-diagram-lists-and-shares.md) | Bổ sung B-tree Indexes cho truy vấn danh sách sơ đồ & link chia sẻ | Proposed | `#7` (`QAS-PERF-02`, `ASR-02`) |
-| [ADR-0008](0008-pg-trgm-gin-index-for-title-search.md) | Tăng tốc tìm kiếm tiêu đề sơ đồ bằng GIN Trigram Index (`pg_trgm`) | Proposed | `#8` (`QAS-PERF-02`, `ASR-02`) |
-| [ADR-0009](0009-redis-cache-infrastructure-and-conditional-readiness.md) | Tích hợp hạ tầng Redis, cổng Cache thuần Java và Readiness Probe có điều kiện | Proposed | `#12` (`QAS-PERF-03`, `QAS-AVAIL-01`, `QAS-DEPLOY-01`, `ASR-03`) |
-| [ADR-0010](0010-redis-cache-aside-and-after-commit-eviction.md) | Cache-Aside 1 tầng trên Redis cho đường đọc sơ đồ & Xóa cache sau commit | Proposed | `#13` (`QAS-PERF-03`, `QAS-AVAIL-01`, `ASR-03`) |
-| [ADR-0011](0011-redis-share-token-cache-and-immediate-revocation.md) | Cache phân giải X-Share-Token trên Redis & Thu hồi, đổi quyền tức thì | Proposed | `#14` (`QAS-PERF-03`, `QAS-SEC-02`) |
-| [ADR-0012](0012-http-etag-conditional-requests.md) | Hỗ trợ HTTP Conditional Request (`ETag` / `If-None-Match` -> `304 Not Modified`) | Proposed | `#15` (`QAS-PERF-03`, `ASR-03`) |
-| [ADR-0013](0013-http-gzip-compression.md) | Nén phản hồi HTTP JSON bằng Gzip | Proposed | `#16` (`QAS-PERF-03`, `ASR-03`) |
-| [ADR-0014](0014-bcrypt-password-utf8-byte-limit.md) | Giới hạn mật khẩu BCrypt theo byte UTF-8 | Proposed | `#25` (`QAS-SEC-02`, `ASR-04`) |
-| [ADR-0015](0015-nginx-api-gateway-routing-offloading-gatekeeper.md) | Triển khai API Gateway Nginx (Routing, Offloading, Gatekeeper) & Failover | Proposed | `#18` (`QAS-AVAIL-01`, `QAS-SCALE-01`, `ASR-05`) |
-| [ADR-0016](0016-postgresql-write-path-optimization.md) | Tối ưu đường ghi PUT, Snapshot & Restore bằng Conditional UPDATE và chép JSONB nội bộ PostgreSQL | Proposed | `#29` (`QAS-PERF-01`, `ASR-01`) |
-| [ADR-0017](0017-redis-distributed-auth-rate-limiting.md) | Giới hạn tần suất phân tán trên Redis cho các endpoint xác thực công khai | Proposed | `#19` (`QAS-SEC-01`, `ASR-04`) |
-| [ADR-0018](0018-bcrypt-bulkhead-load-shedding.md) | Giới hạn số phép BCrypt đồng thời và từ chối khi hết thời gian chờ | Proposed | `#20` (`QAS-SEC-01`, `ASR-04`) |
-| [ADR-0019](0019-refresh-token-family-revocation.md) | Phát hiện dùng lại refresh token và thu hồi chuỗi phiên | Proposed | `#21` (`QAS-SEC-02`, `ASR-04`) |
-| [ADR-0020](0020-http-request-body-limits.md) | Giới hạn HTTP request body và cấu trúc JSON | Proposed | `#22` (`QAS-SEC-02`, `ASR-04`) |
-| [ADR-0021](0021-production-profiles-and-secret-validation.md) | Spring Profiles và kiểm tra bí mật khi khởi động production | Proposed | `#23` (`QAS-SEC-02`, `ASR-04`) |
-| [ADR-0022](0022-retain-raw-json-serialization.md) | Giữ đường ghi raw JSON hiện tại cho phản hồi sơ đồ | Proposed | `#30` (`QAS-PERF-01`, `QAS-PERF-03`, `ASR-01`) |
+| [ADR-0002](0002-actuator-prometheus-observability.md) | Expose Actuator health probes và Prometheus metrics | Accepted | `#4` (`QAS-DEPLOY-01`, `QAS-AVAIL-01`) |
+| [ADR-0003](0003-k6-load-testing-v2-and-sql-baseline.md) | Dùng k6 (Open-Model Arrival-Rate) cho kiểm thử tải v2 và StatementInspector cho đếm SQL trong CI | Accepted | `#5` (`QAS-PERF-01..03`, `QAS-SEC-01`, `ASR-06`) |
+| [ADR-0004](0004-cqrs-lite-diagram-list-projection.md) | CQRS-lite Projection cho danh sách sơ đồ | Accepted | `#9` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
+| [ADR-0005](0005-version-history-projection-and-pagination.md) | Projection và phân trang lịch sử phiên bản | Accepted | `#10` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
+| [ADR-0006](0006-diagram-access-metadata.md) | Kiểm quyền bằng metadata sơ đồ | Accepted | `#11` (`QAS-PERF-02`, `ASR-01`, `ASR-06`) |
+| [ADR-0007](0007-btree-indexes-for-diagram-lists-and-shares.md) | Bổ sung B-tree Indexes cho truy vấn danh sách sơ đồ & link chia sẻ | Accepted | `#7` (`QAS-PERF-02`, `ASR-02`) |
+| [ADR-0008](0008-pg-trgm-gin-index-for-title-search.md) | Tăng tốc tìm kiếm tiêu đề sơ đồ bằng GIN Trigram Index (`pg_trgm`) | Accepted | `#8` (`QAS-PERF-02`, `ASR-02`) |
+| [ADR-0009](0009-redis-cache-infrastructure-and-conditional-readiness.md) | Tích hợp hạ tầng Redis, cổng Cache thuần Java và Readiness Probe có điều kiện | Accepted | `#12` (`QAS-PERF-03`, `QAS-AVAIL-01`, `QAS-DEPLOY-01`, `ASR-03`) |
+| [ADR-0010](0010-redis-cache-aside-and-after-commit-eviction.md) | Cache-Aside 1 tầng trên Redis cho đường đọc sơ đồ & Xóa cache sau commit | Accepted | `#13` (`QAS-PERF-03`, `QAS-AVAIL-01`, `ASR-03`) |
+| [ADR-0011](0011-redis-share-token-cache-and-immediate-revocation.md) | Cache phân giải X-Share-Token trên Redis & Thu hồi, đổi quyền tức thì | Accepted | `#14` (`QAS-PERF-03`, `QAS-SEC-02`) |
+| [ADR-0012](0012-http-etag-conditional-requests.md) | Hỗ trợ HTTP Conditional Request (`ETag` / `If-None-Match` -> `304 Not Modified`) | Accepted | `#15` (`QAS-PERF-03`, `ASR-03`) |
+| [ADR-0013](0013-http-gzip-compression.md) | Nén phản hồi HTTP JSON bằng Gzip | Accepted | `#16` (`QAS-PERF-03`, `ASR-03`) |
+| [ADR-0014](0014-bcrypt-password-utf8-byte-limit.md) | Giới hạn mật khẩu BCrypt theo byte UTF-8 | Accepted | `#25` (`QAS-SEC-02`, `ASR-04`) |
+| [ADR-0015](0015-nginx-api-gateway-routing-offloading-gatekeeper.md) | Triển khai API Gateway Nginx (Routing, Offloading, Gatekeeper) & Failover | Accepted | `#18` (`QAS-AVAIL-01`, `QAS-SCALE-01`, `ASR-05`) |
+| [ADR-0016](0016-postgresql-write-path-optimization.md) | Tối ưu đường ghi PUT, Snapshot & Restore bằng Conditional UPDATE và chép JSONB nội bộ PostgreSQL | Accepted | `#29` (`QAS-PERF-01`, `ASR-01`) |
+| [ADR-0017](0017-redis-distributed-auth-rate-limiting.md) | Giới hạn tần suất phân tán trên Redis cho các endpoint xác thực công khai | Accepted | `#19` (`QAS-SEC-01`, `ASR-04`) |
+| [ADR-0018](0018-bcrypt-bulkhead-load-shedding.md) | Giới hạn số phép BCrypt đồng thời và từ chối khi hết thời gian chờ | Accepted | `#20` (`QAS-SEC-01`, `ASR-04`) |
+| [ADR-0019](0019-refresh-token-family-revocation.md) | Phát hiện dùng lại refresh token và thu hồi chuỗi phiên | Accepted | `#21` (`QAS-SEC-02`, `ASR-04`) |
+| [ADR-0020](0020-http-request-body-limits.md) | Giới hạn HTTP request body và cấu trúc JSON | Accepted | `#22` (`QAS-SEC-02`, `ASR-04`) |
+| [ADR-0021](0021-production-profiles-and-secret-validation.md) | Spring Profiles và kiểm tra bí mật khi khởi động production | Accepted | `#23` (`QAS-SEC-02`, `ASR-04`) |
+| [ADR-0022](0022-retain-raw-json-serialization.md) | Giữ đường ghi raw JSON hiện tại cho phản hồi sơ đồ | Accepted | `#30` (`QAS-PERF-01`, `QAS-PERF-03`, `ASR-01`) |
+| [ADR-0023](0023-async-diagram-export-queue.md) | Hàng đợi xuất sơ đồ và worker riêng | Accepted | `#28` |
 
 ---
 
 ## 3. Quy hoạch ADR dự kiến cho các Track Phase 2
 
-Các thành viên tiếp tục đánh số tăng dần từ `ADR-0023` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
+Các thành viên tiếp tục đánh số tăng dần từ `ADR-0024` khi hoàn thiện từng nhóm ticket trong quá trình thực thi:
 
 | Nhóm / Track | Chủ đề ADR dự kiến | Ticket liên quan |
 |---|---|---|

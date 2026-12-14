@@ -1,6 +1,6 @@
 # ADR-0012: Hỗ trợ HTTP Conditional Request (`ETag` / `If-None-Match` -> `304 Not Modified`)
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-07
 - **Người đề xuất / Track:** Track 2 — HTTP & Gateway
 - **QAS / ASR liên quan:** `QAS-PERF-03`, `ASR-03`

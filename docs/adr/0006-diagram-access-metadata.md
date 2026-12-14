@@ -1,6 +1,6 @@
 # ADR-0006 — Kiểm quyền bằng metadata sơ đồ
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-04
 - **Track:** Track 1 — Data
 - **QAS / ASR:** `QAS-PERF-02`, `ASR-01`, `ASR-06`

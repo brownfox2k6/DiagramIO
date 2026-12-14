@@ -1,6 +1,6 @@
 # ADR-0019 — Thu hồi chuỗi phiên khi refresh token bị dùng lại
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-08
 - **Người đề xuất / Track:** Nhóm DiagramIO trong issue #21 / Track 3 — Security
 - **QAS / ASR liên quan:** `QAS-SEC-02`, `ASR-04`

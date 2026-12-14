@@ -1,6 +1,6 @@
 # ADR-0005 — Projection và phân trang lịch sử phiên bản
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-04
 - **Track:** Track 1 — Data
 - **QAS / ASR:** `QAS-PERF-02`, `ASR-01`, `ASR-06`
