@@ -2,7 +2,7 @@
 
 ## Tóm tắt kết quả
 
-DiagramIO là backend REST API quản lý sơ đồ UML/ERD, lịch sử phiên bản và chia sẻ theo quyền. Khi sơ đồ JSONB lớn tới 2 MB, hệ thống gặp bốn nút thắt: truy vấn và ghi nặng, đọc lặp sơ đồ nóng, tranh chấp CPU do BCrypt auth flood và điểm lỗi đơn khi chạy một bản sao. Nhóm giữ mô hình Layered Modular Monolith, tách nghiệp vụ khỏi hạ tầng qua Ports & Adapters (khóa tự động bằng ArchUnit), kết hợp Nginx Gateway, PostgreSQL và Redis dùng chung.
+DiagramIO là backend REST API quản lý sơ đồ UML/ERD, lịch sử phiên bản và chia sẻ theo quyền. Sơ đồ JSONB lớn tới 2 MB làm lộ bốn nút thắt: truy vấn và ghi nặng, đọc lặp sơ đồ nóng, tranh chấp CPU do BCrypt auth flood và điểm lỗi đơn khi chạy một bản sao. Nhóm giữ mô hình Layered Modular Monolith và khóa ranh giới tầng bằng ArchUnit. Hệ thống dùng thêm Nginx Gateway, PostgreSQL và Redis dùng chung.
 
 | Kịch bản | Cặp đo #26 | Kết quả |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ DiagramIO là backend REST API quản lý sơ đồ UML/ERD, lịch sử phiên 
 | S3: Đọc sơ đồ nóng | C0 sang C2 | Cache hit 99,00% cho mỗi cache; SQL calls từ 3.003 xuống 33; p95 giảm 35,45% (chưa chạm ngưỡng 50%). |
 | S4: Đọc khi có auth flood | C0 sang C3 | p95 luồng đọc hợp lệ từ 5.681,45 xuống 32,94 ms (−99,42%); 1.021/1.080 request flood nhận `429`. |
 
-Trong lượt failover S3, khi dừng một JVM đang nhận tải, hệ thống vẫn trả đủ 1.500/1.500 phản hồi `200`/`304` và không bỏ vòng nào (`0` dropped iterations). Phép đo mở rộng S5 (Async Export) hoàn tất 39/39 tác vụ xuất trên worker riêng, giữ p95 đọc và sửa tăng dưới 20%. Hai mục tiêu chưa đạt ngưỡng là độ trễ đọc nóng S3 (`QAS-PERF-03`) và độ trễ biên của Nginx Gateway (`QAS-SCALE-01`); chi tiết nằm ở [mục 4](#4-đối-chiếu-tám-qas).
+Lượt failover S3 không bỏ vòng nào (`0` dropped iterations). Khi dừng một JVM đang nhận tải, hệ thống vẫn trả đủ 1.500/1.500 phản hồi `200`/`304`. Phép đo mở rộng S5 (Async Export) hoàn tất 39/39 tác vụ xuất trên worker riêng, giữ p95 đọc và sửa tăng dưới 20%. Hai mục tiêu chưa đạt ngưỡng là độ trễ đọc nóng S3 (`QAS-PERF-03`) và độ trễ biên của Nginx Gateway (`QAS-SCALE-01`) ([mục 4](#4-đối-chiếu-tám-qas)).
 
 ## Mục lục
 
@@ -40,7 +40,7 @@ Nhóm giữ Layered Modular Monolith. Các module nghiệp vụ ở chung một 
 ```mermaid
 flowchart TD
     API["API: Controller, DTO"]
-    subgraph D["Domain — Java thuần"]
+    subgraph D["Domain (Java thuần)"]
         S["DiagramService"]
         P["DiagramRepository (interface)"]
         S -->|sử dụng| P
@@ -74,12 +74,12 @@ Luồng cập nhật và khôi phục minh họa cách tách nghiệp vụ khỏ
 
 ```mermaid
 flowchart TD
-    subgraph B["C0 — đối chứng tái dựng #26"]
+    subgraph B["C0 (đối chứng tái dựng #26)"]
         direction TB
         CB["Client / k6"] --> AB["Một JVM API"]
         AB --> PB[("PostgreSQL")]
     end
-    subgraph F["Kiến trúc bàn giao — Docker Compose chuẩn"]
+    subgraph F["Kiến trúc bàn giao (Docker Compose chuẩn)"]
         direction TB
         CF["Client / Swagger"] --> GW["Nginx Gateway"]
         GW --> A1["API replica 1"]
@@ -212,7 +212,7 @@ Ngưỡng overhead cho từng p50 và p95 là mức tăng ≤5 ms hoặc ≤10%.
 | Direct sang Gateway-1 | p50/p95 S3 và p95 S4. |
 | Direct sang Gateway-N | p50/p95 S1, p50/p95 S3 và p95 S4. |
 
-Trên S3, Direct sang Gateway-1 giảm 96,45% `data_received` nhờ gzip tại biên, nhưng p95 tăng `14,28 ms` (+43,78%). Chuyển từ Gateway-1 sang Gateway-N giữ `25,01` RPS trong khi RSS JVM tăng từ `781,76` lên `1.244,30` MiB (+59,17%). Mức tăng tài nguyên này phản ánh giới hạn khi chạy hai JVM trên cùng một host 4 vCPU. [Bảng overhead và tài nguyên](report-evidence.md#b3-gateway-và-tài-nguyên-tiến-trình) · [ADR-0015](../adr/0015-nginx-api-gateway-routing-offloading-gatekeeper.md)
+Trên S3, Direct sang Gateway-1 giảm 96,45% `data_received` nhờ gzip tại biên, nhưng p95 tăng `14,28 ms` (+43,78%). Chuyển từ Gateway-1 sang Gateway-N giữ `25,01` RPS, còn RSS JVM tăng từ `781,76` lên `1.244,30` MiB (+59,17%). Mức tăng tài nguyên này phản ánh giới hạn khi chạy hai JVM trên cùng một host 4 vCPU. [Bảng overhead và tài nguyên](report-evidence.md#b3-gateway-và-tài-nguyên-tiến-trình) · [ADR-0015](../adr/0015-nginx-api-gateway-routing-offloading-gatekeeper.md)
 
 ### 3.9. Failover, Redis fallback và drain
 
@@ -274,7 +274,7 @@ Nhóm đối chiếu kết quả đo với 46 tiêu chí con trong [đặc tả 
 
 ### 5.3. Giới hạn thực nghiệm và hướng cải tiến
 
-Mỗi cặp cấu hình và kịch bản trong `#26` chỉ chạy một lượt 60 giây trên cùng máy 4 vCPU. Tiến trình k6 chia sẻ CPU với hệ thống và có dấu hiệu bão hòa nhẹ ở vài lượt S1. Ngoài ra, bước C0 sang C1 và Direct sang Gateway cùng lúc đổi nhiều biến. Do đó các con số trên chưa kết luận được công suất tối đa hay hiệu quả scale-out sang nhiều máy.
+Mỗi cặp cấu hình và kịch bản trong `#26` chỉ chạy một lượt 60 giây trên cùng máy 4 vCPU. Tiến trình k6 chia sẻ CPU với hệ thống và có dấu hiệu bão hòa nhẹ ở vài lượt S1. Bước C0 sang C1 và Direct sang Gateway cũng cùng lúc đổi nhiều biến, nên các con số trên chưa kết luận được công suất tối đa hay hiệu quả scale-out sang nhiều máy.
 
 | Ưu tiên | Hướng cải tiến và phép đo tiếp theo |
 | --- | --- |
