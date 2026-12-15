@@ -1,13 +1,14 @@
 # DiagramIO
 
-DiagramIO là backend REST API cho ứng dụng vẽ sơ đồ UML và ERD trực tuyến, được phát triển trong môn Kiến trúc phần mềm. Phase 2 giữ các chức năng tài khoản, lưu trữ, lịch sử phiên bản và chia sẻ sơ đồ, đồng thời bổ sung tối ưu truy vấn, cache, bảo vệ luồng xác thực, Nginx Gateway và xuất sơ đồ bất đồng bộ. Giao diện canvas và cộng tác thời gian thực nằm ngoài phạm vi.
+DiagramIO là backend REST API cho ứng dụng vẽ sơ đồ UML và ERD trực tuyến, phát triển trong môn Kiến trúc phần mềm. Phase 2 kế thừa nền tảng nghiệp vụ từ Phase 1 (`Phamminh161005/DiagramIO`) — giữ nguyên các chức năng tài khoản, lưu trữ, lịch sử phiên bản và chia sẻ sơ đồ — đồng thời bổ sung tối ưu truy vấn/đường ghi JSONB, Redis cache, bảo vệ luồng xác thực, Nginx API Gateway đa bản sao và xuất sơ đồ bất đồng bộ. Giao diện canvas và cộng tác thời gian thực nằm ngoài phạm vi.
 
-| Thành viên | Phụ trách |
-| --- | --- |
-| Hoàng Gia Bảo | Quản lý sơ đồ |
-| Phạm Minh | Khung dự án, xác thực người dùng |
-| Chí Long | Lịch sử phiên bản |
-| Hưng Hoàng | Chia sẻ và phân quyền |
+### Nhóm thực hiện Phase 2
+
+| Thành viên | GitHub | Đóng góp chính |
+| --- | --- | --- |
+| Nguyễn Trọng Đại | [@brownfox2k6](https://github.com/brownfox2k6) | Bộ tải k6 v2, tối ưu đường ghi PostgreSQL, ETag/Gzip, multi-replica & Nginx API Gateway, Redis auth rate limiting |
+| Nguyễn Khắc Tùng | [@TKNwork](https://github.com/TKNwork) | BCrypt Bulkhead, Refresh Token Family, fail-fast secret production, benchmark tổng hợp Kaggle C0–C4 & failover, Async Export worker |
+| Hà Hoàng Kim Chi | [@hhkc861](https://github.com/hhkc861) | Giới hạn request body, CORS, giới hạn 72-byte BCrypt, thực nghiệm serialize JSONB, đồng bộ OpenAPI, biểu đồ & báo cáo Phase 2 |
 
 ## Chạy nhanh
 
@@ -31,7 +32,7 @@ Compose chuẩn định nghĩa **5 service**, chạy **6 container** với hai r
 
 ## Kiến trúc Phase 2
 
-DiagramIO dùng **Layered Modular Monolith** với Java 21, Spring Boot, PostgreSQL 15, Redis 7 và Nginx trong Compose. Hướng phụ thuộc mã nguồn là `api → domain ← infrastructure`. `config` lắp ghép các adapter và service.
+DiagramIO dùng **Layered Modular Monolith** với Java 21, Spring Boot, PostgreSQL 15, Redis 7 và Nginx trong Compose. Hướng phụ thuộc mã nguồn là `api → domain ← infrastructure` (được khóa tự động bằng [ArchitectureTest](src/test/java/com/diagramio/ArchitectureTest.java)); `config` lắp ghép các adapter và service.
 
 | Package | Trách nhiệm |
 | --- | --- |
@@ -52,13 +53,52 @@ flowchart LR
     Worker["Export worker"] -->|"Nhận tác vụ, lưu kết quả"| PG
 ```
 
-Nginx cân bằng tải tới hai app replica. API đăng ký tác vụ và snapshot Export trong PostgreSQL. Worker chạy JVM riêng với profile `export-worker`, nhận tác vụ và ghi kết quả qua PostgreSQL. Worker không mở HTTP server. Redis dùng chung cho cache và rate limiting khi bật các cờ tương ứng. [ADR-0001](docs/adr/0001-layered-modular-monolith-api-gateway-shared-redis.md) · [ADR-0023](docs/adr/0023-async-diagram-export-queue.md)
+Nginx cân bằng tải tới hai app replica. API đăng ký tác vụ và snapshot Export trong PostgreSQL. Worker chạy JVM riêng với profile `export-worker`, nhận tác vụ và ghi kết quả qua PostgreSQL, không mở HTTP server. Redis dùng chung cho cache và rate limiting khi bật các cờ tương ứng. [ADR-0001](docs/adr/0001-layered-modular-monolith-api-gateway-shared-redis.md) · [ADR-0023](docs/adr/0023-async-diagram-export-queue.md)
 
-- **Phân quyền.** API nhận `Caller` hoặc `@CurrentUser`. Client dùng Bearer JWT hoặc `X-Share-Token` theo endpoint. `DiagramAccess` kiểm tra quyền trên từng sơ đồ. Chỉ chủ sở hữu quản lý link chia sẻ. Link `view` cho xem sơ đồ và lịch sử. Link `edit` có thêm quyền sửa, lưu và khôi phục phiên bản.
+- **Phân quyền.** API nhận `Caller` hoặc `@CurrentUser`. Client dùng Bearer JWT hoặc `X-Share-Token` theo endpoint. `DiagramAccess` kiểm tra quyền trên từng sơ đồ. Chỉ chủ sở hữu quản lý link chia sẻ; link `view` cho xem sơ đồ và lịch sử; link `edit` có thêm quyền sửa, lưu và khôi phục phiên bản.
 - **Cập nhật đồng thời.** Client gửi `version`. Cập nhật dựa trên phiên bản cũ nhận `409 Conflict` và dữ liệu lưu giữ nguyên.
 - **Lịch sử.** Phiên bản đã lưu bất biến. Khi khôi phục, hệ thống lưu snapshot dự phòng rồi áp dụng phiên bản đích trong cùng transaction.
 
 Flyway quản lý [migrations](src/main/resources/db/migration/) và Hibernate kiểm tra schema. Khi đổi schema, thêm migration mới thay vì sửa migration đã áp dụng.
+
+## Cải tiến Phase 2 và Kết quả Before/After
+
+### Từ nút thắt Phase 1 đến quyết định kiến trúc
+
+| Nút thắt Phase 1 | Cải tiến Phase 2 | Lý do chọn / ADR | Tác động thực nghiệm |
+| --- | --- | --- | --- |
+| Danh sách & tìm kiếm nạp thừa cột `data` JSONB (tới 2 MB), quét toàn bảng (`Seq Scan`) | CQRS-lite projection, B-tree & GIN `pg_trgm` index, metadata nhẹ cho `DiagramAccess` | [ADR-0004](docs/adr/0004-cqrs-lite-diagram-list-projection.md), [ADR-0007](docs/adr/0007-btree-indexes-for-diagram-lists-and-shares.md), [ADR-0008](docs/adr/0008-pg-trgm-gin-index-for-title-search.md) | S2 p95 **3.975,05 → 11,71 ms** (−99,71%), dropped `173 → 0` |
+| `PUT`, snapshot và restore chở lặp khối JSONB qua JVM | Conditional `UPDATE` và sao chép JSONB trực tiếp trong PostgreSQL | [ADR-0016](docs/adr/0016-postgresql-write-path-optimization.md) | S1 RPS **51,02 → 78,14** (+53,16%), p95 **189,09 → 122,88 ms** (−35,02%) |
+| Đọc lặp sơ đồ nóng & kiểm tra `X-Share-Token` luôn chạm PostgreSQL, gửi lại toàn bộ JSON | Redis Cache-Aside (xóa sau commit), `ETag`/`304`, Gzip theo ngưỡng | [ADR-0010](docs/adr/0010-redis-cache-aside-and-after-commit-eviction.md), [ADR-0011](docs/adr/0011-redis-share-token-cache-and-immediate-revocation.md), [ADR-0012](docs/adr/0012-http-etag-conditional-requests.md), [ADR-0013](docs/adr/0013-http-gzip-compression.md) | S3 cache hit **99,00%**, SQL `3.003 → 33`, p95 **49,80 → 32,15 ms** (−35,45%) |
+| Auth flood làm BCrypt chiếm hết 4 vCPU, kéo chậm toàn bộ API sơ đồ | Redis Rate Limiting `/auth/*` + BCrypt Bulkhead + Token Family replay detection + chặn body/72-byte | [ADR-0017](docs/adr/0017-redis-distributed-auth-rate-limiting.md), [ADR-0018](docs/adr/0018-bcrypt-bulkhead-load-shedding.md), [ADR-0019](docs/adr/0019-refresh-token-family-revocation.md), [ADR-0020](docs/adr/0020-http-request-body-limits.md) | S4 p95 đọc hợp lệ **5.681,45 → 32,94 ms** (−99,42%), chặn `1.021/1.080` flood bằng `429` |
+| Single-instance dễ thành điểm lỗi đơn, lộ cổng dữ liệu | Nginx API Gateway (Routing, Offloading, Gatekeeper) + 2 replica stateless + Graceful Shutdown | [ADR-0015](docs/adr/0015-nginx-api-gateway-routing-offloading-gatekeeper.md) | Failover dừng 1 JVM phục vụ **1.500/1.500** request `200`/`304`, `0` dropped iterations |
+| Tác vụ xuất sơ đồ nặng cạnh tranh luồng HTTP | Hàng đợi PostgreSQL (`FOR UPDATE SKIP LOCKED`) + Export worker JVM riêng (`202 Accepted`) | [ADR-0023](docs/adr/0023-async-diagram-export-queue.md) | S5 hoàn tất **39/39** tác vụ xuất; p95 đọc/sửa giữ ổn định (`< +20%`) |
+
+### Số liệu Before/After trên Kaggle CPU (4 vCPU, 31 GiB RAM)
+
+Ma trận đo Ablation **C0 → C1 → C2 → C3 → C4** chạy trên cùng cấu hình Kaggle 4 vCPU (benchmark `#26`, commit `63c436a`, phiên `20261212T093045Z`, C0 là đối chứng tái dựng trong cùng phiên đo). Phép đo Async Export S5 (`#28`) chạy trên cùng cấu hình Kaggle CPU với workload riêng.
+
+| Kịch bản | Cặp đối chứng | Trước (C0) | Sau | Thay đổi |
+| --- | --- | --- | --- | --- |
+| **S1** — Ghi, snapshot và khôi phục | C0 → C1 | 51,02 RPS · p95 189,09 ms | 78,14 RPS · p95 122,88 ms | RPS **+53,16%**, p95 **−35,02%** |
+| **S2** — Danh sách, tìm kiếm, lịch sử | C0 → C1 | p95 3.975,05 ms · 173 dropped | p95 11,71 ms · 0 dropped | p95 **−99,71%**, hết bỏ vòng |
+| **S3** — Đọc tập sơ đồ nóng | C0 → C2 | p95 49,80 ms · 3.003 SQL | p95 32,15 ms · 33 SQL · 99% hit | p95 **−35,45%**, SQL **−98,90%** |
+| **S4** — Đọc hợp lệ dưới auth flood | C0 → C3 | p95 5.681,45 ms · 380 dropped | p95 32,94 ms · 1.021/1.080 `429` | p95 đọc hợp lệ **−99,42%** |
+
+![S2 — RPS và p95 HTTP theo bảy cấu hình; p95 dùng trục log](docs/phase2/report-assets/s2-before-after.png)
+
+![S4 — RPS và p95 HTTP tổng thể theo bảy cấu hình; p95 dùng trục log](docs/phase2/report-assets/s4-before-after.png)
+
+> **Lưu ý đánh đổi & giới hạn:** S3 giảm 35,45% p95 (chưa chạm ngưỡng mục tiêu 50% do nút thắt chuyển sang CPU serialize/mạng loopback trên cùng host 4 vCPU); chuyển gzip ra Nginx Gateway tiết kiệm 96,45% byte truyền tải nhưng làm tăng độ trễ biên; chạy 2 replica trên cùng một host 4 vCPU phục vụ mục tiêu **Availability (failover)** thay vì nhân bội RPS. Xem đầy đủ bảng Ablation, đối chiếu 8 QAS và phân tích trade-offs tại [Báo cáo Phase 2](docs/phase2/report.md).
+
+### Đối chiếu nhanh yêu cầu Phase 2 (`2026.md`)
+
+| Yêu cầu đề bài | Minh chứng trong repo |
+| --- | --- |
+| Đề xuất kiến trúc từ đánh giá hệ thống / đặc tả bài toán | [Đặc tả ADD, 6 ASR & 8 QAS](docs/phase2/README.md) · [23 ADR](docs/adr/README.md) |
+| Đánh giá Trước / Sau và chỉ rõ lý do từng cải tiến | [Báo cáo Before/After](docs/phase2/report.md) · [Phụ lục minh chứng](docs/phase2/report-evidence.md) |
+| Đánh giá trên duy nhất một cấu hình phần cứng (Kaggle CPU) | [Final Benchmark #26 (Kaggle 4 vCPU)](docs/phase2/final-benchmark-issue-26.md) · [Hướng dẫn tái lập](loadtest/README.md) |
+| Triển khai kiến trúc phù hợp bài toán, giữ sạch ranh giới & Docker | `api → domain ← infrastructure` ([ArchUnit](src/test/java/com/diagramio/ArchitectureTest.java)) · [Docker Compose](docker-compose.yml) · 964/964 tests pass |
 
 ## Triển khai
 
@@ -94,6 +134,9 @@ Nếu cụm dùng override hoặc file môi trường riêng, giữ cùng các �
 
 ### Biến môi trường thường dùng
 
+<details>
+<summary>Xem bảng biến môi trường (Gateway, PostgreSQL, Redis, Pool/JVM, Rate Limit, Bulkhead)</summary>
+
 | Biến | Mặc định và phạm vi |
 | --- | --- |
 | `APP_PORT` | `8080`, cổng host của Gateway |
@@ -111,7 +154,14 @@ Nếu cụm dùng override hoặc file môi trường riêng, giữ cùng các �
 
 Xem chi tiết trong [mẫu môi trường](.env.example), [application.yml](src/main/resources/application.yml) và [cấu hình Nginx](nginx/nginx.conf).
 
+</details>
+
 ## Feature Flags
+
+Hệ thống cung cấp 8 cờ tính năng để bật/tắt độc lập từng chiến thuật phục vụ đo Ablation (`C0 → C4`) trên cùng một bản build.
+
+<details>
+<summary>Xem danh sách 8 Feature Flags và cách bật qua Docker Compose</summary>
 
 | Spring property | Biến ưu tiên | Biến tương thích | Mặc định | Tác dụng khi bật |
 | --- | --- | --- | --- | --- |
@@ -131,9 +181,9 @@ $env:DIAGRAMIO_FEATURES_ETAG = 'true'
 docker compose up -d --force-recreate --wait app gateway
 ```
 
-Khi tạo lại Gateway, Nginx phân giải lại địa chỉ upstream lúc khởi động. Nếu cụm dùng override hoặc file môi trường riêng, giữ cùng các đối số `-f` và `--env-file`. Việc tạo lại container có thể làm gián đoạn truy cập.
+Gzip tại Nginx độc lập với gzip app. Compose mặc định tắt cờ gzip app, còn Nginx bật gzip cho JSON với ngưỡng 2.048 byte. Tắt cả tám cờ chỉ vô hiệu hóa các chiến thuật tương ứng; migrations, security hardening, Gateway và Async Export vẫn thuộc bản hiện tại. [Cấu hình cờ](src/main/resources/application.yml) · [Ma trận benchmark](docs/phase2/report.md)
 
-Gzip tại Nginx độc lập với gzip app. Compose mặc định tắt cờ gzip app, còn Nginx bật gzip cho JSON với ngưỡng 2.048 byte. Tắt cả tám cờ chỉ vô hiệu hóa các chiến thuật tương ứng. Migrations, security hardening, Gateway và Async Export vẫn thuộc bản hiện tại. C0 của benchmark còn có cấu hình hạ tầng và bộ chỉ mục riêng. [Cấu hình cờ](src/main/resources/application.yml) · [Ma trận benchmark](docs/phase2/report.md)
+</details>
 
 ## Observability
 
@@ -145,55 +195,34 @@ Gzip tại Nginx độc lập với gzip app. Compose mặc định tắt cờ g
 | `/actuator/health/readiness` | Có | App sẵn sàng nhận lưu lượng, gồm kiểm tra DB và Redis có điều kiện |
 | `/actuator/prometheus` | `403` | Scrape trực tiếp từng app qua mạng Docker nội bộ |
 
-Gateway cũng trả `403` cho các đường `/actuator/**` ngoài danh sách được phép. Health Actuator ẩn details và components. Readiness chỉ ping Redis khi ít nhất một trong ba cờ `read-cache`, `share-token-cache` hoặc `rate-limiting` đang bật. Compose vẫn chờ Redis healthy khi khởi động app.
-
-Prometheus cung cấp histogram và percentile thời gian HTTP, metric JVM/CPU, pool HikariCP, cache, rate limiter và BCrypt bulkhead. Một số chuỗi chỉ xuất hiện khi tính năng được bật hoặc phát sinh sự kiện. Chuỗi chưa xuất hiện khác với chuỗi có giá trị `0`. [Nginx](nginx/nginx.conf) · [Actuator và Prometheus](docs/adr/0002-actuator-prometheus-observability.md)
+Gateway trả `403` cho các đường `/actuator/**` ngoài danh sách được phép; health Actuator ẩn details và components. Readiness chỉ ping Redis khi ít nhất một trong ba cờ `read-cache`, `share-token-cache` hoặc `rate-limiting` đang bật. Prometheus xuất histogram HTTP, JVM/CPU, HikariCP, cache, rate limiter và BCrypt bulkhead. [Nginx](nginx/nginx.conf) · [ADR-0002](docs/adr/0002-actuator-prometheus-observability.md)
 
 ## API và Async Export
 
-Các nhóm endpoint dưới `/api/v1` gồm xác thực và tài khoản, sơ đồ, phiên bản, chia sẻ, Export và health. Xem [snapshot OpenAPI](docs/openapi.yaml) để tra schema và mã phản hồi, hoặc dùng Swagger UI để gọi thử. [Luồng nghiệp vụ](docs/luong-nghiep-vu.md) mô tả xác thực, phân quyền, cập nhật, lưu và khôi phục phiên bản.
+Các nhóm endpoint dưới `/api/v1` gồm xác thực và tài khoản, sơ đồ, phiên bản, chia sẻ, Export và health. Xem [snapshot OpenAPI](docs/openapi.yaml) hoặc Swagger UI để tra schema và mã phản hồi; [Luồng nghiệp vụ](docs/luong-nghiep-vu.md) mô tả xác thực, phân quyền, cập nhật, lưu và khôi phục phiên bản.
 
-Access token mặc định có hạn 15 phút. Refresh token mặc định có hạn 7 ngày và xoay vòng sau mỗi lần dùng. Mật khẩu khi đăng ký, đăng nhập và đổi mật khẩu có giới hạn 72 byte UTF-8. App trả `413` khi JSON body vượt trần HTTP đã cấu hình. Nếu chỉ trường `data` vượt 2 MiB trong một body vẫn nằm trong trần HTTP của app, API trả `400`. [Giới hạn request body](docs/adr/0020-http-request-body-limits.md)
+Access token mặc định có hạn 15 phút; refresh token có hạn 7 ngày và xoay vòng sau mỗi lần dùng. Mật khẩu giới hạn 72 byte UTF-8. App trả `413` khi JSON body vượt trần HTTP `3 MiB`; nếu chỉ trường `data` vượt `2 MiB` trong body hợp lệ, API trả `400` ([ADR-0020](docs/adr/0020-http-request-body-limits.md)). `GET /api/v1/diagrams/{id}/versions` hỗ trợ tùy chọn `page`/`size` theo cặp (`page >= 0`, `size` từ 1 đến 100, kèm `X-Total-Count`).
 
-`GET /api/v1/diagrams/{id}/versions` nhận `page` và `size` theo cặp. Bỏ cả hai để lấy toàn bộ lịch sử. Khi phân trang, `page` bắt đầu từ 0, `size` từ 1 đến 100 và phản hồi có `X-Total-Count`.
-
-1. `POST /api/v1/diagrams/{id}/exports` với `format` là `JSON`, `SVG` hoặc `PNG`. API trả `202 Accepted` và `Location` của tác vụ.
+Luồng Async Export:
+1. `POST /api/v1/diagrams/{id}/exports` với `format` là `JSON`, `SVG` hoặc `PNG` → trả `202 Accepted` và `Location` của tác vụ.
 2. `GET /api/v1/diagrams/{id}/exports/{jobId}` để kiểm tra trạng thái.
 3. `GET /api/v1/diagrams/{id}/exports/{jobId}/download` để tải kết quả khi tác vụ `COMPLETED`.
 
-API kiểm tra `VIEW` trên sơ đồ hiện tại khi đọc trạng thái và tải kết quả. Nếu sơ đồ hiện công khai nhưng snapshot Export được tạo lúc sơ đồ còn riêng tư, hai GET yêu cầu thêm `VIEW_HISTORY`. Bearer JWT, share token và người gọi anonymous đều chịu kiểm tra quyền tương ứng.
+API kiểm tra `VIEW` trên sơ đồ hiện tại khi đọc trạng thái và tải kết quả (và thêm `VIEW_HISTORY` nếu snapshot Export được tạo lúc sơ đồ còn riêng tư).
 
-Sau khi đổi tài liệu API, xuất YAML runtime ra file tạm và đối chiếu trước khi đồng bộ snapshot. Đổi cổng nếu cụm đang chạy với `APP_PORT` khác.
+Để đối chiếu OpenAPI runtime với snapshot và chạy bộ test cục bộ (cần JDK 21 và Docker cho Testcontainers):
 
 ```powershell
 $runtimeSpec = Join-Path ([IO.Path]::GetTempPath()) ("diagramio-openapi-" + [Guid]::NewGuid() + ".yaml")
 curl.exe -fsS -o $runtimeSpec http://localhost:8080/v3/api-docs.yaml
 if ($LASTEXITCODE -eq 0) { git diff --no-index -- docs/openapi.yaml $runtimeSpec }
+.\mvnw.cmd test
 ```
-
-Exit code `0` của diff nghĩa là hai nội dung giống nhau và `1` nghĩa là có khác biệt. Rà soát thay đổi hợp đồng trước khi cập nhật `docs/openapi.yaml`. Để chạy bộ test cục bộ, dùng `.\mvnw.cmd test` với JDK 21 và Docker khả dụng cho các bài dùng Testcontainers.
-
-## Kết quả Before/After
-
-Benchmark #26 dùng commit `63c436a`, phiên `20261212T093045Z` trên Kaggle 4 vCPU và 31 GiB RAM. Các tiến trình chia sẻ cùng host. Mỗi cặp cấu hình–kịch bản có một lượt chính. C0 là đối chứng dựng lại trong chính phiên #26.
-
-| Kịch bản | So sánh | Kết quả |
-| --- | --- | --- |
-| S1 — Ghi và khôi phục | C0 → C1 | RPS 51,02 → 78,14, p95 189,09 → 122,88 ms |
-| S2 — Danh sách và tìm kiếm | C0 → C1 | p95 3.975,05 → 11,71 ms, dropped iterations 173 → 0 |
-| S3 — Đọc tập sơ đồ nóng | C0 → C2 | p95 49,80 → 32,15 ms, giảm 35,45% |
-| S4 — Đọc khi có auth flood | C0 → C3 | p95 luồng đọc hợp lệ 5.681,45 → 32,94 ms, 1.021/1.080 request flood nhận `429` |
-
-C1, C2 và C3 là các cấu hình khác nhau. Mỗi so sánh có thể thay đổi nhiều chiến thuật cùng lúc và phản ánh mức tải đã thử. Để xác định công suất tối đa cần đo ở các mức tải khác. Kết quả thuộc commit `63c436a`. Phép đo Async Export #28 có workload riêng, và chưa có phép chạy lại đầy đủ S1–S4 trên HEAD `e012f84` dùng để lập báo cáo.
-
-Các cải tiến giảm độ trễ rõ rệt trong những kịch bản đã đo. S3 chưa đạt mục tiêu giảm p95 ít nhất 50%, một số phép đo vượt ngưỡng Gateway overhead, và hai replica trên cùng host chưa đủ để kết luận về scale-out sang nhiều máy. Xem [báo cáo Before/After](docs/phase2/report.md) để biết điều kiện đo và đối chiếu tám QAS.
-
-[Baseline k6 #6](docs/phase2/baseline-c0.md) tại `9b92baa` và mốc Locust Phase 1 tại `ca41f27` trong [ADR-0003](docs/adr/0003-k6-load-testing-v2-and-sql-baseline.md) là các mốc lịch sử. Tỷ lệ cải thiện trong bảng dùng đối chứng cùng phiên #26.
 
 ## Tài liệu liên quan
 
-- [OpenAPI](docs/openapi.yaml) và [luồng nghiệp vụ](docs/luong-nghiep-vu.md)
-- [Đặc tả kiến trúc và QAS Phase 2](docs/phase2/README.md)
-- [Báo cáo Before/After](docs/phase2/report.md), [baseline #6](docs/phase2/baseline-c0.md) và [final benchmark #26](docs/phase2/final-benchmark-issue-26.md)
-- [Danh mục ADR](docs/adr/README.md) và [ADR-0023 về Async Export](docs/adr/0023-async-diagram-export-queue.md)
-- [Hướng dẫn kiểm thử tải, gồm S5 cho Async Export](loadtest/README.md)
+- [Báo cáo Before/After Phase 2](docs/phase2/report.md) và [Phụ lục minh chứng](docs/phase2/report-evidence.md)
+- [Đặc tả kiến trúc ADD, ASR & QAS Phase 2](docs/phase2/README.md)
+- [Final Benchmark #26](docs/phase2/final-benchmark-issue-26.md), [Baseline #6](docs/phase2/baseline-c0.md) và [Hướng dẫn kiểm thử tải S1–S5](loadtest/README.md)
+- [Danh mục 23 ADR](docs/adr/README.md) và [ADR-0023 về Async Export](docs/adr/0023-async-diagram-export-queue.md)
+- [OpenAPI](docs/openapi.yaml) và [Luồng nghiệp vụ](docs/luong-nghiep-vu.md)
