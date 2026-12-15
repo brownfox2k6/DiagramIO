@@ -183,18 +183,85 @@ class DiagramExportE2eTest extends E2eTestBase {
     void openApiDescribesAcceptedJobAndDownloadMedia() {
         Res response = get("/v3/api-docs").send();
         assertStatus(response, 200);
-        var paths = response.json().path("paths");
+        JsonNode api = response.json();
+        JsonNode paths = api.path("paths");
+        JsonNode schemas = api.path("components").path("schemas");
         String path = API + "/diagrams/{id}/exports";
-        var create = paths.path(path).path("post").path("responses");
-        assertThat(create.path("202").path("headers").has("Location")).isTrue();
-        assertThat(create.has("413")).isTrue();
-        assertThat(paths.path(path + "/{jobId}").has("get")).isTrue();
+        JsonNode createOperation = paths.path(path).path("post");
+        JsonNode statusOperation = paths.path(path + "/{jobId}").path("get");
+        JsonNode downloadOperation = paths.path(path + "/{jobId}/download").path("get");
+        assertExportOperation(createOperation, "requestDiagramExport");
+        assertExportOperation(statusOperation, "getDiagramExportStatus");
+        assertExportOperation(downloadOperation, "downloadDiagramExport");
 
-        var download = paths.path(path + "/{jobId}/download").path("get").path("responses").path("200");
+        JsonNode create = createOperation.path("responses");
+        assertThat(create.path("202").path("headers").has("Location")).isTrue();
+        assertThat(create.path("202").path("headers").has("Cache-Control")).isTrue();
+        assertThat(create.has("413")).isTrue();
+        assertThat(create.path("503").path("headers").has("Retry-After")).isTrue();
+        assertJsonResponseSchemas(create, schemas, "ExportAccepted", "202");
+        assertJsonResponseSchemas(create, schemas, "ErrorResponse", "400", "401", "403", "404", "409", "413", "503");
+
+        assertThat(paths.path(path + "/{jobId}").has("get")).isTrue();
+        JsonNode status = statusOperation.path("responses");
+        assertJsonResponseSchemas(status, schemas, "ExportStatus", "200");
+        assertThat(status.path("200").path("headers").has("Cache-Control")).isTrue();
+        assertJsonResponseSchemas(status, schemas, "ErrorResponse", "401", "403", "404");
+
+        JsonNode downloadResponses = downloadOperation.path("responses");
+        JsonNode download = downloadResponses.path("200");
         assertThat(download.path("headers").has("Content-Disposition")).isTrue();
+        assertThat(download.path("headers").has("Cache-Control")).isTrue();
         assertThat(download.path("content").has("application/json")).isTrue();
         assertThat(download.path("content").has("image/svg+xml")).isTrue();
         assertThat(download.path("content").has("image/png")).isTrue();
+        assertJsonResponseSchemas(downloadResponses, schemas, "ErrorResponse", "401", "403", "404", "409");
+
+        assertThat(items(schemas.path("ExportRequest").path("required"))).extracting(JsonNode::asText)
+                .containsExactlyInAnyOrder("format");
+        JsonNode accepted = schemas.path("ExportAccepted");
+        assertThat(items(accepted.path("required"))).extracting(JsonNode::asText)
+                .containsExactlyInAnyOrder("jobId", "status", "statusUrl");
+        JsonNode acceptedStatus = accepted.at("/properties/status");
+        if (acceptedStatus.has("const")) {
+            assertThat(acceptedStatus.path("const").asText()).isEqualTo("PENDING");
+            if (acceptedStatus.has("enum")) {
+                assertThat(items(acceptedStatus.path("enum"))).extracting(JsonNode::asText).contains("PENDING");
+            }
+        } else {
+            assertThat(items(acceptedStatus.path("enum"))).extracting(JsonNode::asText).containsExactly("PENDING");
+        }
+        JsonNode jobStatus = schemas.path("ExportStatus");
+        assertThat(items(jobStatus.path("required"))).extracting(JsonNode::asText)
+                .containsExactlyInAnyOrder("jobId", "status");
+        assertThat(jobStatus.path("properties").has("downloadUrl")).isTrue();
+        assertThat(items(jobStatus.at("/properties/status/enum"))).extracting(JsonNode::asText)
+                .containsExactlyInAnyOrder("PENDING", "PROCESSING", "COMPLETED", "FAILED");
+    }
+
+    private static void assertExportOperation(JsonNode operation, String operationId) {
+        assertThat(operation.path("operationId").asText()).isEqualTo(operationId);
+        JsonNode security = operation.path("security");
+        assertThat(security.isArray()).as("%s security is an array", operationId).isTrue();
+        assertThat(items(security)).as("%s security alternatives", operationId).containsExactlyInAnyOrder(
+                obj(), obj("bearerAuth", JSON.createArrayNode()), obj("shareToken", JSON.createArrayNode()));
+    }
+
+    private static void assertJsonResponseSchemas(JsonNode responses, JsonNode schemas, String name, String... codes) {
+        JsonNode component = schemas.path(name);
+        assertThat(component.isObject()).as("component schema %s", name).isTrue();
+        for (String code : codes) {
+            JsonNode schema = responses.path(code).at("/content/application~1json/schema");
+            assertThat(schema.isObject()).as("HTTP %s has a JSON schema", code).isTrue();
+            if (schema.has("$ref")) {
+                assertThat(schema.path("$ref").asText()).as("HTTP %s schema", code)
+                        .isEqualTo("#/components/schemas/" + name);
+            } else {
+                assertThat(JSON.convertValue(schema, Object.class)).as("HTTP %s inline schema", code)
+                        .usingRecursiveComparison().ignoringCollectionOrder()
+                        .isEqualTo(JSON.convertValue(component, Object.class));
+            }
+        }
     }
 
     private String submit(Actor caller, String id, String format) {

@@ -1,6 +1,6 @@
 # ADR-0010: Cache-Aside 1 tầng trên Redis cho đường đọc sơ đồ & Xóa cache sau commit
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-06
 - **Người đề xuất / Track:** Track 2 — Cache & Scale
 - **QAS / ASR liên quan:** `QAS-PERF-03`, `QAS-AVAIL-01`, `ASR-03`

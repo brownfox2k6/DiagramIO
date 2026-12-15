@@ -1,6 +1,6 @@
 # ADR-0008: Tăng tốc tìm kiếm tiêu đề sơ đồ bằng GIN Trigram Index (`pg_trgm`)
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-06
 - **Người đề xuất / Track:** Track 1 — Data
 - **QAS / ASR liên quan:** `QAS-PERF-02`, `ASR-02`

@@ -1,6 +1,6 @@
 # ADR-0016: Tối ưu đường ghi PUT, Snapshot & Restore bằng Conditional UPDATE và chép JSONB nội bộ PostgreSQL
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-07
 - **Người đề xuất / Track:** Track 1 — Data
 - **QAS / ASR liên quan:** `QAS-PERF-01`, `ASR-01`

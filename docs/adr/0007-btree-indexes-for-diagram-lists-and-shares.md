@@ -1,6 +1,6 @@
 # ADR-0007: Bổ sung B-tree Indexes cho truy vấn danh sách sơ đồ & link chia sẻ
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-06
 - **Người đề xuất / Track:** Track 1 — Data
 - **QAS / ASR liên quan:** `QAS-PERF-02`, `ASR-02`

@@ -1,6 +1,6 @@
 # ADR-0018 — Giới hạn số phép BCrypt đồng thời và từ chối khi quá tải
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-08
 - **Track:** Track 3 — Security
 - **QAS / ASR liên quan:** `QAS-SEC-01`, `ASR-04`

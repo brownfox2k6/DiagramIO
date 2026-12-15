@@ -1,6 +1,6 @@
 # ADR-0022: Giữ đường ghi raw JSON hiện tại cho phản hồi sơ đồ
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-09
 - **Người đề xuất / Track:** Nhóm DiagramIO trong Issue #30 / Track 1 — Data
 - **QAS / ASR liên quan:** `QAS-PERF-01`, `QAS-PERF-03`, `ASR-01`

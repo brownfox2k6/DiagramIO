@@ -1,6 +1,6 @@
 # ADR-0004: CQRS-lite Projection cho danh sách sơ đồ
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-11-30
 - **Người đề xuất / Track:** Track 1 — Data
 - **QAS / ASR liên quan:** `QAS-PERF-02`, `ASR-01`, `ASR-06`

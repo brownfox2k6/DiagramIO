@@ -1,6 +1,6 @@
 # ADR-0020: Giới hạn HTTP request body và cấu trúc JSON
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-08
 - **Người đề xuất / Track:** Track 3 — Security, Resiliency & Guardrails
 - **QAS / ASR liên quan:** `QAS-SEC-02`, `ASR-04`

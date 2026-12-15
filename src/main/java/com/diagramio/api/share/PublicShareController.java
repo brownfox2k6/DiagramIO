@@ -40,11 +40,11 @@ public class PublicShareController {
     @ApiResponse(responseCode = "200", description = "Sơ đồ và quyền của token (view/edit)",
             headers = @Header(name = HttpHeaders.ETAG,
                     description = "Entity tag xác định phiên bản sơ đồ và quyền của share link (chỉ gắn khi bật FeatureFlags.etag)",
-                    schema = @Schema(type = "string", example = "\"s-550e8400-e29b-41d4-a716-446655440000-v1-priv-view\"")))
+                    schema = @Schema(types = "string", example = "\"s-550e8400-e29b-41d4-a716-446655440000-v1-priv-view\"")))
     @ApiResponse(responseCode = "304", description = "Sơ đồ và quyền chia sẻ chưa thay đổi so với If-None-Match (body rỗng; chỉ trả khi bật FeatureFlags.etag và token còn hợp lệ)",
             headers = @Header(name = HttpHeaders.ETAG,
                     description = "Entity tag hiện tại của sơ đồ chia sẻ",
-                    schema = @Schema(type = "string")),
+                    schema = @Schema(types = "string")),
             content = @Content)
     @ApiResponse(responseCode = "404", description = "Token không tồn tại hoặc đã bị thu hồi",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))

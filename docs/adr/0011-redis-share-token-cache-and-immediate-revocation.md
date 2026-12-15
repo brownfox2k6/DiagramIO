@@ -1,6 +1,6 @@
 # ADR-0011: Cache phân giải X-Share-Token trên Redis & Thu hồi, đổi quyền tức thì
 
-- **Trạng thái:** Proposed
+- **Trạng thái:** Accepted
 - **Ngày:** 2026-12-06
 - **Người đề xuất / Track:** Track 2 — Cache & Scale
 - **QAS / ASR liên quan:** `QAS-PERF-03`, `QAS-SEC-02`

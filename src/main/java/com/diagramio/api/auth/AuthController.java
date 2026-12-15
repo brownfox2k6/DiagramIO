@@ -51,7 +51,7 @@ public class AuthController {
     @ApiResponse(responseCode = "429", description = "Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)",
             headers = @Header(name = HttpHeaders.RETRY_AFTER,
                     description = "Số giây tối thiểu cần chờ trước khi thử lại",
-                    schema = @Schema(type = "integer", format = "int64", minimum = "1")),
+                    schema = @Schema(types = "integer", format = "int64", minimum = "1")),
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "503", description = "Xử lý mật khẩu đang quá tải, hãy thử lại",
             headers = @Header(name = HttpHeaders.RETRY_AFTER,
@@ -74,7 +74,7 @@ public class AuthController {
     @ApiResponse(responseCode = "429", description = "Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)",
             headers = @Header(name = HttpHeaders.RETRY_AFTER,
                     description = "Số giây tối thiểu cần chờ trước khi thử lại",
-                    schema = @Schema(type = "integer", format = "int64", minimum = "1")),
+                    schema = @Schema(types = "integer", format = "int64", minimum = "1")),
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "503", description = "Xử lý mật khẩu đang quá tải, hãy thử lại",
             headers = @Header(name = HttpHeaders.RETRY_AFTER,
@@ -97,7 +97,7 @@ public class AuthController {
     @ApiResponse(responseCode = "429", description = "Vượt giới hạn tần suất yêu cầu xác thực (chỉ áp dụng khi bật FeatureFlags.rateLimiting)",
             headers = @Header(name = HttpHeaders.RETRY_AFTER,
                     description = "Số giây tối thiểu cần chờ trước khi thử lại",
-                    schema = @Schema(type = "integer", format = "int64", minimum = "1")),
+                    schema = @Schema(types = "integer", format = "int64", minimum = "1")),
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public TokenResponse refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
         return TokenResponse.from(authService.refresh(request.refreshToken()));
